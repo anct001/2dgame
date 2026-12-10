@@ -1,0 +1,41 @@
+# AGENTS.md — 2dgame
+
+Shared rules for every coding agent (Claude Code, Codex, Cursor, Copilot, Gemini…).
+Keep this file short: it is loaded into every session. Details live in `docs/`.
+
+## Project
+- 2D game. Engine/stack: **TBD** (update this line once chosen, e.g. "Godot 4.x, GDScript").
+- Layout (target):
+  - `src/` game code · `assets/` art/audio (binary, never read) · `data/` JSON/CSV game data
+  - `tests/` automated tests · `scripts/` dev tooling · `docs/` design + state notes
+- Session memory: `docs/STATE.md` — current goal, done, next, decisions. Read it first; update it before ending a task.
+
+## Workflow
+1. **Understand → plan → change → verify.** For changes touching >2 files, write a 3–7 step plan first.
+2. **Smallest change that works.** No drive-by refactors, renames, or reformatting of untouched code.
+3. **Verify before claiming done:** run `scripts/check.sh` (lint + tests). Report failures honestly with the relevant output lines.
+4. **Bugs: root cause first.** Reproduce, state a hypothesis, confirm, then fix. Add a regression test when feasible.
+5. Ask only when a decision is genuinely ambiguous (game design, art direction); otherwise pick the sensible default and say so.
+
+## Code rules
+- Separate **simulation** (game state, rules) from **presentation** (rendering, audio, input mapping). Logic must be testable headless.
+- Use `delta` time for all movement/timers; physics in a fixed timestep.
+- No allocations / node lookups / file I/O inside per-frame loops; cache references.
+- Tunable numbers (speed, HP, damage, spawn rates) go in `data/` or exported config, not magic numbers.
+- Randomness through one seeded RNG so runs are reproducible.
+- One responsibility per file; keep files < ~300 lines, functions < ~40 lines.
+- Names: `snake_case` files, `PascalCase` types/scenes, `UPPER_SNAKE` constants. Assets: `category_name_variant.ext` (e.g. `enemy_slime_idle.png`).
+- Comments explain *why*, not *what*. No commented-out code.
+
+## Context & token discipline
+- **Search, don't dump:** use grep/glob to locate, then read only the needed range (offset/limit). Never read a whole large file to find one function.
+- **Never open** binaries or generated output: `assets/**` audio/fonts/archives, `.godot/`, `.import/`, `build/`, `dist/`, `export/`, `node_modules/`, lockfiles, `*.min.js`, `*.map`.
+- Don't re-read a file you just edited; don't re-run a passing command to "double-check".
+- Limit command output: `| head -50`, `| tail -50`, `--quiet`, `-q`. Never `ls -R` / unbounded `tree` / `find` without `-maxdepth`.
+- Answers: lead with the result, no restating the request, no long summaries of diffs the user can see.
+- Prefer editing existing files over creating new ones. Don't create docs unless asked (except `docs/STATE.md`).
+
+## Git
+- Small, focused commits; imperative subject ≤ 72 chars (`Add slime enemy patrol AI`).
+- Never commit secrets, build output, or large binaries outside `assets/`.
+- Never force-push or rewrite shared history.

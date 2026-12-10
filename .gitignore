@@ -1,0 +1,22 @@
+# Engine / build output
+.godot/
+.import/
+build/
+dist/
+export/
+exports/
+*.pck
+
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+target/
+
+# Secrets & local
+.env
+.env.*
+.claude/settings.local.json
+.DS_Store
+Thumbs.db

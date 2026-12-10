@@ -8,6 +8,7 @@
 ## Done
 - Agent rules (AGENTS.md, CLAUDE.md), hooks, check.sh.
 - Design doc imported: `docs/design/idea_vi.md` (full, VI) + `docs/DESIGN.md` (brief, EN).
+- Data model + ER diagrams: `docs/DATA_MODEL.md` (v1 tables + later layers).
 
 ## Next
 - User decides engine/platform (web, Godot, Python…) → update AGENTS.md + check.sh.

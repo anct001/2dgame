@@ -4,12 +4,12 @@ Shared rules for every coding agent (Claude Code, Codex, Cursor, Copilot, Gemini
 Keep this file short: it is loaded into every session. Details live in `docs/`.
 
 ## Project
-- 2D fantasy village→city builder: shipwreck start, generations, law, factions, sea monster arc. Brief: `docs/DESIGN.md`.
+- 2D fantasy village→city builder: shipwreck start, generations, law, factions, sea monster arc. Brief: `docs/DESIGN.md`. Data model / ER: `docs/DATA_MODEL.md`.
 - Engine/stack: **TBD** (update this line once chosen, e.g. "Godot 4.x, GDScript").
 - **Current scope: v1 = Layer 1 only** (wreck, village, resources, villager needs, dots on black). Don't build generations/law/factions/combat until asked.
 - Design invariants:
   - Simulation is pure data + rules, runs headless, deterministic for a given seed; renderer only reads state.
-  - Entities have explicit type ids (`villager.smith`, `tile.forest`, `building.house`) so sprites map 1:1 later.
+  - Entities have explicit type ids (`job.smith`, `terrain.forest`, `building.house`; see DATA_MODEL) so sprites map 1:1 later.
   - One central villager record (age, job, faction, satisfaction, traits) shared by all systems.
   - Game content (buildings, costs, needs, events, laws) is data in `data/`, not code branches.
   - Sim advances in discrete ticks independent of frame rate, so fast-forward = more ticks.

@@ -1,0 +1,293 @@
+# Mô hình dữ liệu (cơ sở dữ liệu game)
+
+> Dữ liệu của game nằm ở hai nơi. **Content** là các định nghĩa tĩnh lưu trong `data/*.json`, chỉ đọc. **State** là trạng thái mô phỏng, nằm trong bộ nhớ và được ghi ra file save.
+> Không cần SQL server: state là các bảng trong bộ nhớ, lưu bằng snapshot JSON.
+> Bản tóm tắt thiết kế: `docs/DESIGN.md`. Chỉ phần **Lớp 1 (v1)** được làm ngay, các phần khác ghi rõ lớp.
+
+## 1. Nguyên tắc
+
+| Nguyên tắc | Lý do |
+|---|---|
+| Tham chiếu bằng **id**, không giữ con trỏ đối tượng | Save/load đơn giản, mô phỏng tất định |
+| State dùng id số nguyên tăng dần cho từng bảng (`WORLD.next_id`). Content dùng id chuỗi có namespace (`building.house`) | Id chuỗi đọc được, đồng thời là khóa để gắn sprite sau này |
+| Simulation **không** chứa màu hay sprite. Renderer tra `def_id` sang hình | Đổi từ chấm sang sprite mà không đụng logic |
+| Không xóa dân đã chết, chỉ đặt `death_tick` | Cần cho gia phả, sử biên niên, kế thừa |
+| Giá trị suy ra được thì không lưu, ví dụ sức chứa kho, dân số, hài lòng trung bình | Tránh dữ liệu lệch nhau; chỉ cache khi cần hiệu năng |
+| Mọi ngẫu nhiên lấy từ `WORLD.rng_state` | Cùng seed và cùng thao tác thì ra cùng kết quả, dễ test |
+| File save có `save_version` và hàm migrate | Thêm lớp mới mà không làm hỏng save cũ |
+
+## 2. Content: định nghĩa tĩnh (`data/`)
+
+| Bảng | Khóa | Trường chính | Lớp |
+|---|---|---|---|
+| `terrain_def` | `terrain.*` | `walkable`, `buildable`, `base_resource`, `base_amount` | 1 |
+| `resource_def` | `res.*` (wood, stone, food, herbs, coal, wreck_debris) | `perishable_days`, `renewable` | 1 |
+| `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock` | 1 |
+| `job_def` | `job.*` | `workplace` (building_def), `inputs{res:qty}`, `outputs{res:qty}`, `skill_curve` | 1 |
+| `need_def` | `need.*` (food, shelter, safety, joy) | `decay_per_day`, `critical`, `weight` | 1 |
+| `trait_def` | `trait.*` | `modifiers{stat:delta}`, `heritable_chance` | 1 |
+| `event_def` | `event.*` | `weight`, `conditions`, `effects`, `log_text` | 1 |
+| `monster_def` | `monster.*` | `power`, `attack_rate`, `loot` | 1 (tối giản) |
+| `tech_def` | `tech.*` | `requires`, `cost`, `unlocks[]` | 2+ |
+| `item_def` | `item.*` | `kind` (weapon/tool), `cost`, `power` | Thám hiểm |
+| `law_def` | `law.*` | `effects`, `attitude{faction/job:±}`, `enforcers_needed`, `min_stage` | Luật |
+| `faction_def` | `faction.*` | `goals`, `rivals[]`, `unlock` | Phe phái |
+| `government_def` | `gov.*` | `decision_speed`, `modifiers` | Phe phái |
+
+## 3. State: các bảng runtime
+
+### Lớp 1 (v1)
+
+| Bảng | Khóa | Trường | Ghi chú |
+|---|---|---|---|
+| `WORLD` | singleton | `save_version, seed, rng_state, tick, day, season, year, stage, width, height, next_id` | `stage`: survival / village / town / city |
+| `TILE` | `(x, y)` | `terrain_id, zone_id, building_id?, resource_amount` | Lưu thành mảng phẳng, chỉ số `y*width+x` |
+| `ZONE` | `id` | `danger, monster_def_id?, monster_strength, status, cleared_tick?` | `status`: hidden / discovered / cleared. Ô thuộc vùng chưa dọn thì không xây được |
+| `STOCK` | `resource_id` | `amount` | Sức chứa suy ra từ `storage` của các kho đang hoạt động |
+| `BUILDING` | `id` | `def_id, x, y, status, build_progress, condition, built_tick` | `status`: planned / constructing / active / damaged / ruined |
+| `VILLAGER` | `id` | `name, birth_tick, death_tick?, sex, job_id?, home_id?, workplace_id?, x, y, health, origin, generation` | `origin`: founder (người đắm tàu) / native (sinh ra ở đây) |
+| `VILLAGER_NEED` | `(villager_id, need_id)` | `value` (0–100) | Mức hài lòng suy ra từ need × weight |
+| `VILLAGER_TRAIT` | `(villager_id, trait_id)` | – | |
+| `VILLAGER_SKILL` | `(villager_id, job_id)` | `level, xp` | Lớp 1 dùng để tính năng suất; lớp Thế hệ dùng cho truyền nghề |
+| `TASK` | `villager_id` | `kind, target_x, target_y, target_building_id?, progress` | Việc đang làm (gather / build / haul / rest). Mỗi dân có tối đa 1 việc |
+| `EVENT_LOG` | `id` | `tick, event_def_id?, text, importance, villager_id?, building_id?, zone_id?` | Dòng nhật ký ở góc màn hình. `importance` cao thì có thể đưa vào sử biên niên |
+
+### Lớp sau
+
+| Hệ thống | Bảng | Khóa | Trường |
+|---|---|---|---|
+| Thế hệ | `VILLAGER` (+cột) | – | `mother_id?, father_id?, is_notable` |
+| | `RELATIONSHIP` | `(a_id, b_id, kind)` | `kind`: spouse / friend / rival / mentor, `since_tick` |
+| | `CHRONICLE_ENTRY` | `id` | `year, title, text, source_log_id?` |
+| | `MONUMENT` | `building_id` | `chronicle_entry_id, unity_bonus` |
+| | `POP_GROUP` | `id` | `job_id, faction_id?, age_band, count, avg_satisfaction`: dân thường gộp theo nhóm khi lên cấp thành phố |
+| Mở khóa | `UNLOCK` | `tech_def_id` | `unlocked_tick` |
+| Thám hiểm & chiến đấu | `EXPEDITION` | `id` | `target_zone_id, status, depart_tick, return_tick, result_log_id?` |
+| | `EXPEDITION_MEMBER` | `(expedition_id, villager_id)` | `role` |
+| | `ITEM` | `id` | `def_id, quality, owner_villager_id?, location_building_id?` |
+| | `HERO` | `villager_id` | `title, renown, weapon_item_id?` |
+| | `SEA_MONSTER` | singleton | `zone_id, status, attitude` (bị coi là kẻ thù / thần biển, do phe phái quyết định) |
+| Luật | `LAW` | `law_def_id` | `enacted_tick, enforcement` (0–1, phụ thuộc số lính và quan tòa) |
+| Phe phái | `FACTION` | `faction_def_id` | `influence, loyalty, leader_villager_id?, status` (open / underground / split) |
+| | `FACTION_DEMAND` | `id` | `faction_def_id, kind, target_ref, deadline_tick, status` |
+| | `VILLAGER` (+cột) | – | `faction_id?` |
+| | `GOVERNMENT` | singleton | `gov_def_id, since_tick` |
+
+## 4. Sơ đồ quan hệ
+
+### 4.1 Lớp 1 (v1)
+
+![ER Lớp 1](img/er_1.png)
+
+```mermaid
+erDiagram
+    WORLD ||--|{ TILE : "lưới bản đồ"
+    WORLD ||--|{ ZONE : "chia vùng"
+    WORLD ||--|{ STOCK : "kho chung"
+    ZONE ||--|{ TILE : "gồm"
+    ZONE }o--o| MONSTER_DEF : "quái canh"
+    TILE }o--|| TERRAIN_DEF : "loại đất"
+    TILE }o--o| BUILDING : "bị chiếm bởi (nhà nhiều ô)"
+    BUILDING }o--|| BUILDING_DEF : "là loại"
+    STOCK }o--|| RESOURCE_DEF : "của tài nguyên"
+    VILLAGER }o--o| BUILDING : "ở (home)"
+    VILLAGER }o--o| BUILDING : "làm tại (workplace)"
+    VILLAGER }o--o| JOB_DEF : "nghề"
+    VILLAGER ||--|{ VILLAGER_NEED : "có nhu cầu"
+    VILLAGER_NEED }o--|| NEED_DEF : "loại"
+    VILLAGER ||--o{ VILLAGER_TRAIT : "tính cách"
+    VILLAGER_TRAIT }o--|| TRAIT_DEF : "loại"
+    VILLAGER ||--o{ VILLAGER_SKILL : "kỹ năng"
+    VILLAGER_SKILL }o--|| JOB_DEF : "theo nghề"
+    VILLAGER ||--o| TASK : "đang làm"
+    TASK }o--o| BUILDING : "nhắm tới"
+    EVENT_LOG }o--o| EVENT_DEF : "sinh từ"
+    EVENT_LOG }o--o| VILLAGER : "nhắc tới"
+    JOB_DEF }o--|| BUILDING_DEF : "làm tại loại"
+
+    WORLD {
+        int save_version
+        int seed
+        int rng_state
+        int tick
+        string season
+        int year
+        string stage
+    }
+    TILE {
+        int x PK
+        int y PK
+        string terrain_id FK
+        int zone_id FK
+        int building_id FK "nullable"
+        int resource_amount
+    }
+    ZONE {
+        int id PK
+        int danger
+        string monster_def_id FK "nullable"
+        int monster_strength
+        string status "hidden|discovered|cleared"
+    }
+    STOCK {
+        string resource_id PK
+        int amount
+    }
+    BUILDING {
+        int id PK
+        string def_id FK
+        int x
+        int y
+        string status
+        float build_progress
+        float condition
+    }
+    VILLAGER {
+        int id PK
+        string name
+        int birth_tick
+        int death_tick "nullable"
+        string job_id FK
+        int home_id FK
+        int workplace_id FK
+        int health
+        string origin "founder|native"
+        int generation
+    }
+    VILLAGER_NEED {
+        int villager_id PK
+        string need_id PK
+        int value "0-100"
+    }
+    TASK {
+        int villager_id PK
+        string kind
+        int target_x
+        int target_y
+        float progress
+    }
+    EVENT_LOG {
+        int id PK
+        int tick
+        string text
+        int importance
+    }
+```
+
+### 4.2 Lớp sau: thế hệ, thám hiểm, luật, phe phái
+
+![ER lớp sau](img/er_2.png)
+
+```mermaid
+erDiagram
+    VILLAGER o|--o{ VILLAGER : "mẹ/cha của"
+    VILLAGER ||--o{ RELATIONSHIP : "quan hệ"
+    VILLAGER ||--o| HERO : "trở thành"
+    VILLAGER }o--o| FACTION : "thuộc phe"
+    VILLAGER ||--o{ EXPEDITION_MEMBER : "tham gia"
+    VILLAGER ||--o{ ITEM : "sở hữu"
+    HERO |o--o| ITEM : "cầm vũ khí"
+    ITEM }o--|| ITEM_DEF : "loại"
+    EXPEDITION ||--|{ EXPEDITION_MEMBER : "gồm"
+    EXPEDITION }o--|| ZONE : "tới vùng"
+    EXPEDITION |o--o| EVENT_LOG : "kết quả"
+    EVENT_LOG |o--o| CHRONICLE_ENTRY : "được ghi sử"
+    MONUMENT |o--|| CHRONICLE_ENTRY : "tưởng niệm"
+    MONUMENT ||--|| BUILDING : "là công trình"
+    FACTION ||--|| FACTION_DEF : "định nghĩa"
+    FACTION |o--o| VILLAGER : "lãnh đạo"
+    FACTION ||--o{ FACTION_DEMAND : "yêu sách"
+    LAW ||--|| LAW_DEF : "định nghĩa"
+    LAW_DEF }o--o{ FACTION_DEF : "phe thích/ghét"
+    GOVERNMENT ||--|| GOVERNMENT_DEF : "thể chế"
+    SEA_MONSTER ||--|| ZONE : "canh giữ"
+    UNLOCK ||--|| TECH_DEF : "đã mở"
+    POP_GROUP }o--|| JOB_DEF : "nghề"
+    POP_GROUP }o--o| FACTION : "phe"
+
+    VILLAGER {
+        int id PK
+        int mother_id FK "nullable"
+        int father_id FK "nullable"
+        string faction_id FK "nullable"
+        bool is_notable
+    }
+    RELATIONSHIP {
+        int a_id PK
+        int b_id PK
+        string kind PK "spouse|friend|rival|mentor"
+        int since_tick
+    }
+    FACTION {
+        string faction_def_id PK
+        int influence
+        int loyalty
+        int leader_villager_id FK
+        string status "open|underground|split"
+    }
+    FACTION_DEMAND {
+        int id PK
+        string faction_def_id FK
+        string kind
+        string target_ref
+        int deadline_tick
+        string status
+    }
+    LAW {
+        string law_def_id PK
+        int enacted_tick
+        float enforcement
+    }
+    EXPEDITION {
+        int id PK
+        int target_zone_id FK
+        string status
+        int depart_tick
+        int return_tick
+    }
+    SEA_MONSTER {
+        int zone_id FK
+        string status
+        string attitude "enemy|god"
+    }
+    POP_GROUP {
+        int id PK
+        string job_id FK
+        string age_band
+        int count
+        float avg_satisfaction
+    }
+```
+
+## 5. Luồng đọc/ghi mỗi tick (v1)
+
+| Hệ thống (theo thứ tự) | Đọc | Ghi |
+|---|---|---|
+| 1. Thời gian | `WORLD` | `tick, day, season, year` |
+| 2. Nhu cầu | `VILLAGER_NEED`, `need_def` | `VILLAGER_NEED.value`, `VILLAGER.health` |
+| 3. Phân việc | `VILLAGER`, `BUILDING`, `job_def`, `STOCK` | `TASK`, `VILLAGER.job_id/workplace_id` |
+| 4. Thực hiện việc | `TASK`, `TILE`, `VILLAGER_SKILL` | `STOCK`, `TILE.resource_amount`, `BUILDING.build_progress`, `VILLAGER.x/y` |
+| 5. Tiêu thụ | `STOCK`, `VILLAGER` | `STOCK` (ăn uống, `resource_def.perishable_days`) |
+| 6. Sự kiện | `event_def`, `WORLD.rng_state`, toàn bộ state | Theo `effects`, `EVENT_LOG` |
+| 7. Mở khóa giai đoạn | dân số, `BUILDING`, `STOCK` | `WORLD.stage` |
+
+## 6. File save
+
+```json
+{
+  "save_version": 1,
+  "world":   { "seed": 42, "rng_state": 123, "tick": 0, "stage": "survival", "width": 64, "height": 48, "next_id": 1 },
+  "tiles":   { "terrain": ["terrain.sand", "..."], "zone": [0, "..."], "building": [null, "..."], "resource": [0, "..."] },
+  "zones":     [ { "id": 1, "danger": 2, "monster_def_id": "monster.wolf", "status": "discovered" } ],
+  "stock":     { "res.wood": 0, "res.food": 30, "res.wreck_debris": 12 },
+  "buildings": [ { "id": 5, "def_id": "building.tent", "x": 10, "y": 8, "status": "active" } ],
+  "villagers": [ { "id": 2, "name": "Aldric", "job_id": "job.gatherer", "origin": "founder",
+                   "needs": { "need.food": 70 }, "traits": ["trait.stubborn"], "skills": { "job.gatherer": { "level": 1, "xp": 0 } } } ],
+  "tasks":     [ { "villager_id": 2, "kind": "gather", "target_x": 12, "target_y": 9, "progress": 0.4 } ],
+  "log":       [ { "id": 9, "tick": 0, "text": "Con tàu vỡ tan trên bờ đá.", "importance": 3 } ]
+}
+```
+
+Ghi chú về file save:
+- Dữ liệu ô đất lưu dạng mảng theo cột (mỗi thuộc tính một mảng) để file nhỏ.
+- `needs`, `traits`, `skills` được lồng vào từng dân cho dễ đọc. Khi load, chúng được tách lại thành các bảng con.

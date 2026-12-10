@@ -3,14 +3,21 @@
 <!-- Agent session memory. Keep under ~40 lines; replace stale content instead of appending. -->
 
 ## Goal
-- Choose engine and set up project skeleton.
+- v1 (Layer 1): shipwreck → village, resources, villager needs, dots on black.
 
 ## Done
-- Agent rules (AGENTS.md, CLAUDE.md) and hooks.
+- Agent rules (AGENTS.md, CLAUDE.md), hooks, check.sh.
+- Design doc imported: `docs/design/idea_vi.md` (full, VI) + `docs/DESIGN.md` (brief, EN).
 
 ## Next
-- Decide engine (update AGENTS.md "Project").
-- Player movement prototype.
+- User decides engine/platform (web, Godot, Python…) → update AGENTS.md + check.sh.
+- Define villager/tile/building data model + tick loop (headless, tested).
+- Dot renderer + side panel + event log.
 
 ## Decisions
 - Agent docs in English (fewer tokens).
+- Sim/render strictly separated; content data-driven; seeded RNG; tick-based time.
+- v1 scope = Layer 1 only.
+
+## Open questions (user)
+- Engine · expeditions auto vs control · sea monster enemy/god/both · native races · solo/team.

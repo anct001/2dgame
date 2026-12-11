@@ -243,13 +243,20 @@ Save lên **v4**, kèm migration: nông trại cũ thành ruộng trồng lúa m
 
 | Bước | Nội dung | Điều kiện đạt khi chạy thử |
 |---|---|---|
-| P1 | Nhiều loại thực phẩm, hư hỏng, nhà chứa lúa, hầm củ | Không ai chết đói khi chơi cơ bản; mùa đông đầu kho xuống dưới 30% |
-| P2 | Ruộng có vòng đời, bảng cây trồng, độ màu mỡ, sự kiện thời tiết | 1 ruộng nuôi được khoảng 12 người; có kế hoạch luân canh |
+| P1 ✅ | Nhiều loại thực phẩm, hư hỏng, nhà chứa lúa, hầm củ | Không ai chết đói khi chơi cơ bản; mùa đông đầu kho xuống dưới 30% |
+| P2 ✅ | Ruộng có vòng đời, bảng cây trồng, độ màu mỡ, sự kiện thời tiết | 1 ruộng nuôi được khoảng 12 người; có kế hoạch luân canh |
 | P3 | Ô công cụ, xưởng mộc, bậc công cụ, độ bền | Có công cụ thì năng suất +25–50%; xưởng luôn có việc |
 | P4 | Kỹ thuật học bằng làm và cây công nghệ, nhà học, tri thức | Kỹ thuật đầu tiên trước ngày 15; công nghệ bậc 1 trước ngày 60 |
 | P5 | Bậc nhà ở, nâng cấp tại chỗ | Nhà đá giảm củi đốt khoảng 40% |
 | P6 | Đánh cá, săn bắn, chăn nuôi | Ăn đa dạng đạt 3 nhóm vào khoảng ngày 40 |
 | P7 | Chế biến: xay xát, làm bánh, xông khói | Bánh mì và đồ khô chiếm ≥ 50% thức ăn mùa đông năm 2 |
+
+### Ghi chú khi làm P2
+- Lanh chưa làm (chưa có chỗ dùng sợi), sẽ thêm cùng vải/lưới cá.
+- Thu hoạch chỉ vào kho khi còn chỗ; phần còn lại nằm ngoài ruộng, thối 10%/ngày, mất sau 5 ngày.
+- Chế độ Auto: chọn cây kịp chín trước mùa đông, tránh lặp cây vụ trước, gieo đậu khi độ màu mỡ < 85%, gieo cây nhanh nhất khi kho còn dưới 8 ngày ăn.
+- Tàu đắm có sẵn 60 lúa vì vụ đầu đến khoảng ngày 16–26 (trước đây nông trại ra lúa đều mỗi ngày).
+- Tỉ lệ hạn hán 3%/ngày, sâu bệnh 2%/ngày (mùa hạ/xuân), thấp hơn bản nháp để làng 1 ruộng không sụp.
 
 ## 9. Tooltip NPC (đã làm)
 Rê chuột lên một chấm dân thì hiện thẻ gồm: tên, danh hiệu anh hùng, giới tính, tuổi, nguồn gốc, nghề, nghề đang làm tạm (nếu có), việc hiện tại, máu, độ hài lòng, các nhu cầu, vũ khí (sức mạnh, chất lượng), sức mạnh, danh vọng, nhà ở, chỗ làm, tính cách, kỹ năng.

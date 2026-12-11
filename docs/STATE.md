@@ -78,11 +78,24 @@
   days: 0 starvation (seed 2 starved 17 before the cap fix: two raids stole 48 meals at the start of winter),
   winter-1 low 33–79 meals; granary roughly doubles year-2/3 stocks. 68 tests.
 
+- Food P2 (`src/sim/farming.ts`, `data/crops.json`, `config.farming`): the farm is now a crop field (still 3×3,
+  `building.farm` with `field: true`): fallow → plow (2 worker-days) → sow (1) → grows daily by season (spring 1,
+  summer 1.2, autumn 0.8, winter 0; hardy barley 0.5) → ripe → harvest (2). Farmers work only when the field needs
+  hands (incl. a 4 h daily tend, +10% growth) and forage otherwise. Crops: wheat, barley, turnip, cabbage, beans
+  (+fertility); new `res.vegetables`, `res.legumes`. Yield = base × fertility × weather × (1 + 0.1 × skill).
+  Harvest only goes in as fast as storage has room; a ripe crop rots 10%/day and is lost after 5 days. "Auto" plan
+  picks a crop that ripens before winter, avoids repeating the last crop, sows beans below 85% fertility, and the
+  quickest crop when stores are under 8 days. Weather events: drought, pests, early frost, bumper harvest
+  (`growing_fields`, `once_per_year` conditions). Field panel: status, fertility, plan buttons. Wreck now
+  starts with 60 grain (first harvest is ~day 16–26, not continuous). Save v5. Probe 8 seeds × 120 days, basic
+  play (1 field, 2 farmers, rest soldiers): 0 starvation, pop 12, winter-1 low 38–209 meals. Flax deferred (no
+  fibre use yet). 76 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
-  hunting later; fields stay 3×3 buildings. Next phase: **P2** (crop fields, crops, fertility).
+  hunting later; fields stay 3×3 buildings. P1–P2 done; next phase: **P3** (tool slots, workshop, tool tiers, durability).
 
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Forests never regrow (fine within 120 days).

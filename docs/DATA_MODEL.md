@@ -22,7 +22,8 @@
 |---|---|---|---|
 | `terrain_def` | `terrain.*` | `walkable`, `buildable`, `base_resource`, `base_amount` | 1 |
 | `resource_def` | `res.*` (wood, stone, berries, grain, herbs, ore, wreck_debris) | `edible`, `nutrition`, `spoil_per_day`, `food_group` | 1 |
-| `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock`, `defense` (phòng thủ biên giới, ví dụ tháp canh), `spoil_mult{res:x}` (kho bảo quản, ví dụ kho lúa), `rat_proof` | 1 |
+| `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock`, `defense` (phòng thủ biên giới, ví dụ tháp canh), `spoil_mult{res:x}` (kho bảo quản, ví dụ kho lúa), `rat_proof`, `field` (ruộng có vòng đời cây trồng) | 1 |
+| `crop_def` | `crop.*` (`data/crops.json`) | `output` (resource), `sow_seasons[]`, `grow_days`, `yield`, `fertility` (± mỗi vụ), `hardy` (lớn cả mùa đông ×0,5), `frost_safe` | 1 |
 | `job_def` | `job.*` | `workplace` (building_def), `fallback` (nghề làm tạm khi không có chỗ làm, ví dụ nông dân → hái lượm), `inputs{res:qty}`, `outputs{res:qty}`, `skill_curve` | 1 |
 | `need_def` | `need.*` (food, shelter, safety, joy) | `decay_per_day`, `critical`, `weight` | 1 |
 | `trait_def` | `trait.*` | `modifiers{stat:delta}`, `heritable_chance` | 1 |
@@ -44,8 +45,9 @@
 | `TILE` | `(x, y)` | `terrain_id, zone_id, building_id?, resource_amount` | Lưu thành mảng phẳng, chỉ số `y*width+x` |
 | `ZONE` | `id` | `danger, monster_def_id?, monster_strength, status, cleared_tick?, clear_progress, squad[], cx, cy` | `status`: hidden / discovered / clearing / cleared (vùng đã dọn mà không có công trình có thể bị quái tái chiếm: quay về discovered, danger +1). Ô thuộc vùng chưa dọn thì không xây được. Dọn vùng: cử ≥ `monster_strength` lính (`squad` = id dân), tiến độ `clear_progress` 0–1 trong `danger × days_per_danger` ngày |
 | `STOCK` | `resource_id` | `amount` | Sức chứa suy ra từ `storage` của các kho đang hoạt động |
-| `BUILDING` | `id` | `def_id, x, y, status, build_progress, condition, built_tick` | `status`: planned / constructing / active / damaged / ruined. Đột kích / sự kiện trừ `condition`: < 0.5 → damaged (vẫn hoạt động), 0 → ruined (ngừng hoạt động, mất chỗ ở / kho / chỗ làm). Sửa tốn 33% / 66% giá xây (`config.repair`) |
+| `BUILDING` | `id` | `def_id, x, y, status, build_progress, condition, built_tick, field?` | `status`: planned / constructing / active / damaged / ruined. Đột kích / sự kiện trừ `condition`: < 0.5 → damaged (vẫn hoạt động), 0 → ruined (ngừng hoạt động, mất chỗ ở / kho / chỗ làm). Sửa tốn 33% / 66% giá xây (`config.repair`) |
 | `VILLAGER` | `id` | `name, birth_tick, death_tick?, sex, job_id?, home_id?, workplace_id?, x, y, health, origin, generation, renown` | `origin`: founder (người đắm tàu) / native (sinh ra ở đây). `renown` tích từ dọn vùng / đẩy lui đột kích |
+| `FIELD` (lồng trong `BUILDING.field`) | `building_id` | `plan, stage, crop_id?, growth, fertility, work, yield_mult, ripe_amount, harvest_rate, ripe_days, tended_day, last_crop?` | `stage`: fallow → plowed → growing → ripe. `plan`: crop id hoặc `auto` (luân canh). `src/sim/farming.ts` |
 | `VILLAGER_NEED` | `(villager_id, need_id)` | `value` (0–100) | Mức hài lòng suy ra từ need × weight |
 | `VILLAGER_TRAIT` | `(villager_id, trait_id)` | – | |
 | `VILLAGER_SKILL` | `(villager_id, job_id)` | `level, xp` | Lớp 1 dùng để tính năng suất; lớp Thế hệ dùng cho truyền nghề |
@@ -279,7 +281,8 @@ erDiagram
 | 4a. Rèn (trong bước 4) | `TASK.item_def_id`, `STOCK`, `item_def` | `STOCK` (trả khi bắt đầu), `ITEM` (khi xong) |
 | 4b. Quân sự (dọn vùng) | `ZONE` (clearing), `VILLAGER` | `VILLAGER.x/y/health`, `ZONE.clear_progress/status/squad`, `VILLAGER.renown`, `HERO` |
 | 5. Tiêu thụ | `STOCK`, `VILLAGER` | `STOCK` (ăn uống, `resource_def.perishable_days`) |
-| 6. Sự kiện | `event_def`, `WORLD.rng_state`, toàn bộ state | Theo `effects`, `EVENT_LOG` |
+| 5b. Ruộng (mỗi ngày) | `FIELD`, `crop_def`, mùa, `WORLD.drought_days` | `FIELD.growth/stage/ripe_amount/fertility` |
+| 6. Sự kiện | `event_def`, `WORLD.rng_state`, toàn bộ state | Theo `effects` (kể cả `field_yield`, `drought_days`), `EVENT_LOG`, `WORLD.last_fired` |
 | 6b. Đột kích biên giới (mỗi ngày) | `ZONE`, `TILE`, lính ở nhà, `building_def.defense` | `VILLAGER.health/needs`, `STOCK`, `BUILDING.condition`, `EVENT_LOG` |
 | 7. Mở khóa giai đoạn | dân số, `BUILDING`, `STOCK` | `WORLD.stage` |
 
@@ -287,7 +290,7 @@ erDiagram
 
 ```json
 {
-  "save_version": 4,
+  "save_version": 5,
   "world":   { "seed": 42, "rng_state": 123, "tick": 0, "stage": "survival", "width": 64, "height": 48, "next_id": 1 },
   "tiles":   { "terrain": ["terrain.sand", "..."], "zone": [0, "..."], "building": [null, "..."], "resource": [0, "..."] },
   "zones":     [ { "id": 1, "danger": 2, "monster_def_id": "monster.wolf", "status": "discovered" } ],
@@ -305,5 +308,6 @@ erDiagram
 Ghi chú về file save:
 - Dữ liệu ô đất lưu dạng mảng theo cột (mỗi thuộc tính một mảng) để file nhỏ.
 - `needs`, `traits`, `skills` được lồng trong từng dân, cả ở runtime lẫn trong file save (quan hệ 1–n thuộc sở hữu, không cần bảng riêng).
+- v5: ruộng (`BUILDING.field`, nông trại cũ thành ruộng bỏ hoang, luân canh tự động), `world.drought_days`, `world.last_fired`; thêm `res.vegetables`, `res.legumes`.
 - v4: `res.food` tách thành `res.berries` + `res.grain`; `world.monotony_days` (số ngày ăn đơn điệu). Hư hỏng thức ăn chạy mỗi ngày trong `src/sim/food.ts`.
 - Code tương ứng: `src/sim/types.ts` (kiểu dữ liệu), `src/sim/save.ts` (save/migrate).

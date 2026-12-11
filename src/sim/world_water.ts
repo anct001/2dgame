@@ -1,6 +1,7 @@
 // World generation step 2 (codex "Biển và hồ", "Sông"): sea below sea level, lakes in closed hollows,
 // rivers from springs on high ground following the steepest way down until they reach sea or lake.
 import { entity } from "./codex";
+import { Heap } from "./heap";
 import { next_int } from "./rng";
 import {
   BANDS,
@@ -16,43 +17,6 @@ import type { World } from "./types";
 
 export const SEA = new Set(["terrain.sea_deep", "terrain.sea_shallow"]);
 export const FRESH = new Set(["terrain.fresh_shallow", "terrain.fresh_deep", "terrain.spring"]);
-
-/** Min-heap of tile indices keyed by a value; small and allocation-light. */
-class Heap {
-  private a: [number, number][] = [];
-  get size(): number {
-    return this.a.length;
-  }
-  push(k: number, i: number): void {
-    const a = this.a;
-    a.push([k, i]);
-    for (let c = a.length - 1; c > 0;) {
-      const p = (c - 1) >> 1;
-      if ((a[p] as [number, number])[0] <= k) break;
-      [a[p], a[c]] = [a[c] as [number, number], a[p] as [number, number]];
-      c = p;
-    }
-  }
-  pop(): number {
-    const a = this.a;
-    const top = a[0] as [number, number];
-    const last = a.pop() as [number, number];
-    if (a.length) {
-      a[0] = last;
-      for (let p = 0; ;) {
-        const l = 2 * p + 1;
-        const r = l + 1;
-        let m = p;
-        if (l < a.length && (a[l] as [number, number])[0] < (a[m] as [number, number])[0]) m = l;
-        if (r < a.length && (a[r] as [number, number])[0] < (a[m] as [number, number])[0]) m = r;
-        if (m === p) break;
-        [a[p], a[m]] = [a[m] as [number, number], a[p] as [number, number]];
-        p = m;
-      }
-    }
-    return top[1];
-  }
-}
 
 /** Sea = below sea level and connected to the map edge; everything else drains toward it. */
 function flood_sea(g: Grid): number[] {

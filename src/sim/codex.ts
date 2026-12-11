@@ -134,6 +134,25 @@ function apply_terrain(c: Content): void {
   }
 }
 
+/**
+ * Codex move_cost on every linked codex terrain. Resource cover (forest, driftwood…) has no codex cost:
+ * it walks like the ground it leaves when used up.
+ */
+function apply_move_cost(c: Content): void {
+  for (const [key, game] of Object.entries(links.codex_terrain as Record<string, string>)) {
+    const t = c.terrain.get(game);
+    const p = entity(`terrain:${key}`)?.props;
+    if (!t || !p) continue;
+    if (typeof p.move_cost === "number") t.move_cost = p.move_cost;
+    if (typeof p.walkable === "boolean" && p.walkable !== t.walkable)
+      CODEX_PROBLEMS.push(`codex: ${key} walkable ${p.walkable} but ${game} is ${t.walkable}`);
+  }
+  for (const t of c.terrain.values()) {
+    const ground = t.depleted_to ? c.terrain.get(t.depleted_to) : undefined;
+    if (t.move_cost === undefined && ground?.move_cost !== undefined) t.move_cost = ground.move_cost;
+  }
+}
+
 /** Hand speed for chop/mine (the codex gives tick counts with the tool; i23: the tool halves them). */
 function hand_mult(): number {
   const i = INTERACTIONS.find((x) => x.id === links.tool_speed.interaction);
@@ -237,6 +256,7 @@ function apply_water(c: Content): void {
 export function apply_codex(c: Content): void {
   apply_seasons(c);
   apply_terrain(c);
+  apply_move_cost(c);
   apply_jobs_tools(c);
   apply_resources(c);
   apply_events(c);

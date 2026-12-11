@@ -18,6 +18,8 @@ export interface TerrainDef {
   /** Refilled to `amount` on this day of this season (e.g. bushes fruit mid-summer). */
   refill?: { season: string; day_of_season: number };
   depleted_to?: string | null;
+  /** Ticks to step onto this tile (codex move_cost; default 1). */
+  move_cost?: number;
 }
 
 export interface ResourceDef {
@@ -294,6 +296,8 @@ export interface Villager {
   skills: Record<string, Skill>;
   /** Combat fame from clearing zones and repelling raids; enough makes a hero. */
   renown: number;
+  /** Walking ticks banked toward the next tile (its move_cost); absent = 0. */
+  move_progress?: number;
 }
 
 export type TaskKind =

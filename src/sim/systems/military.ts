@@ -2,7 +2,7 @@
 // frontier zone; while that much power stands inside it, progress fills over `danger * days_per_danger` days and each
 // fighter pays a fixed health cost. Too little power left => the squad retreats.
 import { CONFIG } from "../content";
-import { search } from "../pathfind";
+import { step_by } from "../pathfind";
 import { alive, idx, is_soldier, log_event } from "../queries";
 import { power_of, rank_fighters, total_power } from "./armory";
 import { share_glory } from "./heroes";
@@ -115,10 +115,8 @@ function advance(s: GameState, z: Zone): void {
       fighters.push(v);
       continue;
     }
-    const r = search(s, v.x, v.y, (i) => s.tiles.zone[i] === z.id);
-    if (!r) return retreat(s, z); // zone unreachable on foot
-    v.x = r.step % s.world.width;
-    v.y = Math.floor(r.step / s.world.width);
+    // Zone unreachable on foot: give up.
+    if (step_by(s, v, (i) => s.tiles.zone[i] === z.id) === "blocked") return retreat(s, z);
   }
   if (total_power(s, fighters) < z.monster_strength) return;
 

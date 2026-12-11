@@ -21,6 +21,7 @@
   },
   {
     "id": "terrain.spring",
+    "move_cost": 3,
     "walkable": true,
     "buildable": false
   },
@@ -61,6 +62,7 @@
   },
   {
     "id": "terrain.fish",
+    "move_cost": 3,
     "walkable": true,
     "buildable": false,
     "resource": "res.fish",

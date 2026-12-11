@@ -1,5 +1,11 @@
 // Browser entry: game loop, input, save/load. Glue only — rules live in src/sim.
-import { change_job_count, check_placement, place_building, repair_building } from "./sim/actions";
+import {
+  change_job_count,
+  check_placement,
+  clear_zone,
+  place_building,
+  repair_building,
+} from "./sim/actions";
 import { CONFIG } from "./sim/content";
 import { alive } from "./sim/queries";
 import { deserialize, serialize } from "./sim/save";
@@ -28,6 +34,7 @@ let last_panel = 0;
 const view: ViewState = {
   selected_villager: null,
   selected_building: null,
+  selected_zone: null,
   build_def: null,
   hover: null,
   hover_ok: false,
@@ -83,6 +90,9 @@ function handle_action(action: string, arg: string, delta: number): void {
   else if (action === "job") {
     const r = change_job_count(state, arg, delta > 0 ? 1 : -1);
     if (!r.ok) flash(r.reason);
+  } else if (action === "clear") {
+    const r = clear_zone(state, Number(arg));
+    flash(r.ok ? "" : r.reason);
   } else if (action === "repair") {
     const r = repair_building(state, Number(arg));
     flash(r.ok ? "Repaired." : r.reason);
@@ -95,7 +105,7 @@ function handle_action(action: string, arg: string, delta: number): void {
     flash(saved ? "Loaded." : "No save found.");
   } else if (action === "new" && confirm("Start a new game? Unsaved progress is lost.")) {
     state = new_game((Math.random() * 2 ** 32) >>> 0);
-    view.selected_villager = view.selected_building = null;
+    view.selected_villager = view.selected_building = view.selected_zone = null;
     resize();
   }
   last_panel = 0;
@@ -133,6 +143,8 @@ canvas.addEventListener("click", (ev) => {
   view.selected_villager = near?.v.id ?? null;
   const bid = state.tiles.building[y * state.world.width + x] ?? null;
   view.selected_building = near ? null : bid;
+  view.selected_zone =
+    near || bid !== null ? null : (state.tiles.zone[y * state.world.width + x] ?? null);
   last_panel = 0;
 });
 

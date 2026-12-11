@@ -18,6 +18,7 @@ export const JOB_COLOR: Record<string, string> = {
   "job.herbalist": "#c79bff",
   "job.builder": "#ffb347",
   "job.farmer": "#ffe066",
+  "job.soldier": "#5ad1ff",
   idle: "#6f7782",
 };
 
@@ -41,6 +42,8 @@ export const RESOURCE_COLOR: Record<string, string> = {
 
 export const MONSTER_COLOR = "#ff3b3b";
 export const DANGER_TINT = "rgba(255, 40, 40, 0.13)";
+export const CLEARING_TINT = "rgba(255, 150, 40, 0.18)";
+export const SELECTED_ZONE_TINT = "rgba(255, 255, 255, 0.07)";
 export const NIGHT_TINT = "rgba(0, 0, 30, 0.35)";
 
 export const color_of = (map: Record<string, string>, id: string | null) =>

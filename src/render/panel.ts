@@ -1,6 +1,17 @@
 // Side panel + event log as HTML strings. Buttons carry data-action; main.ts handles them.
 import { is_unlocked } from "../sim/actions";
-import { BUILDINGS, JOBS, NEEDS, RESOURCES, STAGES, TRAITS, def } from "../sim/content";
+import { available_soldiers, clear_duration_ticks, is_frontier } from "../sim/systems/military";
+import {
+  BUILDINGS,
+  CONFIG,
+  JOBS,
+  MONSTERS,
+  NEEDS,
+  RESOURCES,
+  STAGES,
+  TRAITS,
+  def,
+} from "../sim/content";
 import { alive, avg_satisfaction, can_afford, capacity, satisfaction } from "../sim/queries";
 import { age_years, calendar } from "../sim/time";
 import type { GameState, ResMap } from "../sim/types";
@@ -73,6 +84,30 @@ function build_menu(s: GameState, view: ViewState): string {
   return `<h3>Build</h3><div class="grid">${items.join("")}</div>`;
 }
 
+function zone_info(s: GameState, zone_id: number): string {
+  const z = s.zones.find((x) => x.id === zone_id);
+  if (!z) return "";
+  if (z.status === "cleared")
+    return `<h3>Zone</h3><div class="muted">Cleared — safe to build.</div>`;
+  const monster = z.monster_def_id ? def(MONSTERS, z.monster_def_id).name : "Unknown";
+  const days = clear_duration_ticks(z) / CONFIG.time.ticks_per_day;
+  const head = `<h3>${monster} · danger ${z.danger}</h3>`;
+  if (z.status === "clearing")
+    return `${head}<div class="muted">${z.squad.length} soldiers fighting</div><table><tr><td>Progress</td><td>${bar(z.clear_progress * 100)}</td></tr></table>`;
+  const free = available_soldiers(s).length;
+  const frontier = is_frontier(s, z.id);
+  const ok = frontier && free >= z.monster_strength;
+  const why = !frontier
+    ? "Must border your territory."
+    : !ok
+      ? "Not enough free soldiers — assign more Soldiers in Jobs."
+      : "";
+  const hp = z.danger * CONFIG.military.health_cost_per_danger;
+  return `${head}<div class="muted">Needs ${z.monster_strength} soldiers (${free} free) · ~${days} day(s) · −${hp} health each</div>
+    <button data-action="clear" data-arg="${z.id}" ${ok ? "" : "disabled"}>Send soldiers</button>
+    ${why ? `<div class="muted">${why}</div>` : ""}`;
+}
+
 function selection(s: GameState, view: ViewState): string {
   const v = s.villagers.find((x) => x.id === view.selected_villager);
   if (v) {
@@ -102,7 +137,9 @@ function selection(s: GameState, view: ViewState): string {
     const progress = b.status === "constructing" ? ` ${Math.round(b.build_progress * 100)}%` : "";
     return `<h3>${d.name}</h3><div class="muted">${b.status}${progress} · condition ${Math.round(b.condition * 100)}%</div>${extra}`;
   }
-  return `<h3>Selection</h3><div class="muted">Click a dot or building. Pick a building above, then click the map to place it (right-click / Esc cancels).</div>`;
+  const z = s.zones.find((x) => x.id === view.selected_zone);
+  if (z) return zone_info(s, z.id);
+  return `<h3>Selection</h3><div class="muted">Click a dot, building or monster zone. Pick a building above, then click the map to place it (right-click / Esc cancels).</div>`;
 }
 
 export function render_panel(s: GameState, view: ViewState, speed: number, msg: string): string {

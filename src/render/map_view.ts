@@ -2,9 +2,12 @@
 import { BUILDINGS, TERRAIN, def } from "../sim/content";
 import { alive, footprint, idx } from "../sim/queries";
 import { is_work_hour } from "../sim/time";
+import { is_frontier } from "../sim/systems/military";
 import type { GameState } from "../sim/types";
 import {
   BUILDING_COLOR,
+  CLEARING_TINT,
+  SELECTED_ZONE_TINT,
   DANGER_TINT,
   JOB_COLOR,
   MONSTER_COLOR,
@@ -18,12 +21,13 @@ export const TILE = 14;
 export interface ViewState {
   selected_villager: number | null;
   selected_building: number | null;
+  selected_zone: number | null;
   build_def: string | null;
   hover: [number, number] | null;
   hover_ok: boolean;
 }
 
-function draw_terrain(ctx: CanvasRenderingContext2D, s: GameState): void {
+function draw_terrain(ctx: CanvasRenderingContext2D, s: GameState, view: ViewState): void {
   const { width: w, height: h } = s.world;
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -32,7 +36,11 @@ function draw_terrain(ctx: CanvasRenderingContext2D, s: GameState): void {
       const d = def(TERRAIN, t);
       const zone = s.zones[s.tiles.zone[i] ?? 0];
       if (zone && zone.status !== "cleared") {
-        ctx.fillStyle = DANGER_TINT;
+        ctx.fillStyle = zone.status === "clearing" ? CLEARING_TINT : DANGER_TINT;
+        ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+      }
+      if (zone && zone.id === view.selected_zone) {
+        ctx.fillStyle = SELECTED_ZONE_TINT;
         ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
       }
       // Resource tiles shrink as they are harvested.
@@ -50,7 +58,22 @@ function draw_terrain(ctx: CanvasRenderingContext2D, s: GameState): void {
     }
 }
 
+// Frontier status only changes when the sim advances, so recompute once per tick, not per frame.
+let frontier_tick = -1;
+let frontier_state: GameState | null = null;
+const frontier = new Set<number>();
+function frontier_zones(s: GameState): Set<number> {
+  if (frontier_tick !== s.world.tick || frontier_state !== s) {
+    frontier.clear();
+    for (const z of s.zones) if (z.status !== "cleared" && is_frontier(s, z.id)) frontier.add(z.id);
+    frontier_tick = s.world.tick;
+    frontier_state = s;
+  }
+  return frontier;
+}
+
 function draw_monsters(ctx: CanvasRenderingContext2D, s: GameState): void {
+  const attackable = frontier_zones(s);
   ctx.font = "9px monospace";
   ctx.textAlign = "center";
   for (const z of s.zones) {
@@ -63,6 +86,21 @@ function draw_monsters(ctx: CanvasRenderingContext2D, s: GameState): void {
     ctx.fill();
     ctx.fillStyle = "#000";
     ctx.fillText(String(z.danger), px, py + 3);
+    const r = 7 + z.danger;
+    if (z.status === "clearing") {
+      ctx.strokeStyle = "#ffb347";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, py, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * z.clear_progress);
+      ctx.stroke();
+    } else if (attackable.has(z.id)) {
+      // White ring = attackable (borders your territory).
+      ctx.strokeStyle = "rgba(255,255,255,0.7)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 }
 
@@ -126,7 +164,7 @@ function draw_preview(ctx: CanvasRenderingContext2D, view: ViewState): void {
 export function draw(ctx: CanvasRenderingContext2D, s: GameState, view: ViewState): void {
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  draw_terrain(ctx, s);
+  draw_terrain(ctx, s, view);
   draw_monsters(ctx, s);
   draw_buildings(ctx, s, view);
   draw_villagers(ctx, s, view);

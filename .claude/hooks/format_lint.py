@@ -50,7 +50,7 @@ def tools_for(path: str, root: str):
         prettier, eslint = local_bin(root, "prettier"), local_bin(root, "eslint")
         return (
             [prettier, "--write", "--log-level", "warn", path] if prettier else None,
-            [eslint, "--quiet", "-f", "unix", path] if eslint else None,
+            [eslint, "--quiet", path] if eslint else None,
         )
     if ext in (".json", ".css", ".html", ".md", ".yaml", ".yml"):
         prettier = local_bin(root, "prettier")

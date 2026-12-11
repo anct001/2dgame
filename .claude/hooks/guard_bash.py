@@ -39,11 +39,11 @@ NOISY = [
         "unbounded find floods context. Add -maxdepth/-name, or use Glob.",
     ),
     (
-        r"\bcat\s+[^|;&]*(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|Cargo\.lock|\.min\.js|\.map)\b",
+        r"\bcat\s+[^|;&>\n]*(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|Cargo\.lock|\.min\.js|\.map)\b",
         "dumping lock/generated files wastes tokens. grep for the entry you need.",
     ),
     (
-        r"\b(cat|less|more|head|tail|strings|xxd)\s+[^|;&]*\.(wav|ogg|mp3|ttf|otf|psd|aseprite|pck|zip|png|jpg)\b",
+        r"\b(cat|less|more|head|tail|strings|xxd)\s+[^|;&>\n]*\.(wav|ogg|mp3|ttf|otf|psd|aseprite|pck|zip|png|jpg)\b",
         "binary asset dumped as text is useless. Use `file` or `identify` for metadata.",
     ),
     (

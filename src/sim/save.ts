@@ -59,6 +59,11 @@ const MIGRATIONS: Record<number, Migration> = {
   7: (raw) => {
     (raw.world as Record<string, unknown>).famine ??= false;
   },
+  // v9: field fences (codex i20, rabbits).
+  8: (raw) => {
+    for (const b of (raw.buildings as Record<string, unknown>[] | undefined) ?? [])
+      if (b.field) (b.field as Record<string, unknown>).fenced ??= false;
+  },
 };
 
 export function serialize(s: GameState): string {

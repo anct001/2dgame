@@ -79,6 +79,7 @@
     "res.fish": "item:fish",
     "res.meat": "item:meat"
   },
+  "rabbit_crops": "i20",
   "water": { "fresh_growth": "i15", "drought_dry": "i08" },
   "events": {
     "event.storm": "climate:storm",

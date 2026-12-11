@@ -7,6 +7,7 @@ import { meals_in_store, meals_per_villager_day } from "./food";
 import { pick } from "./rng";
 import { add_stock, alive, capacity, is_working_building, log_event } from "./queries";
 import { fresh_growth_mult, water_within } from "./water_cycle";
+import { rabbit_mult } from "./field_pests";
 import { count, crop_fertility_bonus, fx_any, fx_sum } from "./tech_effects";
 import { calendar } from "./time";
 import type { Building, CropDef, EventDef, Field, GameState, Villager } from "./types";
@@ -36,6 +37,7 @@ export function new_field(): Field {
     ripe_days: 0,
     tended_day: -1,
     last_crop: null,
+    fenced: false,
   };
 }
 
@@ -149,7 +151,7 @@ function ripen(s: GameState, b: Building, f: Field): void {
   const crop = def(CROPS, f.crop_id as string);
   const irrigated = near_water(s, b) ? 1 + fx_sum(s, "near_water_yield") : 1;
   f.stage = "ripe";
-  f.ripe_amount = crop.yield * f.fertility * f.yield_mult * irrigated;
+  f.ripe_amount = crop.yield * f.fertility * f.yield_mult * irrigated * rabbit_mult(s, b, f);
   f.harvest_rate = f.ripe_amount / labor("harvest");
   Object.assign(f, { ripe_days: 0, work: 0 });
   log_event(s, `${crop.name} is ripe. Bring in the harvest.`, 1);

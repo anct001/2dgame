@@ -84,6 +84,14 @@
     "importance": 2
   },
   {
+    "id": "event.field_rats",
+    "chance": 0.03,
+    "conditions": { "seasons": ["summer", "autumn"], "growing_fields": true },
+    "effects": { "field_yield": { "mult": 0.85, "scope": "one" } },
+    "text": "Rats burrow into a field and eat part of the crop.",
+    "importance": 2
+  },
+  {
     "id": "event.early_frost",
     "chance": 0.08,
     "conditions": { "seasons": ["autumn"], "growing_fields": true, "once_per_year": true },

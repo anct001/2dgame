@@ -23,19 +23,15 @@ import { tools_section } from "./panel_tools";
 import { progress_section } from "./panel_progress";
 import { calendar } from "../sim/time";
 import { winter_meals_needed } from "../sim/famine";
-import type { GameState, ResMap, Villager } from "../sim/types";
+import type { GameState, Villager } from "../sim/types";
 import { BUILDING_COLOR, JOB_COLOR, RESOURCE_COLOR, color_of } from "./palette";
 import type { ViewState } from "./map_view";
-import { bar, dot, esc, n0, n1 } from "./html";
+import { bar, cost_text, dot, esc, n0, n1 } from "./html";
 import { armory_section, border_section, zone_info } from "./panel_military";
 import { villager_card } from "./villager_card";
 
 export const SPEEDS = [0, 1, 2, 5, 20] as const;
 
-const cost_text = (c: ResMap) =>
-  Object.entries(c)
-    .map(([r, n]) => `${n} ${def(RESOURCES, r).name.toLowerCase()}`)
-    .join(", ") || "free";
 
 function header(s: GameState, speed: number): string {
   const c = calendar(s.world.tick);

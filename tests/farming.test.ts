@@ -65,6 +65,7 @@ describe("field lifecycle", () => {
     const s = new_game(5);
     const b = active_field(s);
     for (const z of s.zones) z.danger = 0; // no raids: on this map the field sits by the border
+    b.field!.fenced = true; // rabbits have their own test
     // Room for the whole crop: a well-tended field next to camp outgrows camp + one granary.
     active_field(s, "building.granary");
     active_field(s, "building.granary");

@@ -1,5 +1,5 @@
 // Player commands. The UI only changes state through these functions.
-import { BUILDINGS, CROPS, ITEMS, JOBS, STAGES, TECHS, TERRAIN, def } from "./content";
+import { BUILDINGS, CONFIG, CROPS, ITEMS, JOBS, STAGES, TECHS, TERRAIN, def } from "./content";
 import { has_tech } from "./tech_effects";
 import {
   alive,
@@ -134,6 +134,18 @@ export function set_field_plan(s: GameState, building_id: number, plan: string):
   if (!f) return fail("Not a field.");
   if (plan !== "auto" && !CROPS.has(plan)) return fail(`Unknown crop ${plan}.`);
   f.plan = plan;
+  return { ok: true };
+}
+
+/** Fence a field against rabbits (codex i20; paid at once). */
+export function build_fence(s: GameState, building_id: number): ActionResult {
+  const f = s.buildings.find((b) => b.id === building_id)?.field;
+  if (!f) return fail("Not a field.");
+  if (f.fenced) return fail("Already fenced.");
+  const cost = CONFIG.farming.rabbits.fence_cost;
+  if (!can_afford(s, cost)) return fail("Not enough resources.");
+  pay(s, cost);
+  f.fenced = true;
   return { ok: true };
 }
 

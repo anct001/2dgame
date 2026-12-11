@@ -2,8 +2,10 @@
 import { CONFIG, CROPS, RESOURCES, def } from "../sim/content";
 import { days_to_ripe, field_task } from "../sim/farming";
 import { calendar } from "../sim/time";
+import { rabbits_near } from "../sim/field_pests";
+import { can_afford } from "../sim/queries";
 import type { Building, Field, GameState } from "../sim/types";
-import { n0, n1 } from "./html";
+import { cost_text, esc, n0, n1 } from "./html";
 
 const TASK_TEXT = {
   plow: "farmers are plowing",
@@ -28,6 +30,18 @@ function status_line(s: GameState, b: Building, f: Field): string {
   return f.stage === "plowed" ? "Plowed, ready to sow" : "Fallow (resting)";
 }
 
+/** Rabbits (codex i20) and the fence that keeps them out. */
+function fence_line(s: GameState, b: Building, f: Field): string {
+  const R = CONFIG.farming.rabbits;
+  if (f.fenced) return `<div class="muted">Fenced: rabbits stay out</div>`;
+  const near = rabbits_near(s, b);
+  const risk = near
+    ? `<span class="warn">Rabbits nearby: harvest ×${R.yield_mult}</span>`
+    : `<span class="muted">No rabbits nearby</span>`;
+  const cost = cost_text(R.fence_cost);
+  return `<div>${risk} <button data-action="fence" data-arg="${b.id}" ${can_afford(s, R.fence_cost) ? "" : "disabled"}>Fence <small>${esc(cost)}</small></button></div>`;
+}
+
 /** HTML block for a selected field. */
 export function field_info(s: GameState, b: Building): string {
   const f = b.field;
@@ -45,6 +59,7 @@ export function field_info(s: GameState, b: Building): string {
   const weather =
     f.yield_mult !== 1 && f.stage === "growing" ? ` · harvest ×${n1(f.yield_mult)}` : "";
   return `<div>${status_line(s, b, f)}</div>
+    ${fence_line(s, b, f)}
     <div class="muted">Fertility ${n0(f.fertility * 100)}%${last}${weather} · ${doing}</div>
     <div class="muted">Next crop (Auto rotates and sows beans on tired soil):</div>
     <div class="grid">${buttons}</div>`;

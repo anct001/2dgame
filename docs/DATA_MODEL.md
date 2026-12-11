@@ -49,7 +49,7 @@
 | `STOCK` | `resource_id` | `amount` | Sức chứa suy ra từ `storage` của các kho đang hoạt động |
 | `BUILDING` | `id` | `def_id, x, y, status, build_progress, condition, built_tick, field?` | `status`: planned / constructing / active / damaged / ruined. Đột kích / sự kiện trừ `condition`: < 0.5 → damaged (vẫn hoạt động), 0 → ruined (ngừng hoạt động, mất chỗ ở / kho / chỗ làm). Sửa tốn 33% / 66% giá xây (`config.repair`) |
 | `VILLAGER` | `id` | `name, birth_tick, death_tick?, sex, job_id?, home_id?, workplace_id?, x, y, health, origin, generation, renown, move_progress?` | `move_progress`: số tick đã đi dồn cho ô kế tiếp (chi phí di chuyển). `origin`: founder (người đắm tàu) / native (sinh ra ở đây). `renown` tích từ dọn vùng / đẩy lui đột kích |
-| `FIELD` (lồng trong `BUILDING.field`) | `building_id` | `plan, stage, crop_id?, growth, fertility, work, yield_mult, ripe_amount, harvest_rate, ripe_days, tended_day, last_crop?` | `stage`: fallow → plowed → growing → ripe. `plan`: crop id hoặc `auto` (luân canh). `src/sim/farming.ts` |
+| `FIELD` (lồng trong `BUILDING.field`) | `building_id` | `plan, stage, crop_id?, growth, fertility, work, yield_mult, ripe_amount, harvest_rate, ripe_days, tended_day, last_crop?, fenced` | `stage`: fallow → plowed → growing → ripe. `plan`: crop id hoặc `auto` (luân canh). `src/sim/farming.ts` |
 | `PROGRESS` | singleton (`GameState.progress`) | `counters{}, unlocked[], research?, research_points{}, knowledge` | Bộ đếm hoạt động (`gathered.res.*`, `harvests`, `harvest.crop.*`, `made.tool`, `made.<xưởng>`). `src/sim/tech.ts`, `tech_effects.ts` |
 | `VILLAGER_NEED` | `(villager_id, need_id)` | `value` (0–100) | Mức hài lòng suy ra từ need × weight |
 | `VILLAGER_TRAIT` | `(villager_id, trait_id)` | – | |

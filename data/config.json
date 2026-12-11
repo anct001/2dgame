@@ -132,6 +132,7 @@
     "spoil_log_min": 5
   },
   "farming": {
+    "rabbits": { "terrain": "terrain.rabbit", "reach": 6, "yield_mult": 0.8, "fence_cost": { "res.wood": 6 } },
     "labor_days": { "plow": 2, "sow": 1, "harvest": 2 },
     "tend_hours": 4,
     "tend_bonus": 0.1,

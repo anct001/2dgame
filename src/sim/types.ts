@@ -271,6 +271,8 @@ export interface Field {
   ripe_days: number;
   tended_day: number;
   last_crop: string | null;
+  /** Fenced against rabbits (codex i20). */
+  fenced: boolean;
 }
 
 export interface Skill {

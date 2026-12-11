@@ -76,7 +76,11 @@ const amount = (h: Harvest): number => (h.drops?.[0]?.qty ?? 0) * (h.uses ?? 1);
 export interface Content {
   config: {
     time: { ticks_per_day: number; days_per_season: number };
-    farming: { season_growth: Record<string, number>; hardy_winter_growth: number };
+    farming: {
+      season_growth: Record<string, number>;
+      hardy_winter_growth: number;
+      rabbits: { terrain: string; yield_mult: number };
+    };
     wreck: { pieces: number[] };
     tools: { hand_power: number };
     water: {
@@ -253,6 +257,18 @@ function apply_water(c: Content): void {
   if (!grow || !dry) CODEX_PROBLEMS.push("codex: water interactions i15/i08 missing");
 }
 
+/** Codex i20: rabbits cut an unfenced field's harvest. */
+function apply_rabbits(c: Content): void {
+  const i = INTERACTIONS.find((x) => x.id === links.rabbit_crops);
+  const v = i?.do?.find((d) => d.stat === "harvest_yield")?.value;
+  const who = (links.terrain as Record<string, string>)[c.config.farming.rabbits.terrain];
+  if (!i || typeof v !== "number" || who !== i.src) {
+    CODEX_PROBLEMS.push(`codex: ${links.rabbit_crops} rabbit crop rule missing or not about rabbits`);
+    return;
+  }
+  c.config.farming.rabbits.yield_mult = v;
+}
+
 export function apply_codex(c: Content): void {
   apply_seasons(c);
   apply_terrain(c);
@@ -262,6 +278,7 @@ export function apply_codex(c: Content): void {
   apply_events(c);
   apply_hardness(c);
   apply_water(c);
+  apply_rabbits(c);
   const group = entity(links.wreck_pieces)?.spawn?.[0]?.group;
   if (group) c.config.wreck.pieces = [...group];
 }

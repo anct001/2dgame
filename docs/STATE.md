@@ -215,9 +215,17 @@
   Breeding is ours (the codex gives animals no growth): regrow over 5–20 days in spring/summer (crab also autumn),
   none in winter. New `job.hunter` (gather 0.25/tick, ours; falls back to forager). Famine order: fish (rod) →
   hunt → forage. Left out: hide/feather drops, wolves/bears as prey (they are zone monsters), i12 deer leaving
-  cut forests, i19 wolves limiting deer, i20 rabbits eating unfenced crops, animals moving. Probe 32 seeds:
+  cut forests, i19 wolves limiting deer, animals moving. Probe 32 seeds:
   0 deaths (was 5 on 1 seed); famine hunting brought 0–39 meat per run, so most of that gain is chaos — hunting
   is a small top-up, mainly in famines. 127 tests.
+
+- Field pests (`src/sim/field_pests.ts`, `config.farming.rabbits`, `event.field_rats`): codex i20 — when a crop
+  ripens, live rabbits within 6 tiles (reach is ours; the codex gives none) of an unfenced field cut the harvest
+  ×0.8 (codex value, read at load); hunting them out also removes the threat. Fence = field button, 6 wood (ours),
+  paid at once (`build_fence`); the field panel shows "Rabbits nearby: harvest ×0.8" or "Fenced". Rats in fields
+  are ours (no codex entry): event, summer/autumn, 3%/day, one growing field ×0.85; fences don't stop them. Save
+  v9 (`field.fenced`). `cost_text` moved to `render/html.ts`. Probe 32 seeds without fences: 8 deaths on 3
+  seeds; with the scripted player fencing every field: 0 deaths, village ~day 30. 128 tests.
 
 ## Next
 

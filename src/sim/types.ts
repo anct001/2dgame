@@ -34,7 +34,7 @@ export interface BuildingDef {
   global_bonus?: ResMap;
 }
 
-export type JobKind = "gather" | "build" | "produce";
+export type JobKind = "gather" | "build" | "produce" | "guard";
 
 export interface JobDef {
   id: string;
@@ -44,6 +44,8 @@ export interface JobDef {
   rate?: number;
   workplace?: string;
   outputs?: ResMap;
+  /** Applied to every villager per living worker of this job (e.g. soldiers on guard). */
+  global_bonus?: ResMap;
 }
 
 export interface NeedDef {
@@ -123,7 +125,7 @@ export interface Tiles {
   resource: number[];
 }
 
-export type ZoneStatus = "hidden" | "discovered" | "cleared";
+export type ZoneStatus = "hidden" | "discovered" | "clearing" | "cleared";
 
 export interface Zone {
   id: number;
@@ -132,6 +134,10 @@ export interface Zone {
   monster_strength: number;
   status: ZoneStatus;
   cleared_tick: number | null;
+  /** 0..1 while status is "clearing". */
+  clear_progress: number;
+  /** Villager ids sent to clear this zone. */
+  squad: number[];
   cx: number;
   cy: number;
 }
@@ -174,7 +180,7 @@ export interface Villager {
   skills: Record<string, Skill>;
 }
 
-export type TaskKind = "gather" | "build" | "produce" | "rest" | "idle";
+export type TaskKind = "gather" | "build" | "produce" | "guard" | "rest" | "idle";
 
 export interface Task {
   villager_id: number;

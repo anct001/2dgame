@@ -4,7 +4,15 @@ import { SAVE_VERSION } from "./world_gen";
 import type { GameState } from "./types";
 
 type Migration = (raw: Record<string, unknown>) => void;
-const MIGRATIONS: Record<number, Migration> = {};
+const MIGRATIONS: Record<number, Migration> = {
+  // v2: zone clearing (squads + progress).
+  1: (raw) => {
+    for (const z of (raw.zones as Record<string, unknown>[] | undefined) ?? []) {
+      z.clear_progress ??= z.status === "cleared" ? 1 : 0;
+      z.squad ??= [];
+    }
+  },
+};
 
 export function serialize(s: GameState): string {
   return JSON.stringify(s);

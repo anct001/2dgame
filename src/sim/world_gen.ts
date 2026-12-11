@@ -5,7 +5,7 @@ import { footprint, idx, log_event, new_id } from "./queries";
 import { TICKS_PER_YEAR } from "./time";
 import type { GameState, Villager, World, Zone } from "./types";
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** Smooth value noise in [0,1): random lattice, bilinear interpolation. */
 function value_noise(world: World, w: number, h: number, cell: number): number[] {
@@ -64,6 +64,8 @@ function gen_zones(s: GameState, camp_x: number, camp_y: number): void {
       monster_strength: 0,
       status: "cleared",
       cleared_tick: 0,
+      clear_progress: 0,
+      squad: [],
       cx: camp_x,
       cy: camp_y,
     },
@@ -78,9 +80,11 @@ function gen_zones(s: GameState, camp_x: number, camp_y: number): void {
       id: z,
       danger,
       monster_def_id: m?.id ?? null,
-      monster_strength: danger * 2,
+      monster_strength: danger * CONFIG.military.soldiers_per_danger,
       status: "discovered",
       cleared_tick: null,
+      clear_progress: 0,
+      squad: [],
       cx,
       cy,
     });

@@ -13,6 +13,7 @@ import {
 } from "../queries";
 import { calendar, is_work_hour } from "../time";
 import type { GameState, JobDef, Task, Villager } from "../types";
+import { squad_ids } from "./military";
 
 function gain_xp(v: Villager, job_id: string): void {
   const sk = (v.skills[job_id] ??= { level: 0, xp: 0 });
@@ -46,6 +47,10 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   if (job.kind === "build") {
     const site = s.buildings.find((b) => b.status === "constructing");
     return site ? make_task(v, "build", site.x, site.y, site.id) : null;
+  }
+  if (job.kind === "guard") {
+    const camp = s.buildings[0];
+    return camp ? make_task(v, "guard", camp.x, camp.y, null) : null;
   }
   if (job.kind === "produce" && v.workplace_id !== null) {
     const wp = s.buildings.find((b) => b.id === v.workplace_id);
@@ -115,7 +120,9 @@ function work_target(s: GameState, task: Task): [number, number] {
 export function work_system(s: GameState): void {
   const by_villager = new Map(s.tasks.map((t) => [t.villager_id, t]));
   const next: Task[] = [];
+  const away = squad_ids(s);
   for (const v of alive(s)) {
+    if (away.has(v.id)) continue; // moved by military_system
     const job = v.job_id ? def(JOBS, v.job_id) : null;
     let task = by_villager.get(v.id) ?? null;
     const shift_changed = task && (task.kind === "rest") === is_work_hour(s.world.tick) && job;
@@ -126,8 +133,8 @@ export function work_system(s: GameState): void {
     if (step === "blocked") continue;
     const arrived = step === "arrived";
     let done = false;
-    if (arrived && job && task.kind !== "rest" && task.kind !== "idle")
-      done = do_work(s, v, job, task);
+    const passive = task.kind === "rest" || task.kind === "idle" || task.kind === "guard";
+    if (arrived && job && !passive) done = do_work(s, v, job, task);
     if (task.kind === "idle") done = true;
     if (!done) next.push(task);
   }

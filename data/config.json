@@ -62,5 +62,11 @@
     "max_level": 5
   },
   "gather_task_ticks": 10,
-  "log_cap": 200
+  "log_cap": 200,
+  "military": {
+    "soldiers_per_danger": 2,
+    "days_per_danger": 1,
+    "health_cost_per_danger": 15,
+    "guard_bonus_cap": 30
+  }
 }

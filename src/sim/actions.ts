@@ -11,6 +11,7 @@ import {
   pay,
   zone_cleared,
 } from "./queries";
+import { available_soldiers, is_frontier } from "./systems/military";
 import type { GameState } from "./types";
 
 export type ActionResult = { ok: true } | { ok: false; reason: string };
@@ -86,5 +87,23 @@ export function repair_building(s: GameState, building_id: number): ActionResult
   pay(s, cost);
   b.status = "active";
   b.condition = 1;
+  return { ok: true };
+}
+
+/** Send the healthiest available soldiers to clear a frontier zone. */
+export function clear_zone(s: GameState, zone_id: number): ActionResult {
+  const z = s.zones.find((x) => x.id === zone_id);
+  if (!z) return fail("No such zone.");
+  if (z.status === "cleared") return fail("Zone is already cleared.");
+  if (z.status === "clearing") return fail("A squad is already fighting there.");
+  if (!is_frontier(s, zone_id)) return fail("Zone must border your territory.");
+  const soldiers = available_soldiers(s);
+  if (soldiers.length < z.monster_strength)
+    return fail(`Needs ${z.monster_strength} soldiers (${soldiers.length} available).`);
+  z.squad = soldiers.slice(0, z.monster_strength).map((v) => v.id);
+  z.status = "clearing";
+  z.clear_progress = 0;
+  s.tasks = s.tasks.filter((t) => !z.squad.includes(t.villager_id));
+  log_event(s, `${z.squad.length} soldiers march out to clear the danger-${z.danger} zone.`, 2);
   return { ok: true };
 }

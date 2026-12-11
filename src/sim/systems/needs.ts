@@ -1,8 +1,9 @@
 // Needs, eating, health and death. Runs every tick for every living villager.
-import { BUILDINGS, CONFIG, NEEDS, def } from "../content";
+import { BUILDINGS, CONFIG, JOBS, NEEDS, def } from "../content";
 import { alive, is_working_building, log_event, satisfaction, trait_mod } from "../queries";
 import { per_tick } from "../time";
 import type { GameState, NeedDef, Villager } from "../types";
+import { squad_ids } from "./military";
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
@@ -14,6 +15,16 @@ function global_bonuses(s: GameState): Record<string, number> {
     for (const [n, v] of Object.entries(def(BUILDINGS, b.def_id).global_bonus ?? {}))
       out[n] = (out[n] ?? 0) + v;
   }
+  // Workers whose job radiates a bonus (soldiers on guard); squads in the field don't count.
+  const away = squad_ids(s);
+  const from_jobs: Record<string, number> = {};
+  for (const v of alive(s)) {
+    if (!v.job_id || away.has(v.id)) continue;
+    for (const [n, b] of Object.entries(def(JOBS, v.job_id).global_bonus ?? {}))
+      from_jobs[n] = (from_jobs[n] ?? 0) + b;
+  }
+  for (const [n, b] of Object.entries(from_jobs))
+    out[n] = (out[n] ?? 0) + Math.min(b, CONFIG.military.guard_bonus_cap);
   return out;
 }
 

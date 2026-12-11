@@ -41,5 +41,13 @@
     "outputs": {
       "res.food": 0.35
     }
+  },
+  {
+    "id": "job.soldier",
+    "name": "Soldier",
+    "kind": "guard",
+    "global_bonus": {
+      "need.safety": 4
+    }
   }
 ]

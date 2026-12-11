@@ -1,6 +1,7 @@
 // Tick orchestrator. Order matches docs/DATA_MODEL.md §5.
 import { daily_system } from "./systems/daily";
 import { housing_system } from "./systems/housing";
+import { military_system } from "./systems/military";
 import { needs_system } from "./systems/needs";
 import { work_system } from "./systems/work";
 import type { GameState } from "./types";
@@ -10,6 +11,7 @@ export function step(s: GameState): void {
   needs_system(s);
   housing_system(s);
   work_system(s);
+  military_system(s);
   daily_system(s);
 }
 

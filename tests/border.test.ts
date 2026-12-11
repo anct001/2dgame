@@ -50,7 +50,7 @@ describe("border", () => {
   it("enough guards repel a raid with no damage", () => {
     const s = new_game(53);
     const { zone, tile } = first_contact(s);
-    make_soldiers(s, Math.ceil(raid_strength(zone) / CONFIG.border.defense_per_soldier));
+    make_soldiers(s, Math.ceil(raid_strength(zone) / CONFIG.border.defense_per_power));
     expect(defense(s)).toBeGreaterThanOrEqual(raid_strength(zone));
     const hp = alive(s).map((v) => v.health);
     const food = s.stock["res.food"];
@@ -83,7 +83,7 @@ describe("border", () => {
     zone.squad = alive(s)
       .filter((v) => v.job_id === "job.soldier")
       .map((v) => v.id);
-    expect(defense(s)).toBe(home - 2 * CONFIG.border.defense_per_soldier);
+    expect(defense(s)).toBe(home - 2 * CONFIG.border.defense_per_power);
   });
 
   it("no raids during the grace period", () => {

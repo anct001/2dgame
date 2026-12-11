@@ -1,0 +1,24 @@
+[
+  {
+    "id": "item.spear",
+    "name": "Spear",
+    "kind": "weapon",
+    "cost": {
+      "res.wood": 2,
+      "res.stone": 1
+    },
+    "work_ticks": 8,
+    "power": 1
+  },
+  {
+    "id": "item.iron_sword",
+    "name": "Iron sword",
+    "kind": "weapon",
+    "cost": {
+      "res.ore": 2,
+      "res.wood": 1
+    },
+    "work_ticks": 16,
+    "power": 2
+  }
+]

@@ -6,6 +6,8 @@ import { chance, pick } from "../rng";
 import { alive, is_working_building, log_event, walkable } from "../queries";
 import { calendar } from "../time";
 import type { GameState, Zone } from "../types";
+import { total_power } from "./armory";
+import { grant_renown } from "./heroes";
 import { is_soldier, squad_ids } from "./military";
 
 const B = CONFIG.border;
@@ -59,12 +61,15 @@ export function daily_raid_risk(contacts: Map<number, number[]>): number {
 export const raid_strength = (z: Zone) => z.danger * B.strength_per_danger;
 
 export function defense(s: GameState): number {
-  const away = squad_ids(s);
-  const guards = alive(s).filter((v) => is_soldier(v) && !away.has(v.id)).length;
   let towers = 0;
   for (const b of s.buildings)
     if (is_working_building(b)) towers += def(BUILDINGS, b.def_id).defense ?? 0;
-  return guards * B.defense_per_soldier + towers;
+  return total_power(s, guards_at_home(s)) * B.defense_per_power + towers;
+}
+
+export function guards_at_home(s: GameState) {
+  const away = squad_ids(s);
+  return alive(s).filter((v) => is_soldier(v) && !away.has(v.id));
 }
 
 /** Resolve one raid by zone `z` hitting territory tile `at`. Exported for tests. */
@@ -72,6 +77,8 @@ export function resolve_raid(s: GameState, z: Zone, at: number): void {
   const name = z.monster_def_id ? def(MONSTERS, z.monster_def_id).name : "Monsters";
   const deficit = raid_strength(z) - defense(s);
   if (deficit <= 0) {
+    for (const v of guards_at_home(s))
+      grant_renown(s, v, CONFIG.heroes.renown_per_raid_repelled, z.monster_def_id);
     log_event(s, `A ${name.toLowerCase()} raid on the border was driven off by the guards.`, 1);
     return;
   }

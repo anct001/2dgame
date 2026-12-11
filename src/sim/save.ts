@@ -12,6 +12,14 @@ const MIGRATIONS: Record<number, Migration> = {
       z.squad ??= [];
     }
   },
+  // v3: smithing + heroes.
+  2: (raw) => {
+    raw.items ??= [];
+    raw.heroes ??= [];
+    for (const v of (raw.villagers as Record<string, unknown>[] | undefined) ?? []) v.renown ??= 0;
+    for (const t of (raw.tasks as Record<string, unknown>[] | undefined) ?? [])
+      t.item_def_id ??= null;
+  },
 };
 
 export function serialize(s: GameState): string {

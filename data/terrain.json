@@ -47,5 +47,13 @@
     "amount": 6,
     "regen_per_day": 0.3,
     "depleted_to": null
+  },
+  {
+    "id": "terrain.ore",
+    "walkable": true,
+    "buildable": false,
+    "resource": "res.ore",
+    "amount": 25,
+    "depleted_to": "terrain.grass"
   }
 ]

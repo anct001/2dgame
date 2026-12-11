@@ -13,6 +13,7 @@ import {
 } from "../queries";
 import { calendar, is_work_hour } from "../time";
 import type { GameState, JobDef, Task, Villager } from "../types";
+import { do_craft, next_craft } from "./armory";
 import { squad_ids } from "./military";
 
 function gain_xp(v: Villager, job_id: string): void {
@@ -25,7 +26,15 @@ function gain_xp(v: Villager, job_id: string): void {
 }
 
 function make_task(v: Villager, kind: Task["kind"], x: number, y: number, b: number | null): Task {
-  return { villager_id: v.id, kind, target_x: x, target_y: y, target_building_id: b, progress: 0 };
+  return {
+    villager_id: v.id,
+    kind,
+    target_x: x,
+    target_y: y,
+    target_building_id: b,
+    progress: 0,
+    item_def_id: null,
+  };
 }
 
 function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
@@ -47,6 +56,10 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   if (job.kind === "build") {
     const site = s.buildings.find((b) => b.status === "constructing");
     return site ? make_task(v, "build", site.x, site.y, site.id) : null;
+  }
+  if (job.kind === "craft") {
+    const wp = s.buildings.find((b) => b.id === v.workplace_id);
+    return wp && next_craft(s) ? make_task(v, "craft", wp.x, wp.y, wp.id) : null;
   }
   if (job.kind === "guard") {
     const camp = s.buildings[0];
@@ -98,6 +111,12 @@ function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
     }
     return false;
   }
+  if (task.kind === "craft") {
+    const b = s.buildings.find((x) => x.id === task.target_building_id);
+    if (!b || !is_working_building(b) || v.workplace_id !== b.id) return true;
+    gain_xp(v, job.id);
+    return do_craft(s, v, task, (job.rate ?? 1) * mult);
+  }
   if (task.kind === "produce") {
     const b = s.buildings.find((x) => x.id === task.target_building_id);
     if (!b || !is_working_building(b) || v.workplace_id !== b.id) return true;
@@ -125,7 +144,10 @@ export function work_system(s: GameState): void {
     if (away.has(v.id)) continue; // moved by military_system
     const job = v.job_id ? def(JOBS, v.job_id) : null;
     let task = by_villager.get(v.id) ?? null;
-    const shift_changed = task && (task.kind === "rest") === is_work_hour(s.world.tick) && job;
+    // A smith mid-forge finishes the piece before resting (materials are already spent).
+    const forging = task?.kind === "craft" && task.item_def_id !== null;
+    const shift_changed =
+      task && !forging && (task.kind === "rest") === is_work_hour(s.world.tick) && job;
     if (!task || shift_changed) task = plan_task(s, v, job);
     if (!task) continue;
     const [tx, ty] = work_target(s, task);

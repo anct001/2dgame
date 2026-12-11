@@ -1,4 +1,5 @@
 // Tick orchestrator. Order matches docs/DATA_MODEL.md §5.
+import { armory_system } from "./systems/armory";
 import { daily_system } from "./systems/daily";
 import { housing_system } from "./systems/housing";
 import { military_system } from "./systems/military";
@@ -10,6 +11,7 @@ export function step(s: GameState): void {
   s.world.tick++;
   needs_system(s);
   housing_system(s);
+  armory_system(s);
   work_system(s);
   military_system(s);
   daily_system(s);

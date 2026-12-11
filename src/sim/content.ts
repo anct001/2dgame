@@ -1,6 +1,7 @@
 import buildings from "../../data/buildings.json";
 import config from "../../data/config.json";
 import events from "../../data/events.json";
+import items from "../../data/items.json";
 import jobs from "../../data/jobs.json";
 import monsters from "../../data/monsters.json";
 import names from "../../data/names.json";
@@ -12,6 +13,7 @@ import traits from "../../data/traits.json";
 import type {
   BuildingDef,
   EventDef,
+  ItemDef,
   JobDef,
   MonsterDef,
   NeedDef,
@@ -37,6 +39,7 @@ export const NEEDS = by_id(needs as unknown as NeedDef[]);
 export const TRAITS = by_id(traits as unknown as TraitDef[]);
 export const EVENTS = by_id(events as unknown as EventDef[]);
 export const MONSTERS = by_id(monsters as unknown as MonsterDef[]);
+export const ITEMS = by_id(items as unknown as ItemDef[]);
 export const STAGES: readonly StageDef[] = stages as unknown as StageDef[];
 
 export function def<T>(map: Map<string, T>, id: string): T {
@@ -70,6 +73,8 @@ export function validate_content(): string[] {
     for (const r of Object.keys(j.outputs ?? {})) need(res_ok(r), `${j.id}: output ${r}`);
     for (const n of Object.keys(j.global_bonus ?? {})) need(NEEDS.has(n), `${j.id}: bonus ${n}`);
   }
+  for (const it of ITEMS.values())
+    for (const r of Object.keys(it.cost)) need(res_ok(r), `${it.id}: cost uses ${r}`);
   for (const j of CONFIG.founders.jobs) need(JOBS.has(j), `config.founders: job ${j}`);
   for (const r of Object.keys(CONFIG.start_stock)) need(res_ok(r), `config.start_stock: ${r}`);
   for (const e of EVENTS.values()) {

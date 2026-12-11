@@ -1,5 +1,5 @@
 // Player commands. The UI only changes state through these functions.
-import { BUILDINGS, JOBS, STAGES, TERRAIN, def } from "./content";
+import { BUILDINGS, ITEMS, JOBS, STAGES, TERRAIN, def } from "./content";
 import {
   alive,
   can_afford,
@@ -11,7 +11,7 @@ import {
   pay,
   zone_cleared,
 } from "./queries";
-import { available_soldiers, is_frontier } from "./systems/military";
+import { free_power, is_frontier, pick_squad } from "./systems/military";
 import type { GameState } from "./types";
 
 export type ActionResult = { ok: true } | { ok: false; reason: string };
@@ -73,6 +73,11 @@ export function change_job_count(s: GameState, job_id: string | null, delta: 1 |
   if (!v) return fail(delta > 0 ? "No idle villagers." : "Nobody has that job.");
   v.job_id = to;
   v.workplace_id = null;
+  const forging = s.tasks.find((t) => t.villager_id === v.id && t.item_def_id !== null);
+  if (forging?.item_def_id)
+    // refund materials of an unfinished piece
+    for (const [r, n] of Object.entries(def(ITEMS, forging.item_def_id).cost))
+      s.stock[r] = (s.stock[r] ?? 0) + n;
   s.tasks = s.tasks.filter((t) => t.villager_id !== v.id);
   return { ok: true };
 }
@@ -90,17 +95,16 @@ export function repair_building(s: GameState, building_id: number): ActionResult
   return { ok: true };
 }
 
-/** Send the healthiest available soldiers to clear a frontier zone. */
+/** Send the healthiest free soldiers, enough to match the zone's strength. */
 export function clear_zone(s: GameState, zone_id: number): ActionResult {
   const z = s.zones.find((x) => x.id === zone_id);
   if (!z) return fail("No such zone.");
   if (z.status === "cleared") return fail("Zone is already cleared.");
   if (z.status === "clearing") return fail("A squad is already fighting there.");
   if (!is_frontier(s, zone_id)) return fail("Zone must border your territory.");
-  const soldiers = available_soldiers(s);
-  if (soldiers.length < z.monster_strength)
-    return fail(`Needs ${z.monster_strength} soldiers (${soldiers.length} available).`);
-  z.squad = soldiers.slice(0, z.monster_strength).map((v) => v.id);
+  const squad = pick_squad(s, z.monster_strength);
+  if (!squad) return fail(`Needs ${z.monster_strength} power (${free_power(s).toFixed(1)} free).`);
+  z.squad = squad.map((v) => v.id);
   z.status = "clearing";
   z.clear_progress = 0;
   s.tasks = s.tasks.filter((t) => !z.squad.includes(t.villager_id));

@@ -8,7 +8,8 @@
       "terrain.bush": 20,
       "terrain.forest": 20,
       "terrain.rock": 8,
-      "terrain.meadow": 10
+      "terrain.meadow": 10,
+      "terrain.ore": 3
     }
   },
   "time": {
@@ -74,12 +75,26 @@
     "raid_rate_per_tile": 0.005,
     "max_raid_chance": 0.4,
     "strength_per_danger": 2,
-    "defense_per_soldier": 2,
     "per_deficit": {
       "safety": 6,
       "injury": 10,
       "food_stolen": 4,
       "building_damage": 0.1
-    }
+    },
+    "defense_per_power": 2
+  },
+  "armory": {
+    "spare_weapons": 2,
+    "quality_per_smith_level": 0.1,
+    "base_soldier_power": 1
+  },
+  "heroes": {
+    "renown_to_hero": 30,
+    "renown_per_raid_repelled": 0.5,
+    "power_bonus": 2,
+    "joy_bonus_each": 5,
+    "joy_bonus_cap": 15,
+    "renown_lead_per_danger": 3,
+    "renown_member_per_danger": 1
   }
 }

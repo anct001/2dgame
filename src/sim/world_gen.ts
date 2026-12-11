@@ -5,7 +5,7 @@ import { footprint, idx, log_event, new_id } from "./queries";
 import { TICKS_PER_YEAR } from "./time";
 import type { GameState, Villager, World, Zone } from "./types";
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** Smooth value noise in [0,1): random lattice, bilinear interpolation. */
 function value_noise(world: World, w: number, h: number, cell: number): number[] {
@@ -44,6 +44,7 @@ function gen_terrain(s: GameState): void {
       if (x < shore) t = "terrain.water";
       else if (x < shore + 2) t = "terrain.sand";
       else if (a > 0.62) t = "terrain.forest";
+      else if (b > 0.84) t = "terrain.ore";
       else if (b > 0.72) t = "terrain.rock";
       else if (b < 0.18) t = "terrain.meadow";
       else if (a < 0.3 && chance(s.world, 0.2)) t = "terrain.bush";
@@ -175,6 +176,7 @@ export function make_villager(s: GameState, x: number, y: number, job: string | 
     needs,
     traits: [pick(s.world, [...TRAITS.keys()])],
     skills: {},
+    renown: 0,
   };
 }
 
@@ -204,6 +206,8 @@ export function new_game(seed: number): GameState {
     buildings: [],
     villagers: [],
     tasks: [],
+    items: [],
+    heroes: [],
     log: [],
   };
   gen_terrain(s);

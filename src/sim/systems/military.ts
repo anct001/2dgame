@@ -1,21 +1,37 @@
-// Zone clearing with simple stats: send at least `monster_strength` soldiers to a frontier zone;
-// while that many stand inside it, progress fills over `danger * days_per_danger` days and each
-// fighter pays a fixed health cost. Too few soldiers left => the squad retreats.
-import { CONFIG, JOBS, def } from "../content";
+// Zone clearing with simple stats: send soldiers whose combined power >= `monster_strength` to a
+// frontier zone; while that much power stands inside it, progress fills over `danger * days_per_danger` days and each
+// fighter pays a fixed health cost. Too little power left => the squad retreats.
+import { CONFIG } from "../content";
 import { search } from "../pathfind";
-import { alive, idx, log_event } from "../queries";
+import { alive, idx, is_soldier, log_event } from "../queries";
+import { power_of, total_power } from "./armory";
+import { grant_renown } from "./heroes";
 import type { GameState, Villager, Zone } from "../types";
 
 const M = CONFIG.military;
 
-export const is_soldier = (v: Villager) =>
-  v.job_id !== null && def(JOBS, v.job_id).kind === "guard";
+export { is_soldier } from "../queries";
 
 export function squad_ids(s: GameState): Set<number> {
   return new Set(s.zones.flatMap((z) => z.squad));
 }
 
 /** Soldiers not already on a squad, healthiest first (ties by id for determinism). */
+export const free_power = (s: GameState) => total_power(s, available_soldiers(s));
+
+/** Healthiest free soldiers until their combined power reaches `strength` (null if impossible). */
+export function pick_squad(s: GameState, strength: number): Villager[] | null {
+  const squad: Villager[] = [];
+  let power = 0;
+  for (const v of available_soldiers(s)) {
+    if (power >= strength) break;
+    squad.push(v);
+    power += power_of(s, v);
+  }
+  return power >= strength ? squad : null;
+}
+
+/** Soldiers not already on a squad, healthiest first. */
 export function available_soldiers(s: GameState): Villager[] {
   const busy = squad_ids(s);
   return alive(s)
@@ -55,10 +71,24 @@ function retreat(s: GameState, z: Zone): void {
   z.status = "discovered";
   z.clear_progress = 0;
   z.squad = [];
-  log_event(s, `Too few soldiers remain — the squad retreats from the danger-${z.danger} zone.`, 2);
+  log_event(
+    s,
+    `Too little strength remains — the squad retreats from the danger-${z.danger} zone.`,
+    2,
+  );
 }
 
 function finish(s: GameState, z: Zone): void {
+  // The strongest fighter leads and takes most of the glory; the rest share a little.
+  const H = CONFIG.heroes;
+  const squad = z.squad
+    .map((id) => s.villagers.find((x) => x.id === id))
+    .filter((v): v is Villager => !!v && v.death_tick === null)
+    .sort((a, b) => power_of(s, b) - power_of(s, a) || b.health - a.health || a.id - b.id);
+  squad.forEach((v, k) => {
+    const per = k === 0 ? H.renown_lead_per_danger : H.renown_member_per_danger;
+    grant_renown(s, v, z.danger * per, z.monster_def_id);
+  });
   z.status = "cleared";
   z.cleared_tick = s.world.tick;
   z.clear_progress = 1;
@@ -73,7 +103,7 @@ function advance(s: GameState, z: Zone): void {
     .map((id) => s.villagers.find((v) => v.id === id))
     .filter((v): v is Villager => !!v && v.death_tick === null && is_soldier(v));
   z.squad = members.map((v) => v.id);
-  if (members.length < z.monster_strength) return retreat(s, z);
+  if (total_power(s, members) < z.monster_strength) return retreat(s, z);
 
   const fighters: Villager[] = [];
   for (const v of members) {
@@ -86,7 +116,7 @@ function advance(s: GameState, z: Zone): void {
     v.x = r.step % s.world.width;
     v.y = Math.floor(r.step / s.world.width);
   }
-  if (fighters.length < z.monster_strength) return;
+  if (total_power(s, fighters) < z.monster_strength) return;
 
   const d = clear_duration_ticks(z);
   const hp_cost = (z.danger * M.health_cost_per_danger) / d;

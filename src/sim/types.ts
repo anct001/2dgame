@@ -36,7 +36,7 @@ export interface BuildingDef {
   defense?: number;
 }
 
-export type JobKind = "gather" | "build" | "produce" | "guard";
+export type JobKind = "gather" | "build" | "produce" | "guard" | "craft";
 
 export interface JobDef {
   id: string;
@@ -90,10 +90,20 @@ export interface EventDef {
   importance: number;
 }
 
+export interface ItemDef {
+  id: string;
+  name: string;
+  kind: "weapon";
+  cost: ResMap;
+  work_ticks: number;
+  power: number;
+}
+
 export interface MonsterDef {
   id: string;
   name: string;
   power: number;
+  hero_title: string;
 }
 
 export interface StageDef {
@@ -180,9 +190,11 @@ export interface Villager {
   needs: ResMap;
   traits: string[];
   skills: Record<string, Skill>;
+  /** Combat fame from clearing zones and repelling raids; enough makes a hero. */
+  renown: number;
 }
 
-export type TaskKind = "gather" | "build" | "produce" | "guard" | "rest" | "idle";
+export type TaskKind = "gather" | "build" | "produce" | "guard" | "craft" | "rest" | "idle";
 
 export interface Task {
   villager_id: number;
@@ -191,6 +203,24 @@ export interface Task {
   target_y: number;
   target_building_id: number | null;
   progress: number;
+  /** What a smith is forging (craft tasks only). */
+  item_def_id: string | null;
+}
+
+export interface Item {
+  id: number;
+  def_id: string;
+  /** Multiplier from the smith's skill. */
+  quality: number;
+  /** null = in the village armory. */
+  owner_villager_id: number | null;
+  made_tick: number;
+}
+
+export interface Hero {
+  villager_id: number;
+  title: string;
+  since_tick: number;
 }
 
 export interface LogEntry {
@@ -210,5 +240,7 @@ export interface GameState {
   buildings: Building[];
   villagers: Villager[];
   tasks: Task[];
+  items: Item[];
+  heroes: Hero[];
   log: LogEntry[];
 }

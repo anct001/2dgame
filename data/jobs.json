@@ -28,6 +28,13 @@
     "rate": 0.1
   },
   {
+    "id": "job.miner",
+    "name": "Miner",
+    "kind": "gather",
+    "resource": "res.ore",
+    "rate": 0.15
+  },
+  {
     "id": "job.builder",
     "name": "Builder",
     "kind": "build",
@@ -49,5 +56,12 @@
     "global_bonus": {
       "need.safety": 4
     }
+  },
+  {
+    "id": "job.smith",
+    "name": "Smith",
+    "kind": "craft",
+    "workplace": "building.smithy",
+    "rate": 1
   }
 ]

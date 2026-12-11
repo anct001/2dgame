@@ -1,5 +1,5 @@
 // Read helpers and small shared mutations. Derived values are computed, never stored.
-import { BUILDINGS, CONFIG, NEEDS, TERRAIN, TRAITS, def } from "./content";
+import { BUILDINGS, CONFIG, JOBS, NEEDS, TERRAIN, TRAITS, def } from "./content";
 import type { Building, GameState, ResMap, Villager } from "./types";
 
 export const idx = (s: GameState, x: number, y: number) => y * s.world.width + x;
@@ -11,6 +11,9 @@ export function new_id(s: GameState): number {
 }
 
 export const alive = (s: GameState): Villager[] => s.villagers.filter((v) => v.death_tick === null);
+
+export const is_soldier = (v: Villager) =>
+  v.job_id !== null && def(JOBS, v.job_id).kind === "guard";
 
 export const is_working_building = (b: Building) => b.status === "active" || b.status === "damaged";
 

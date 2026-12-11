@@ -3,6 +3,7 @@ import { BUILDINGS, CONFIG, JOBS, NEEDS, def } from "../content";
 import { alive, is_working_building, log_event, satisfaction, trait_mod } from "../queries";
 import { per_tick } from "../time";
 import type { GameState, NeedDef, Villager } from "../types";
+import { hero_joy_bonus } from "./heroes";
 import { squad_ids } from "./military";
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
@@ -25,6 +26,7 @@ function global_bonuses(s: GameState): Record<string, number> {
   }
   for (const [n, b] of Object.entries(from_jobs))
     out[n] = (out[n] ?? 0) + Math.min(b, CONFIG.military.guard_bonus_cap);
+  out["need.joy"] = (out["need.joy"] ?? 0) + hero_joy_bonus(s);
   return out;
 }
 

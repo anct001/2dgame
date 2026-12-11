@@ -27,9 +27,9 @@
 | `need_def` | `need.*` (food, shelter, safety, joy) | `decay_per_day`, `critical`, `weight` | 1 |
 | `trait_def` | `trait.*` | `modifiers{stat:delta}`, `heritable_chance` | 1 |
 | `event_def` | `event.*` | `weight`, `conditions`, `effects`, `log_text` | 1 |
-| `monster_def` | `monster.*` | `power`, `attack_rate`, `loot` | 1 (tối giản) |
+| `monster_def` | `monster.*` | `power`, `attack_rate`, `loot`, `hero_title` (danh hiệu khi diệt) | 1 (tối giản) |
 | `tech_def` | `tech.*` | `requires`, `cost`, `unlocks[]` | 2+ |
-| `item_def` | `item.*` | `kind` (weapon/tool), `cost`, `power` | Thám hiểm |
+| `item_def` | `item.*` | `kind` (weapon), `cost`, `work_ticks`, `power` | 2 (thợ rèn) |
 | `law_def` | `law.*` | `effects`, `attitude{faction/job:±}`, `enforcers_needed`, `min_stage` | Luật |
 | `faction_def` | `faction.*` | `goals`, `rivals[]`, `unlock` | Phe phái |
 | `government_def` | `gov.*` | `decision_speed`, `modifiers` | Phe phái |
@@ -45,12 +45,21 @@
 | `ZONE` | `id` | `danger, monster_def_id?, monster_strength, status, cleared_tick?, clear_progress, squad[], cx, cy` | `status`: hidden / discovered / clearing / cleared. Ô thuộc vùng chưa dọn thì không xây được. Dọn vùng: cử ≥ `monster_strength` lính (`squad` = id dân), tiến độ `clear_progress` 0–1 trong `danger × days_per_danger` ngày |
 | `STOCK` | `resource_id` | `amount` | Sức chứa suy ra từ `storage` của các kho đang hoạt động |
 | `BUILDING` | `id` | `def_id, x, y, status, build_progress, condition, built_tick` | `status`: planned / constructing / active / damaged / ruined |
-| `VILLAGER` | `id` | `name, birth_tick, death_tick?, sex, job_id?, home_id?, workplace_id?, x, y, health, origin, generation` | `origin`: founder (người đắm tàu) / native (sinh ra ở đây) |
+| `VILLAGER` | `id` | `name, birth_tick, death_tick?, sex, job_id?, home_id?, workplace_id?, x, y, health, origin, generation, renown` | `origin`: founder (người đắm tàu) / native (sinh ra ở đây). `renown` tích từ dọn vùng / đẩy lui đột kích |
 | `VILLAGER_NEED` | `(villager_id, need_id)` | `value` (0–100) | Mức hài lòng suy ra từ need × weight |
 | `VILLAGER_TRAIT` | `(villager_id, trait_id)` | – | |
 | `VILLAGER_SKILL` | `(villager_id, job_id)` | `level, xp` | Lớp 1 dùng để tính năng suất; lớp Thế hệ dùng cho truyền nghề |
-| `TASK` | `villager_id` | `kind, target_x, target_y, target_building_id?, progress` | Việc đang làm (gather / build / haul / rest). Mỗi dân có tối đa 1 việc |
+| `TASK` | `villager_id` | `kind, target_x, target_y, target_building_id?, item_def_id?, progress` | Việc đang làm (gather / build / produce / craft / guard / rest). `item_def_id`: món đang rèn (đã trả nguyên liệu). Mỗi dân có tối đa 1 việc |
 | `EVENT_LOG` | `id` | `tick, event_def_id?, text, importance, villager_id?, building_id?, zone_id?` | Dòng nhật ký ở góc màn hình. `importance` cao thì có thể đưa vào sử biên niên |
+
+### Lớp 2 (đã làm): thợ rèn, vũ khí, anh hùng
+
+| Bảng | Khóa | Trường | Ghi chú |
+|---|---|---|---|
+| `ITEM` | `id` | `def_id, quality, owner_villager_id?, made_tick` | Vũ khí. `owner_villager_id = null` là đang nằm trong kho. Sức mạnh = `item_def.power × quality`; `quality = 1 + cấp kỹ năng thợ rèn × 0.1` |
+| `HERO` | `villager_id` | `title, since_tick` | Dân có `renown ≥ renown_to_hero` thành anh hùng: +sức mạnh, +joy cho cả làng. Vũ khí vẫn lấy qua `ITEM.owner_villager_id` |
+
+Sức mạnh một lính = `base_soldier_power + sức mạnh vũ khí + thưởng anh hùng`. Dọn vùng cần tổng sức mạnh ≥ `monster_strength`; phòng thủ biên giới = sức mạnh lính ở nhà × `defense_per_power` + tháp canh.
 
 ### Lớp sau
 
@@ -64,8 +73,6 @@
 | Mở khóa | `UNLOCK` | `tech_def_id` | `unlocked_tick` |
 | Thám hiểm & chiến đấu | `EXPEDITION` | `id` | `target_zone_id, status, depart_tick, return_tick, result_log_id?` |
 | | `EXPEDITION_MEMBER` | `(expedition_id, villager_id)` | `role` |
-| | `ITEM` | `id` | `def_id, quality, owner_villager_id?, location_building_id?` |
-| | `HERO` | `villager_id` | `title, renown, weapon_item_id?` |
 | | `SEA_MONSTER` | singleton | `zone_id, status, attitude` (bị coi là kẻ thù / thần biển, do phe phái quyết định) |
 | Luật | `LAW` | `law_def_id` | `enacted_tick, enforcement` (0–1, phụ thuộc số lính và quan tòa) |
 | Phe phái | `FACTION` | `faction_def_id` | `influence, loyalty, leader_villager_id?, status` (open / underground / split) |
@@ -188,7 +195,6 @@ erDiagram
     VILLAGER }o--o| FACTION : "thuộc phe"
     VILLAGER ||--o{ EXPEDITION_MEMBER : "tham gia"
     VILLAGER ||--o{ ITEM : "sở hữu"
-    HERO |o--o| ITEM : "cầm vũ khí"
     ITEM }o--|| ITEM_DEF : "loại"
     EXPEDITION ||--|{ EXPEDITION_MEMBER : "gồm"
     EXPEDITION }o--|| ZONE : "tới vùng"
@@ -269,7 +275,9 @@ erDiagram
 | 2. Nhu cầu | `VILLAGER_NEED`, `need_def` | `VILLAGER_NEED.value`, `VILLAGER.health` |
 | 3. Phân việc | `VILLAGER`, `BUILDING`, `job_def`, `STOCK` | `TASK`, `VILLAGER.job_id/workplace_id` |
 | 4. Thực hiện việc | `TASK`, `TILE`, `VILLAGER_SKILL` | `STOCK`, `TILE.resource_amount`, `BUILDING.build_progress`, `VILLAGER.x/y` |
-| 4b. Quân sự (dọn vùng) | `ZONE` (clearing), `VILLAGER` | `VILLAGER.x/y/health`, `ZONE.clear_progress/status/squad` |
+| 3b. Kho vũ khí | `ITEM`, `VILLAGER.job_id`, `HERO` | `ITEM.owner_villager_id` (lính nhận vũ khí tốt nhất, anh hùng trước) |
+| 4a. Rèn (trong bước 4) | `TASK.item_def_id`, `STOCK`, `item_def` | `STOCK` (trả khi bắt đầu), `ITEM` (khi xong) |
+| 4b. Quân sự (dọn vùng) | `ZONE` (clearing), `VILLAGER` | `VILLAGER.x/y/health`, `ZONE.clear_progress/status/squad`, `VILLAGER.renown`, `HERO` |
 | 5. Tiêu thụ | `STOCK`, `VILLAGER` | `STOCK` (ăn uống, `resource_def.perishable_days`) |
 | 6. Sự kiện | `event_def`, `WORLD.rng_state`, toàn bộ state | Theo `effects`, `EVENT_LOG` |
 | 6b. Đột kích biên giới (mỗi ngày) | `ZONE`, `TILE`, lính ở nhà, `building_def.defense` | `VILLAGER.health/needs`, `STOCK`, `BUILDING.condition`, `EVENT_LOG` |
@@ -279,7 +287,7 @@ erDiagram
 
 ```json
 {
-  "save_version": 2,
+  "save_version": 3,
   "world":   { "seed": 42, "rng_state": 123, "tick": 0, "stage": "survival", "width": 64, "height": 48, "next_id": 1 },
   "tiles":   { "terrain": ["terrain.sand", "..."], "zone": [0, "..."], "building": [null, "..."], "resource": [0, "..."] },
   "zones":     [ { "id": 1, "danger": 2, "monster_def_id": "monster.wolf", "status": "discovered" } ],
@@ -288,6 +296,8 @@ erDiagram
   "villagers": [ { "id": 2, "name": "Aldric", "job_id": "job.gatherer", "origin": "founder",
                    "needs": { "need.food": 70 }, "traits": ["trait.stubborn"], "skills": { "job.gatherer": { "level": 1, "xp": 0 } } } ],
   "tasks":     [ { "villager_id": 2, "kind": "gather", "target_x": 12, "target_y": 9, "progress": 0.4 } ],
+  "items":     [ { "id": 40, "def_id": "item.iron_sword", "quality": 1.1, "owner_villager_id": 2, "made_tick": 900 } ],
+  "heroes":    [ { "villager_id": 2, "title": "Aldric Wolfbane", "since_tick": 1200 } ],
   "log":       [ { "id": 9, "tick": 0, "text": "Con tàu vỡ tan trên bờ đá.", "importance": 3 } ]
 }
 ```

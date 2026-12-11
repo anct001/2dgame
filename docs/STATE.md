@@ -20,9 +20,15 @@
   strength = danger×2 vs defense = guards×2 + watchtowers; deficit => fixed injury/food/safety/building damage.
   Red border line on map, Border panel (length, risk/day, defense vs strongest). 31 tests.
 
+- Layer 2: Miner (ore tiles), Smithy + Smith crafts `data/items.json` weapons (spear, iron sword; pays on start,
+  quality from smith skill). Soldiers auto-equip best free weapon. Power = 1 + weapon + hero bonus drives zone
+  clearing and border defense. Renown from clears (lead takes most) / repelled raids → titled Hero (+power,
+  village joy). Armory panel, villager weapon/power/renown, gold ring for heroes. Save v3. 43 tests.
+
 ## Next
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
-- Expeditions/heroes, weapons from a smith (Layer 2) to make soldiers stronger than 1 guard = 2 defense.
+- Playtest Layer 2: wood ran dry by day 45 on seed 2 (smithy + spears compete with building); heroes rare (0–3 by day 60).
+- Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.
 - Tooltips / villager list; mobile layout.
 
 ## Decisions
@@ -30,6 +36,8 @@
 - Pathfinding = BFS recomputed per step (no cached paths) so save/load stays deterministic.
 - Zone clearing is deterministic (no dice): enough soldiers => success; price = idle workers + health.
 - Raids: dice decide *whether* a raid comes; the outcome is pure stats (defense vs strength).
+- Smith crafts only while armory < soldiers + spare, or for upgrades to the top weapon (no hoarding of spears).
+- Heroes are emergent from renown, not hired; title = name + monster epithet.
 - Survivors arrive via event (needs free housing + satisfaction ≥ 55); births belong to the generations layer.
 
 ## Open questions (user)

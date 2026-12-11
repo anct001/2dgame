@@ -7,7 +7,7 @@ Keep this file short: it is loaded into every session. Details live in `docs/`.
 - 2D fantasy village→city builder: shipwreck start, generations, law, factions, sea monster arc. Brief: `docs/DESIGN.md`. Data model / ER: `docs/DATA_MODEL.md`.
 - Stack: **TypeScript + Vite + Canvas 2D**, tests with Vitest. `npm run dev` (play), `npm test`, `scripts/check.sh` (lint + typecheck + tests).
   - `src/sim/` pure simulation (no DOM) · `src/render/` canvas + panel (reads state only) · `src/main.ts` glue/input · `data/*.json` content.
-- **Current scope: v1 = Layer 1 only** (wreck, village, resources, villager needs, dots on black). Don't build generations/law/factions/combat until asked.
+- **Current scope:** Layer 1 (wreck, village, needs, dots on black) + zone clearing, border raids, Layer 2 (smith, weapons, heroes). Don't build generations/law/factions/expeditions until asked.
 - Design invariants:
   - Simulation is pure data + rules, runs headless, deterministic for a given seed; renderer only reads state.
   - Entities have explicit type ids (`job.smith`, `terrain.forest`, `building.house`; see DATA_MODEL) so sprites map 1:1 later.

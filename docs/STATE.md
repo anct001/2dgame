@@ -31,10 +31,14 @@
   strongest guard; ties go to the more renowned (glory concentrates). First hero day 35–61 on 8/8 seeds,
   1–3 heroes by day 90 (was 0 on most seeds). 46 tests.
 
+- Repairs: condition 0 → `ruined` (stops working; residents/workers/storage lost), damaged still works.
+  `src/sim/repairs.ts` (damage ladder + log reminder, repair cost 33%/66%, queue ruined-first), Repairs panel at
+  top with per-building + "Repair all affordable", ruined drawn faded/dashed red. Probe: ruins rare (1 of 6 seeds
+  by day 90 without repairs; that seed fell to pop 7 vs 12). 50 tests.
+
 ## Next
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Late-game wood surplus (caps at 210 with nothing to spend on); forests never regrow (fine within 90 days).
-- Raids damage buildings that stay broken until the player repairs: consider an auto-repair hint.
 - Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.
 - Tooltips / villager list; mobile layout.
 

@@ -44,7 +44,7 @@
 | `TILE` | `(x, y)` | `terrain_id, zone_id, building_id?, resource_amount` | Lưu thành mảng phẳng, chỉ số `y*width+x` |
 | `ZONE` | `id` | `danger, monster_def_id?, monster_strength, status, cleared_tick?, clear_progress, squad[], cx, cy` | `status`: hidden / discovered / clearing / cleared. Ô thuộc vùng chưa dọn thì không xây được. Dọn vùng: cử ≥ `monster_strength` lính (`squad` = id dân), tiến độ `clear_progress` 0–1 trong `danger × days_per_danger` ngày |
 | `STOCK` | `resource_id` | `amount` | Sức chứa suy ra từ `storage` của các kho đang hoạt động |
-| `BUILDING` | `id` | `def_id, x, y, status, build_progress, condition, built_tick` | `status`: planned / constructing / active / damaged / ruined |
+| `BUILDING` | `id` | `def_id, x, y, status, build_progress, condition, built_tick` | `status`: planned / constructing / active / damaged / ruined. Đột kích / sự kiện trừ `condition`: < 0.5 → damaged (vẫn hoạt động), 0 → ruined (ngừng hoạt động, mất chỗ ở / kho / chỗ làm). Sửa tốn 33% / 66% giá xây (`config.repair`) |
 | `VILLAGER` | `id` | `name, birth_tick, death_tick?, sex, job_id?, home_id?, workplace_id?, x, y, health, origin, generation, renown` | `origin`: founder (người đắm tàu) / native (sinh ra ở đây). `renown` tích từ dọn vùng / đẩy lui đột kích |
 | `VILLAGER_NEED` | `(villager_id, need_id)` | `value` (0–100) | Mức hài lòng suy ra từ need × weight |
 | `VILLAGER_TRAIT` | `(villager_id, trait_id)` | – | |

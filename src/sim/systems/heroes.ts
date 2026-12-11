@@ -11,6 +11,21 @@ function title_for(v: Villager, monster_def_id: string | null): string {
   return `${v.name} ${epithet}`;
 }
 
+/**
+ * Share a fight's glory: the first fighter (the leader) earns `lead` per danger, the rest `member`.
+ * Callers pass fighters already ranked strongest-first, so renown piles onto one future hero.
+ */
+export function share_glory(
+  s: GameState,
+  ranked: Villager[],
+  danger: number,
+  lead: number,
+  member: number,
+  monster_def_id: string | null,
+): void {
+  ranked.forEach((v, k) => grant_renown(s, v, danger * (k === 0 ? lead : member), monster_def_id));
+}
+
 /** Add renown; promote to hero the first time the threshold is crossed. */
 export function grant_renown(
   s: GameState,

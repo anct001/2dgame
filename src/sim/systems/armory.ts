@@ -25,6 +25,13 @@ export const total_power = (s: GameState, vs: Villager[]) =>
   vs.reduce((sum, v) => sum + power_of(s, v), 0);
 
 /** Return weapons held by non-soldiers or the dead to the armory, then arm soldiers best-first. */
+/** Strongest first; equal power goes to the more renowned, so glory concentrates. */
+export function rank_fighters(s: GameState, vs: Villager[]): Villager[] {
+  return [...vs].sort(
+    (a, b) => power_of(s, b) - power_of(s, a) || b.renown - a.renown || a.id - b.id,
+  );
+}
+
 export function armory_system(s: GameState): void {
   const soldiers = new Set(
     alive(s)
@@ -58,18 +65,32 @@ export function armory_system(s: GameState): void {
   }
 }
 
-/** What a smith should forge next, or null if the armory is stocked / nothing is affordable. */
-export function next_craft(s: GameState): ItemDef | null {
+/** Weapons worth forging now, strongest first; empty when the armory is stocked. */
+function craft_candidates(s: GameState): ItemDef[] {
   const soldiers = alive(s).filter(is_soldier).length;
   const best_power = Math.max(...[...ITEMS.values()].map((d) => d.power));
   const top_count = s.items.filter((it) => def(ITEMS, it.def_id).power >= best_power).length;
   const short = s.items.length < soldiers + A.spare_weapons;
-  if (!short && top_count >= soldiers) return null;
+  if (!short && top_count >= soldiers) return [];
   // Once everyone has *a* weapon, only upgrades are worth materials: wait for the best one.
-  const affordable = [...ITEMS.values()]
-    .filter((d) => can_afford(s, d.cost) && (short || d.power >= best_power))
+  return [...ITEMS.values()]
+    .filter((d) => short || d.power >= best_power)
     .sort((a, b) => b.power - a.power);
-  return affordable[0] ?? null;
+}
+
+/** What a smith should forge next, or null if the armory is stocked / nothing is affordable. */
+export function next_craft(s: GameState): ItemDef | null {
+  return craft_candidates(s).find((d) => can_afford(s, d.cost)) ?? null;
+}
+
+/** Resources missing for the cheapest wanted weapon when the smith has to wait; else empty. */
+export function craft_shortfall(s: GameState): string[] {
+  const wanted = craft_candidates(s);
+  const cheapest = wanted.at(-1);
+  if (!cheapest || wanted.some((d) => can_afford(s, d.cost))) return [];
+  return Object.entries(cheapest.cost)
+    .filter(([r, q]) => (s.stock[r] ?? 0) < q)
+    .map(([r]) => r);
 }
 
 /** One tick of forging at the smithy. Returns true when the task is finished. */

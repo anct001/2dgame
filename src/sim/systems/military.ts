@@ -4,8 +4,8 @@
 import { CONFIG } from "../content";
 import { search } from "../pathfind";
 import { alive, idx, is_soldier, log_event } from "../queries";
-import { power_of, total_power } from "./armory";
-import { grant_renown } from "./heroes";
+import { power_of, rank_fighters, total_power } from "./armory";
+import { share_glory } from "./heroes";
 import type { GameState, Villager, Zone } from "../types";
 
 const M = CONFIG.military;
@@ -83,12 +83,16 @@ function finish(s: GameState, z: Zone): void {
   const H = CONFIG.heroes;
   const squad = z.squad
     .map((id) => s.villagers.find((x) => x.id === id))
-    .filter((v): v is Villager => !!v && v.death_tick === null)
-    .sort((a, b) => power_of(s, b) - power_of(s, a) || b.health - a.health || a.id - b.id);
-  squad.forEach((v, k) => {
-    const per = k === 0 ? H.renown_lead_per_danger : H.renown_member_per_danger;
-    grant_renown(s, v, z.danger * per, z.monster_def_id);
-  });
+    .filter((v): v is Villager => !!v && v.death_tick === null);
+  const ranked = rank_fighters(s, squad);
+  share_glory(
+    s,
+    ranked,
+    z.danger,
+    H.renown_lead_per_danger,
+    H.renown_member_per_danger,
+    z.monster_def_id,
+  );
   z.status = "cleared";
   z.cleared_tick = s.world.tick;
   z.clear_progress = 1;

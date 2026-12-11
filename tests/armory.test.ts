@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { change_job_count, check_placement, clear_zone, place_building } from "../src/sim/actions";
 import { CONFIG, ITEMS, def } from "../src/sim/content";
-import { alive } from "../src/sim/queries";
+import { alive, unworked_resources } from "../src/sim/queries";
 import { deserialize, serialize } from "../src/sim/save";
 import { new_game, run } from "../src/sim/sim";
-import { armory_system, next_craft, power_of, weapon_of } from "../src/sim/systems/armory";
+import {
+  armory_system,
+  craft_shortfall,
+  next_craft,
+  power_of,
+  rank_fighters,
+  weapon_of,
+} from "../src/sim/systems/armory";
 import { border_contacts, defense, resolve_raid } from "../src/sim/systems/border";
 import { grant_renown, hero_joy_bonus } from "../src/sim/systems/heroes";
 import { clear_duration_ticks, free_power, is_frontier } from "../src/sim/systems/military";
@@ -169,14 +176,31 @@ describe("heroes", () => {
     ).toBe(true);
   });
 
-  it("repelling a raid earns renown for the guards", () => {
+  it("repelling a raid earns renown, most of it for the strongest guard", () => {
     const s = new_game(69);
     const [zone_id, tiles] = [...border_contacts(s).entries()][0] ?? [];
     const z = s.zones.find((x) => x.id === zone_id);
     if (!z || !tiles?.[0]) throw new Error();
     for (const v of alive(s).slice(0, 6)) v.job_id = "job.soldier";
     resolve_raid(s, z, tiles[0]);
-    expect(alive(s)[0]?.renown).toBe(CONFIG.heroes.renown_per_raid_repelled);
+    const H = CONFIG.heroes;
+    const fame = alive(s)
+      .slice(0, 6)
+      .map((v) => v.renown)
+      .sort((x, y) => y - x);
+    expect(fame[0]).toBeCloseTo(z.danger * H.renown_raid_lead_per_danger);
+    expect(
+      fame.slice(1).every((r) => Math.abs(r - z.danger * H.renown_raid_member_per_danger) < 1e-9),
+    ).toBe(true);
+  });
+
+  it("equal fighters: glory goes to the more renowned one", () => {
+    const s = new_game(70);
+    const [a, b] = alive(s);
+    if (!a || !b) throw new Error();
+    [a.job_id, b.job_id] = ["job.soldier", "job.soldier"];
+    b.renown = 5;
+    expect(rank_fighters(s, [a, b])[0]?.id).toBe(b.id);
   });
 });
 
@@ -199,5 +223,27 @@ describe("save v3", () => {
     const s = new_game(71);
     const ore = s.tiles.terrain.filter((t, i) => t === "terrain.ore" && s.tiles.zone[i] === 0);
     expect(ore.length).toBeGreaterThanOrEqual(CONFIG.map.start_zone_min_tiles["terrain.ore"]);
+  });
+});
+
+describe("shortage hints", () => {
+  it("reports what the smith is waiting for", () => {
+    const s = new_game(71);
+    for (const v of alive(s).slice(0, 2)) v.job_id = "job.soldier";
+    [s.stock["res.ore"], s.stock["res.wood"], s.stock["res.stone"]] = [0, 0, 10];
+    expect(craft_shortfall(s)).toEqual(["res.wood"]);
+    s.stock["res.wood"] = 10;
+    expect(craft_shortfall(s)).toEqual([]);
+  });
+
+  it("flags a low resource nobody gathers", () => {
+    const s = new_game(72);
+    for (const v of alive(s)) if (v.job_id === "job.woodcutter") v.job_id = null;
+    s.stock["res.wood"] = 0;
+    expect(unworked_resources(s).has("res.wood")).toBe(true);
+    const v = alive(s)[0];
+    if (v) v.job_id = "job.woodcutter";
+    expect(unworked_resources(s).has("res.wood")).toBe(false);
+    expect(unworked_resources(s).has("res.wreck_debris")).toBe(false);
   });
 });

@@ -1,7 +1,13 @@
 // Panel sections for the military side: border, zone orders, armory and heroes.
-import { CONFIG, ITEMS, MONSTERS, def } from "../sim/content";
+import { CONFIG, ITEMS, MONSTERS, RESOURCES, def } from "../sim/content";
 import { alive, is_soldier } from "../sim/queries";
-import { item_power, power_of, total_power, weapon_of } from "../sim/systems/armory";
+import {
+  craft_shortfall,
+  item_power,
+  power_of,
+  total_power,
+  weapon_of,
+} from "../sim/systems/armory";
 import {
   border_contacts,
   border_length,
@@ -50,7 +56,12 @@ export function armory_section(s: GameState): string {
   const heroes = s.heroes
     .map((h) => `<div>${living.has(h.villager_id) ? "★" : "†"} ${esc(h.title)}</div>`)
     .join("");
-  return `<h3>Armory</h3><table>${rows.join("")}
+  const smiths = alive(s).some((v) => v.job_id === "job.smith");
+  const missing = smiths ? craft_shortfall(s).map((r) => def(RESOURCES, r).name) : [];
+  const wait = missing.length
+    ? `<div class="warn">Smith waiting for: ${missing.join(", ")}</div>`
+    : "";
+  return `<h3>Armory</h3>${wait}<table>${rows.join("")}
     <tr><td>Armed</td><td class="num">${armed}/${soldiers.length}</td><td></td></tr>
     <tr><td>Army power</td><td class="num">${n1(total_power(s, soldiers))}</td><td class="muted">${n1(free_power(s))} free</td></tr></table>
     ${heroes ? `<div class="muted">Heroes</div>${heroes}` : ""}`;

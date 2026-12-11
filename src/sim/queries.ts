@@ -41,6 +41,23 @@ export function capacity(s: GameState, res: string): number {
   return cap;
 }
 
+/**
+ * Resources that some job can supply, nobody is assigned to, and that are below the
+ * low-stock fraction of capacity: the usual cause of a silent stall (e.g. no woodcutter left).
+ */
+export function unworked_resources(s: GameState): Set<string> {
+  const worked = new Set(alive(s).map((v) => v.job_id));
+  const supplied = new Map<string, boolean>();
+  for (const j of JOBS.values())
+    for (const r of [j.resource, ...Object.keys(j.outputs ?? {})])
+      if (r) supplied.set(r, (supplied.get(r) ?? false) || worked.has(j.id));
+  const out = new Set<string>();
+  for (const [r, any_worker] of supplied)
+    if (!any_worker && (s.stock[r] ?? 0) < capacity(s, r) * CONFIG.stock_warning.low_fraction)
+      out.add(r);
+  return out;
+}
+
 /** Adds up to capacity; returns the amount actually stored. */
 export function add_stock(s: GameState, res: string, amount: number): number {
   const have = s.stock[res] ?? 0;

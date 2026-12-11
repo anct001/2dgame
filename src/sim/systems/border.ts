@@ -6,8 +6,8 @@ import { chance, pick } from "../rng";
 import { alive, is_working_building, log_event, walkable } from "../queries";
 import { calendar } from "../time";
 import type { GameState, Zone } from "../types";
-import { total_power } from "./armory";
-import { grant_renown } from "./heroes";
+import { rank_fighters, total_power } from "./armory";
+import { share_glory } from "./heroes";
 import { is_soldier, squad_ids } from "./military";
 
 const B = CONFIG.border;
@@ -77,8 +77,16 @@ export function resolve_raid(s: GameState, z: Zone, at: number): void {
   const name = z.monster_def_id ? def(MONSTERS, z.monster_def_id).name : "Monsters";
   const deficit = raid_strength(z) - defense(s);
   if (deficit <= 0) {
-    for (const v of guards_at_home(s))
-      grant_renown(s, v, CONFIG.heroes.renown_per_raid_repelled, z.monster_def_id);
+    const H = CONFIG.heroes;
+    const ranked = rank_fighters(s, guards_at_home(s));
+    share_glory(
+      s,
+      ranked,
+      z.danger,
+      H.renown_raid_lead_per_danger,
+      H.renown_raid_member_per_danger,
+      z.monster_def_id,
+    );
     log_event(s, `A ${name.toLowerCase()} raid on the border was driven off by the guards.`, 1);
     return;
   }

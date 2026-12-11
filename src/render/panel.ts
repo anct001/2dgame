@@ -1,15 +1,14 @@
 // Side panel + event log as HTML strings. Buttons carry data-action; main.ts handles them.
 import { is_unlocked } from "../sim/actions";
+import { BUILDINGS, JOBS, NEEDS, RESOURCES, STAGES, TRAITS, def } from "../sim/content";
 import {
-  BUILDINGS,
-  JOBS,
-  NEEDS,
-  RESOURCES,
-  STAGES,
-  TRAITS,
-  def,
-} from "../sim/content";
-import { alive, avg_satisfaction, can_afford, capacity, satisfaction } from "../sim/queries";
+  alive,
+  avg_satisfaction,
+  can_afford,
+  capacity,
+  satisfaction,
+  unworked_resources,
+} from "../sim/queries";
 import { age_years, calendar } from "../sim/time";
 import type { GameState, ResMap } from "../sim/types";
 import { BUILDING_COLOR, JOB_COLOR, RESOURCE_COLOR, color_of } from "./palette";
@@ -37,10 +36,13 @@ function header(s: GameState, speed: number): string {
 }
 
 function resources(s: GameState): string {
-  const rows = [...RESOURCES.values()].map(
-    (r) =>
-      `<tr><td>${dot(color_of(RESOURCE_COLOR, r.id))}${r.name}</td><td class="num">${n0(s.stock[r.id] ?? 0)}</td><td class="muted">/ ${capacity(s, r.id)}</td></tr>`,
-  );
+  const unworked = unworked_resources(s);
+  const rows = [...RESOURCES.values()].map((r) => {
+    const warn = unworked.has(r.id)
+      ? ` <span class="warn" title="Running low and nobody gathers it">⚠</span>`
+      : "";
+    return `<tr><td>${dot(color_of(RESOURCE_COLOR, r.id))}${r.name}${warn}</td><td class="num">${n0(s.stock[r.id] ?? 0)}</td><td class="muted">/ ${capacity(s, r.id)}</td></tr>`;
+  });
   return `<h3>Stock</h3><table>${rows.join("")}</table>`;
 }
 

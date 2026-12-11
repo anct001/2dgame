@@ -3,6 +3,7 @@
 // better one; workshops make missing tools first, then upgrades to the best tier they can make.
 import { CONFIG, ITEMS, def } from "../content";
 import { alive, log_event } from "../queries";
+import { has_tech } from "../tech_effects";
 import type { GameState, Item, ItemDef, Villager } from "../types";
 
 const TL = CONFIG.tools;
@@ -111,6 +112,7 @@ export function tool_candidates(s: GameState): ItemDef[] {
   const short: ItemDef[] = [];
   const upgrade: ItemDef[] = [];
   for (const d of TOOLS) {
+    if (d.unlock_tech && !has_tech(s, d.unlock_tech)) continue;
     const workers = pop.filter((v) => fits(d, v.job_id)).length;
     if (!workers) continue;
     const mine = s.items.filter((it) => is_tool(it) && family(def(ITEMS, it.def_id)) === family(d));

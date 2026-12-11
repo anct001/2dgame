@@ -68,5 +68,20 @@
     "kind": "craft",
     "workplace": "building.workshop",
     "rate": 1
+  },
+  {
+    "id": "job.scholar",
+    "name": "Scholar",
+    "kind": "research",
+    "workplace": "building.study_hall",
+    "rate": 1
+  },
+  {
+    "id": "job.charcoal_burner",
+    "name": "Charcoal burner",
+    "kind": "produce",
+    "workplace": "building.charcoal_kiln",
+    "inputs": { "res.wood": 0.3 },
+    "outputs": { "res.coal": 0.1 }
   }
 ]

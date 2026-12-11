@@ -48,6 +48,10 @@
     "name": "Herbs"
   },
   {
+    "id": "res.coal",
+    "name": "Charcoal"
+  },
+  {
     "id": "res.wreck_debris",
     "name": "Wreck debris"
   }

@@ -1,13 +1,15 @@
-// Task assignment and execution: gather, build, produce, rest.
+// Task assignment and execution: gather, build, produce, farm, craft, research, rest.
 import { BUILDINGS, CONFIG, JOBS, RESOURCES, TERRAIN, def } from "../content";
 import { search, step_toward } from "../pathfind";
 import {
   add_stock,
   alive,
+  can_afford,
   footprint,
   idx,
   is_working_building,
   log_event,
+  pay,
   skill_mult,
   zone_cleared,
 } from "../queries";
@@ -16,6 +18,7 @@ import type { GameState, JobDef, Task, Villager } from "../types";
 import { farm_work, field_task } from "../farming";
 import { do_craft, next_craft } from "./armory";
 import { use_tool } from "./tools";
+import { count } from "../tech_effects";
 import { squad_ids } from "./military";
 
 function gain_xp(v: Villager, job_id: string): void {
@@ -71,9 +74,10 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
     const wp = s.buildings.find((b) => b.id === v.workplace_id);
     return wp ? make_task(v, "farm", wp.x, wp.y, wp.id) : null;
   }
-  if (job.kind === "produce" && v.workplace_id !== null) {
+  if ((job.kind === "produce" || job.kind === "research") && v.workplace_id !== null) {
     const wp = s.buildings.find((b) => b.id === v.workplace_id);
-    return wp ? make_task(v, "produce", wp.x, wp.y, wp.id) : null;
+    if (!wp || (job.inputs && !can_afford(s, job.inputs))) return null;
+    return make_task(v, job.kind, wp.x, wp.y, wp.id);
   }
   return null;
 }
@@ -98,6 +102,7 @@ function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
     const want = (job.rate ?? 0) * mult * (def(RESOURCES, job.resource).edible ? yield_mult : 1);
     const take = Math.min(want, s.tiles.resource[i] ?? 0);
     const stored = add_stock(s, job.resource, take);
+    count(s, `gathered.${job.resource}`, stored);
     s.tiles.resource[i] = (s.tiles.resource[i] ?? 0) - stored;
     deplete(s, i);
     gain_xp(v, job.id);
@@ -136,7 +141,18 @@ function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
   if (task.kind === "produce") {
     const b = s.buildings.find((x) => x.id === task.target_building_id);
     if (!b || !is_working_building(b) || v.workplace_id !== b.id) return true;
-    for (const [r, n] of Object.entries(job.outputs ?? {})) add_stock(s, r, n * mult * yield_mult);
+    const inputs = Object.fromEntries(Object.entries(job.inputs ?? {}).map(([r, n]) => [r, n * mult]));
+    if (!can_afford(s, inputs)) return true;
+    pay(s, inputs);
+    for (const [r, n] of Object.entries(job.outputs ?? {}))
+      add_stock(s, r, n * mult * (def(RESOURCES, r).edible ? yield_mult : 1));
+    gain_xp(v, job.id);
+    return !is_work_hour(s.world.tick);
+  }
+  if (task.kind === "research") {
+    const b = s.buildings.find((x) => x.id === task.target_building_id);
+    if (!b || !is_working_building(b) || v.workplace_id !== b.id) return true;
+    s.progress.knowledge += (job.rate ?? 1) * mult;
     gain_xp(v, job.id);
     return !is_work_hour(s.world.tick);
   }

@@ -153,5 +153,11 @@
     "quality_per_level": 0.1,
     "wearing_out": 0.2,
     "reserve": { "res.wood": 15 }
+  },
+  "research": {
+    "elder_age": 55,
+    "elder_rate": 0.25,
+    "water_terrain": "terrain.water",
+    "irrigation_radius": 2
   }
 }

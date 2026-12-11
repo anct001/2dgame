@@ -2,10 +2,11 @@
 import { BUILDINGS, CONFIG, MONSTERS, NAMES, NEEDS, TERRAIN, TRAITS, def } from "./content";
 import { chance, next_float, next_int, pick } from "./rng";
 import { footprint, idx, log_event, new_id } from "./queries";
+import { new_progress } from "./tech_effects";
 import { TICKS_PER_YEAR } from "./time";
 import type { GameState, MonsterDef, Villager, World, Zone } from "./types";
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** Smooth value noise in [0,1): random lattice, bilinear interpolation. */
 function value_noise(world: World, w: number, h: number, cell: number): number[] {
@@ -217,6 +218,7 @@ export function new_game(seed: number): GameState {
     items: [],
     heroes: [],
     log: [],
+    progress: new_progress(),
   };
   gen_terrain(s);
   const [cx, cy] = find_camp_site(s);

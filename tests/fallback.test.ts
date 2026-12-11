@@ -12,6 +12,7 @@ const DAY = CONFIG.time.ticks_per_day;
 function active_farm(s: GameState) {
   s.stock["res.wood"] = 50;
   s.stock["res.wreck_debris"] = 50;
+  s.progress.unlocked.push("tech.farming", "tech.stonework");
   for (let y = 0; y < s.world.height; y++)
     for (let x = 0; x < s.world.width; x++)
       if (check_placement(s, "building.farm", x, y).ok) {

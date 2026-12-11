@@ -9,6 +9,7 @@ import names from "../../data/names.json";
 import needs from "../../data/needs.json";
 import resources from "../../data/resources.json";
 import stages from "../../data/stages.json";
+import techs from "../../data/techs.json";
 import terrain from "../../data/terrain.json";
 import traits from "../../data/traits.json";
 import type {
@@ -21,6 +22,7 @@ import type {
   NeedDef,
   ResourceDef,
   StageDef,
+  TechDef,
   TerrainDef,
   TraitDef,
 } from "./types";
@@ -41,6 +43,7 @@ export const NEEDS = by_id(needs as unknown as NeedDef[]);
 export const TRAITS = by_id(traits as unknown as TraitDef[]);
 export const EVENTS = by_id(events as unknown as EventDef[]);
 export const CROPS = by_id(crops as unknown as CropDef[]);
+export const TECHS = by_id(techs as unknown as TechDef[]);
 export const MONSTERS = by_id(monsters as unknown as MonsterDef[]);
 export const ITEMS = by_id(items as unknown as ItemDef[]);
 export const STAGES: readonly StageDef[] = stages as unknown as StageDef[];
@@ -103,6 +106,17 @@ export function validate_content(): string[] {
     for (const se of c.sow_seasons) need(seasons.has(se), `${c.id}: bad season ${se}`);
   }
   for (const c of CONFIG.farming.auto_order) need(CROPS.has(c), `config.farming: crop ${c}`);
+  for (const t of TECHS.values()) {
+    for (const r of t.requires ?? []) need(TECHS.has(r), `${t.id}: requires unknown ${r}`);
+    need(t.kind === "technique" || (t.points ?? 0) > 0, `${t.id}: research needs points`);
+    need(t.kind === "research" || !!t.counters, `${t.id}: technique needs counters`);
+  }
+  for (const b of BUILDINGS.values())
+    if (b.unlock_tech) need(TECHS.has(b.unlock_tech), `${b.id}: unknown tech ${b.unlock_tech}`);
+  for (const it of ITEMS.values())
+    if (it.unlock_tech) need(TECHS.has(it.unlock_tech), `${it.id}: unknown tech ${it.unlock_tech}`);
+  for (const j of JOBS.values())
+    for (const r of Object.keys(j.inputs ?? {})) need(res_ok(r), `${j.id}: input ${r}`);
   for (const s of STAGES)
     for (const b of Object.keys(s.requires?.buildings ?? {}))
       need(BUILDINGS.has(b), `stage ${s.id}: building ${b}`);

@@ -32,6 +32,8 @@ export interface BuildingDef {
   build_days: number;
   placeable?: boolean;
   unlock_stage?: string;
+  /** Technique or research needed before it can be built. */
+  unlock_tech?: string;
   housing?: number;
   storage?: ResMap;
   job_slots?: Record<string, number>;
@@ -47,7 +49,7 @@ export interface BuildingDef {
   field?: boolean;
 }
 
-export type JobKind = "gather" | "build" | "produce" | "guard" | "craft" | "farm";
+export type JobKind = "gather" | "build" | "produce" | "guard" | "craft" | "farm" | "research";
 
 export interface JobDef {
   id: string;
@@ -56,6 +58,8 @@ export interface JobDef {
   resource?: string;
   rate?: number;
   workplace?: string;
+  /** Consumed per work hour by `produce` jobs (charcoal burner: wood). */
+  inputs?: ResMap;
   outputs?: ResMap;
   /** Job done instead while this job's workplace is missing or full (farmers forage). */
   fallback?: string;
@@ -125,6 +129,8 @@ export interface ItemDef {
   workshop: string;
   /** Tools: jobs that use it, work speed multiplier, work hours before it breaks, tier. */
   jobs?: string[];
+  /** Technique or research needed before it can be made. */
+  unlock_tech?: string;
   work_mult?: number;
   durability?: number;
   tier?: number;
@@ -278,6 +284,7 @@ export type TaskKind =
   | "guard"
   | "craft"
   | "farm"
+  | "research"
   | "rest"
   | "idle";
 
@@ -330,4 +337,49 @@ export interface GameState {
   items: Item[];
   heroes: Hero[];
   log: LogEntry[];
+  progress: Progress;
+}
+
+export interface TechEffects {
+  /** Extra fertility change per harvest of these crops. */
+  crop_fertility?: ResMap;
+  /** Multiplies the daily chance of these events. */
+  event_chance?: ResMap;
+  drought_immune?: boolean;
+  /** Harvest bonus for fields with water nearby. */
+  near_water_yield?: number;
+  /** Multiplies spoilage everywhere. */
+  spoil_mult_all?: number;
+  /** Extra storage per building type and resource. */
+  building_storage?: Record<string, ResMap>;
+  /** Replaces the spoil multiplier per building type and resource. */
+  building_spoil?: Record<string, ResMap>;
+  /** Extra share of durability on newly made tools. */
+  tool_durability?: number;
+}
+
+export interface TechDef {
+  id: string;
+  name: string;
+  /** technique: unlocks itself when its counters are reached; research: bought with knowledge. */
+  kind: "technique" | "research";
+  requires?: string[];
+  /** Activity counters that must be reached (`gathered.res.wood`, `harvests`, `made.tool`...). */
+  counters?: ResMap;
+  /** Knowledge points (research). */
+  points?: number;
+  /** Log line on discovery; `{name}` is a villager. */
+  text: string;
+  effects: TechEffects;
+}
+
+export interface Progress {
+  counters: ResMap;
+  unlocked: string[];
+  /** Research being studied, or null (knowledge then waits in the bank). */
+  research: string | null;
+  /** Points put into each research so far. */
+  research_points: ResMap;
+  /** Knowledge not yet spent on a research. */
+  knowledge: number;
 }

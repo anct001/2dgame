@@ -1,5 +1,6 @@
 // Read helpers and small shared mutations. Derived values are computed, never stored.
 import { BUILDINGS, CONFIG, JOBS, NEEDS, TERRAIN, TRAITS, def } from "./content";
+import { storage_bonus } from "./tech_effects";
 import type { Building, GameState, ResMap, Villager } from "./types";
 
 export const idx = (s: GameState, x: number, y: number) => y * s.world.width + x;
@@ -37,7 +38,8 @@ export function footprint(x: number, y: number, size: number): [number, number][
 export function capacity(s: GameState, res: string): number {
   let cap = 0;
   for (const b of s.buildings)
-    if (is_working_building(b)) cap += def(BUILDINGS, b.def_id).storage?.[res] ?? 0;
+    if (is_working_building(b))
+      cap += (def(BUILDINGS, b.def_id).storage?.[res] ?? 0) + storage_bonus(s, b.def_id, res);
   return cap;
 }
 

@@ -1,5 +1,5 @@
 // Side panel + event log as HTML strings. Buttons carry data-action; main.ts handles them.
-import { is_unlocked } from "../sim/actions";
+import { lock_reason } from "../sim/actions";
 import { BUILDINGS, JOBS, NEEDS, RESOURCES, STAGES, def } from "../sim/content";
 import {
   alive,
@@ -20,6 +20,7 @@ import { firewood_per_day, fuel_stock, winter_need } from "../sim/systems/firewo
 import { needs_repair, repair_cost, repair_queue } from "../sim/repairs";
 import { field_info } from "./panel_farm";
 import { tools_section } from "./panel_tools";
+import { progress_section } from "./panel_progress";
 import { calendar } from "../sim/time";
 import type { GameState, ResMap, Villager } from "../sim/types";
 import { BUILDING_COLOR, JOB_COLOR, RESOURCE_COLOR, color_of } from "./palette";
@@ -131,11 +132,12 @@ function build_menu(s: GameState, view: ViewState): string {
   const items = [...BUILDINGS.values()]
     .filter((b) => b.placeable !== false)
     .map((b) => {
-      const locked = !is_unlocked(s, b.id);
+      const reason = lock_reason(s, b.id);
+      const locked = reason !== null;
       const poor = !can_afford(s, b.cost);
-      const title = locked ? `Unlocks at ${b.unlock_stage}` : cost_text(b.cost);
+      const title = locked ? `Needs ${reason}` : cost_text(b.cost);
       return `<button data-action="build" data-arg="${b.id}" class="build ${view.build_def === b.id ? "on" : ""}"
-        ${locked || poor ? "disabled" : ""} title="${title}">${dot(color_of(BUILDING_COLOR, b.id))}${b.name}<small>${locked ? "🔒" : esc(cost_text(b.cost))}</small></button>`;
+        ${locked || poor ? "disabled" : ""} title="${title}">${dot(color_of(BUILDING_COLOR, b.id))}${b.name}<small>${locked ? `🔒 ${esc(reason)}` : esc(cost_text(b.cost))}</small></button>`;
     });
   return `<h3>Build</h3><div class="grid">${items.join("")}</div>`;
 }
@@ -167,6 +169,7 @@ export function render_panel(s: GameState, view: ViewState, speed: number, msg: 
     border_section(s),
     armory_section(s),
     tools_section(s),
+    progress_section(s),
     jobs(s),
     build_menu(s, view),
     selection(s, view),

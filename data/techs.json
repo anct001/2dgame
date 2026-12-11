@@ -1,0 +1,83 @@
+[
+  {
+    "id": "tech.farming",
+    "name": "Farming",
+    "kind": "technique",
+    "counters": { "gathered.res.berries": 30 },
+    "text": "{name} notices seedlings where berries fell. Farming: fields can be built.",
+    "effects": {}
+  },
+  {
+    "id": "tech.carpentry",
+    "name": "Carpentry",
+    "kind": "technique",
+    "counters": { "gathered.res.wood": 60 },
+    "text": "{name} learns how timber splits and joins. Carpentry: the Carpentry can be built.",
+    "effects": {}
+  },
+  {
+    "id": "tech.stonework",
+    "name": "Stonework",
+    "kind": "technique",
+    "counters": { "gathered.res.stone": 60 },
+    "text": "{name} finds how stones lock together. Stonework: root cellars can be built.",
+    "effects": {}
+  },
+  {
+    "id": "tech.crop_rotation",
+    "name": "Crop rotation",
+    "kind": "technique",
+    "requires": ["tech.farming"],
+    "counters": { "harvests": 3, "harvest.crop.beans": 1 },
+    "text": "{name} notices beans leave the soil richer. Crop rotation: beans restore more, pests strike half as often.",
+    "effects": { "crop_fertility": { "crop.beans": 0.05 }, "event_chance": { "event.pests": 0.5 } }
+  },
+  {
+    "id": "tech.master_craft",
+    "name": "Skilled crafting",
+    "kind": "technique",
+    "requires": ["tech.carpentry"],
+    "counters": { "made.tool": 10 },
+    "text": "{name} has made enough tools to know the grain of wood and iron. Skilled crafting: tools last 25% longer.",
+    "effects": { "tool_durability": 0.25 }
+  },
+  {
+    "id": "tech.irrigation",
+    "name": "Irrigation",
+    "kind": "research",
+    "requires": ["tech.farming"],
+    "points": 60,
+    "text": "Irrigation: fields near water yield 25% more, and droughts no longer slow the crops.",
+    "effects": { "drought_immune": true, "near_water_yield": 0.25 }
+  },
+  {
+    "id": "tech.pottery",
+    "name": "Pottery",
+    "kind": "research",
+    "requires": ["tech.stonework"],
+    "points": 50,
+    "text": "Pottery: sealed jars cut food spoilage in every store by 30%.",
+    "effects": { "spoil_mult_all": 0.7 }
+  },
+  {
+    "id": "tech.better_granary",
+    "name": "Improved granary",
+    "kind": "research",
+    "requires": ["tech.pottery"],
+    "points": 60,
+    "text": "Improved granary: granaries hold 100 more grain and it barely spoils.",
+    "effects": {
+      "building_storage": { "building.granary": { "res.grain": 100 } },
+      "building_spoil": { "building.granary": { "res.grain": 0.1 } }
+    }
+  },
+  {
+    "id": "tech.steel",
+    "name": "Steelmaking",
+    "kind": "research",
+    "counters": { "made.building.smithy": 20 },
+    "points": 120,
+    "text": "Steelmaking: charcoal kilns can be built, and smiths can forge steel tools.",
+    "effects": {}
+  }
+]

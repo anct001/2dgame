@@ -2,6 +2,9 @@
 // the state plus a version check; migrations go in MIGRATIONS when save_version changes.
 import { BUILDINGS } from "./content";
 import { new_field } from "./farming";
+import { new_progress } from "./tech_effects";
+
+const OLD_SAVE_TECHS = ["tech.farming", "tech.carpentry", "tech.stonework"];
 import { SAVE_VERSION } from "./world_gen";
 import type { GameState } from "./types";
 
@@ -39,6 +42,10 @@ const MIGRATIONS: Record<number, Migration> = {
     const world = raw.world as Record<string, unknown>;
     world.drought_days ??= 0;
     world.last_fired ??= {};
+  },
+  // v6: techniques + research. What old saves could already build stays known.
+  5: (raw) => {
+    raw.progress ??= { ...new_progress(), unlocked: [...OLD_SAVE_TECHS] };
   },
 };
 

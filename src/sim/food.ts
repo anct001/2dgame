@@ -3,6 +3,7 @@
 // a varied diet lifts joy, a monotonous one wears it down.
 import { BUILDINGS, CONFIG, NEEDS, RESOURCES, def } from "./content";
 import { is_working_building, log_event } from "./queries";
+import { spoil_mult_all, spoil_override, storage_bonus } from "./tech_effects";
 import type { GameState, ResourceDef } from "./types";
 
 const F = CONFIG.food;
@@ -17,15 +18,16 @@ function storage_tiers(s: GameState, res: string): [number, number, boolean][] {
   for (const b of s.buildings) {
     if (!is_working_building(b)) continue;
     const d = def(BUILDINGS, b.def_id);
-    const cap = d.storage?.[res] ?? 0;
-    if (cap > 0) tiers.push([cap, d.spoil_mult?.[res] ?? 1, d.rat_proof ?? false]);
+    const cap = (d.storage?.[res] ?? 0) + storage_bonus(s, b.def_id, res);
+    const mult = spoil_override(s, b.def_id, res) ?? d.spoil_mult?.[res] ?? 1;
+    if (cap > 0) tiers.push([cap, mult, d.rat_proof ?? false]);
   }
   return tiers.sort((a, b) => a[1] - b[1]);
 }
 
 /** Effective daily spoilage fraction of `res` given where it is stored (goods fill best storage first). */
 export function spoil_rate(s: GameState, res: string): number {
-  const base = def(RESOURCES, res).spoil_per_day ?? 0;
+  const base = (def(RESOURCES, res).spoil_per_day ?? 0) * spoil_mult_all(s);
   let left = s.stock[res] ?? 0;
   if (base <= 0 || left <= 0) return 0;
   const total = left;

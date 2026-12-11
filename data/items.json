@@ -142,5 +142,57 @@
     "workshop": "building.smithy",
     "cost": { "res.wood": 1, "res.ore": 2 },
     "work_ticks": 12
+  },
+  {
+    "id": "item.steel_axe",
+    "name": "Steel axe",
+    "kind": "tool",
+    "jobs": ["job.woodcutter"],
+    "tier": 3,
+    "work_mult": 1.8,
+    "durability": 500,
+    "workshop": "building.smithy",
+    "unlock_tech": "tech.steel",
+    "cost": { "res.wood": 1, "res.ore": 2, "res.coal": 2 },
+    "work_ticks": 16
+  },
+  {
+    "id": "item.steel_pick",
+    "name": "Steel pick",
+    "kind": "tool",
+    "jobs": ["job.quarrier", "job.miner"],
+    "tier": 3,
+    "work_mult": 1.8,
+    "durability": 500,
+    "workshop": "building.smithy",
+    "unlock_tech": "tech.steel",
+    "cost": { "res.wood": 1, "res.ore": 2, "res.coal": 2 },
+    "work_ticks": 16
+  },
+  {
+    "id": "item.steel_farm_tools",
+    "name": "Steel hoe and sickle",
+    "kind": "tool",
+    "jobs": ["job.farmer"],
+    "tier": 3,
+    "work_mult": 1.8,
+    "durability": 500,
+    "workshop": "building.smithy",
+    "unlock_tech": "tech.steel",
+    "cost": { "res.wood": 1, "res.ore": 2, "res.coal": 2 },
+    "work_ticks": 16
+  },
+  {
+    "id": "item.steel_hammer",
+    "name": "Steel hammer and saw",
+    "kind": "tool",
+    "jobs": ["job.builder"],
+    "tier": 3,
+    "work_mult": 1.8,
+    "durability": 500,
+    "workshop": "building.smithy",
+    "unlock_tech": "tech.steel",
+    "cost": { "res.wood": 1, "res.ore": 2, "res.coal": 2 },
+    "work_ticks": 16
   }
 ]

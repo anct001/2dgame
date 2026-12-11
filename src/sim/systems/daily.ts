@@ -17,6 +17,8 @@ import type { EventDef, GameState } from "../types";
 import { damage_building } from "../repairs";
 import { food_daily, unprotected } from "../food";
 import { apply_field_yield, farming_daily, growing_fields } from "../farming";
+import { event_chance_mult } from "../tech_effects";
+import { techniques_daily } from "../tech";
 
 function conditions_met(s: GameState, e: EventDef): boolean {
   const c = e.conditions;
@@ -63,7 +65,7 @@ function apply_effects(s: GameState, e: EventDef): number | null {
 
 function events_system(s: GameState): void {
   for (const e of EVENTS.values()) {
-    if (!conditions_met(s, e) || !chance(s.world, e.chance)) continue;
+    if (!conditions_met(s, e) || !chance(s.world, e.chance * event_chance_mult(s, e.id))) continue;
     const victim = apply_effects(s, e);
     if (e.conditions.once) s.world.fired_once.push(e.id);
     s.world.last_fired[e.id] = calendar(s.world.tick).day;
@@ -99,6 +101,7 @@ export function daily_system(s: GameState): void {
   regrow_system(s);
   food_daily(s);
   farming_daily(s);
+  techniques_daily(s);
   events_system(s);
   reinfest_system(s);
   border_system(s);

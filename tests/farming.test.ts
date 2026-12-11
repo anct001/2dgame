@@ -20,6 +20,7 @@ function active_field(s: GameState, def_id = "building.farm"): Building {
   s.stock["res.wood"] = 50;
   s.stock["res.stone"] = 50;
   s.stock["res.wreck_debris"] = 50;
+  s.progress.unlocked.push("tech.farming", "tech.stonework");
   for (let y = 0; y < s.world.height; y++)
     for (let x = 0; x < s.world.width; x++)
       if (check_placement(s, def_id, x, y).ok) {

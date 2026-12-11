@@ -1,5 +1,6 @@
 // Player commands. The UI only changes state through these functions.
-import { BUILDINGS, CROPS, ITEMS, JOBS, STAGES, TERRAIN, def } from "./content";
+import { BUILDINGS, CROPS, ITEMS, JOBS, STAGES, TECHS, TERRAIN, def } from "./content";
+import { has_tech } from "./tech_effects";
 import {
   alive,
   can_afford,
@@ -12,6 +13,7 @@ import {
   zone_cleared,
 } from "./queries";
 import { new_field } from "./farming";
+import { available_research } from "./tech";
 import { needs_repair, repair_cost, repair_queue } from "./repairs";
 import { free_power, is_frontier, pick_squad } from "./systems/military";
 import type { GameState } from "./types";
@@ -20,17 +22,23 @@ export type ActionResult = { ok: true } | { ok: false; reason: string };
 
 const fail = (reason: string): ActionResult => ({ ok: false, reason });
 
-export function is_unlocked(s: GameState, def_id: string): boolean {
-  const need = def(BUILDINGS, def_id).unlock_stage;
-  if (!need) return true;
+/** What still locks a building: "stage village", a technique name, or null when it can be built. */
+export function lock_reason(s: GameState, def_id: string): string | null {
+  const d = def(BUILDINGS, def_id);
   const order = STAGES.map((x) => x.id);
-  return order.indexOf(s.world.stage) >= order.indexOf(need);
+  if (d.unlock_stage && order.indexOf(s.world.stage) < order.indexOf(d.unlock_stage))
+    return `stage ${d.unlock_stage}`;
+  if (d.unlock_tech && !has_tech(s, d.unlock_tech)) return def(TECHS, d.unlock_tech).name;
+  return null;
 }
+
+export const is_unlocked = (s: GameState, def_id: string) => lock_reason(s, def_id) === null;
 
 export function check_placement(s: GameState, def_id: string, x: number, y: number): ActionResult {
   const d = def(BUILDINGS, def_id);
   if (d.placeable === false) return fail("Cannot be built.");
-  if (!is_unlocked(s, def_id)) return fail(`Requires stage: ${d.unlock_stage}.`);
+  const locked = lock_reason(s, def_id);
+  if (locked) return fail(`Requires ${locked}.`);
   for (const [tx, ty] of footprint(x, y, d.size)) {
     if (!in_bounds(s, tx, ty)) return fail("Out of bounds.");
     const i = idx(s, tx, ty);
@@ -126,5 +134,13 @@ export function set_field_plan(s: GameState, building_id: number, plan: string):
   if (!f) return fail("Not a field.");
   if (plan !== "auto" && !CROPS.has(plan)) return fail(`Unknown crop ${plan}.`);
   f.plan = plan;
+  return { ok: true };
+}
+
+/** Choose the research scholars work on; banked knowledge flows into it. */
+export function set_research(s: GameState, tech_id: string | null): ActionResult {
+  if (tech_id !== null && !available_research(s).some((t) => t.id === tech_id))
+    return fail("That research is not available.");
+  s.progress.research = tech_id;
   return { ok: true };
 }

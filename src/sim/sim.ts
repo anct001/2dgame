@@ -5,6 +5,7 @@ import { housing_system } from "./systems/housing";
 import { military_system } from "./systems/military";
 import { needs_system } from "./systems/needs";
 import { tools_system } from "./systems/tools";
+import { research_system } from "./tech";
 import { work_system } from "./systems/work";
 import type { GameState } from "./types";
 
@@ -15,6 +16,7 @@ export function step(s: GameState): void {
   armory_system(s);
   tools_system(s);
   work_system(s);
+  research_system(s);
   military_system(s);
   daily_system(s);
 }

@@ -4,6 +4,7 @@ import { CONFIG, ITEMS, def } from "../content";
 import { alive, can_afford, is_soldier, log_event, new_id, pay } from "../queries";
 import type { GameState, Item, ItemDef, Task, Villager } from "../types";
 import { is_tool, tool_candidates } from "./tools";
+import { count, fx_sum } from "../tech_effects";
 
 const A = CONFIG.armory;
 const H = CONFIG.heroes;
@@ -137,8 +138,10 @@ export function do_craft(
     quality,
     owner_villager_id: null,
     made_tick: s.world.tick,
-    ...(tool ? { durability: (d.durability ?? 0) * quality } : {}),
+    ...(tool ? { durability: (d.durability ?? 0) * quality * (1 + fx_sum(s, "tool_durability")) } : {}),
   });
+  count(s, `made.${d.workshop}`);
+  if (tool) count(s, "made.tool");
   // Tools are made by the dozen; only weapons are news.
   if (!tool) log_event(s, `${v.name} forged a ${d.name.toLowerCase()}.`, 1, null, v.id);
   return true;

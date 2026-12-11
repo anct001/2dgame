@@ -11,7 +11,40 @@
     "autumn": "autumn",
     "winter": "winter"
   },
-  "codex_terrain": { "sand": "terrain.sand" },
+  "codex_terrain": {
+    "grass": "terrain.grass",
+    "soil": "terrain.soil",
+    "sand": "terrain.sand",
+    "clay": "terrain.clay",
+    "mud": "terrain.mud",
+    "rock": "terrain.bedrock",
+    "mountain": "terrain.mountain",
+    "fresh_shallow": "terrain.fresh_shallow",
+    "fresh_deep": "terrain.fresh_deep",
+    "sea_shallow": "terrain.sea_shallow",
+    "sea_deep": "terrain.sea_deep"
+  },
+  "codex_targets": {
+    "cat:cay_go": ["terrain.forest"],
+    "plant:oak": ["terrain.forest"],
+    "plant:pine": ["terrain.forest"],
+    "feature:cliff": ["terrain.cliff"],
+    "feature:spring": ["terrain.spring"],
+    "feature:cave": ["terrain.cave"]
+  },
+  "spawn": [
+    ["terrain.soil", "terrain:soil"],
+    ["terrain.clay", "terrain:clay"],
+    ["terrain.mud", "terrain:mud"],
+    ["terrain.cave", "feature:cave"],
+    ["terrain.forest", "plant:oak"],
+    ["terrain.forest", "plant:pine"],
+    ["terrain.bush", "plant:berry_bush"],
+    ["terrain.meadow", "plant:herb"],
+    ["terrain.rock", "mineral:boulder"],
+    ["terrain.ore", "mineral:copper"],
+    ["terrain.driftwood", "object:driftwood"]
+  ],
   "terrain": {
     "terrain.bush": "plant:berry_bush",
     "terrain.meadow": "plant:herb",
@@ -36,6 +69,7 @@
     "res.herbs": "item:herb",
     "res.fish": "item:fish"
   },
+  "water": { "fresh_growth": "i15", "drought_dry": "i08" },
   "events": {
     "event.storm": "climate:storm",
     "event.drought": "climate:drought"

@@ -28,9 +28,11 @@ describe("codex rules", () => {
   it("exactly one storm each autumn, leaving 3-8 driftwood on the sand", () => {
     for (const seed of [1, 2, 3]) {
       const s = new_game(seed);
+      // World gen already scatters driftwood (codex spawn); count only what the storm adds.
+      const before = count(s, "terrain.driftwood");
       for (let d = 2 * DPS; d < 3 * DPS; d++) day(s, d);
       expect(s.log.filter((e) => e.event_def_id === "event.storm").length).toBe(1);
-      const n = count(s, "terrain.driftwood");
+      const n = count(s, "terrain.driftwood") - before;
       expect(n).toBeGreaterThanOrEqual(3);
       expect(n).toBeLessThanOrEqual(8);
     }

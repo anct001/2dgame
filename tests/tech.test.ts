@@ -1,3 +1,4 @@
+import { nearest_spot } from "./place_near";
 import { describe, expect, it } from "vitest";
 import { check_placement, place_building, set_research } from "../src/sim/actions";
 import { CONFIG } from "../src/sim/content";
@@ -14,15 +15,10 @@ const DAY = CONFIG.time.ticks_per_day;
 
 function active(s: GameState, def_id: string): Building {
   Object.assign(s.stock, { "res.wood": 60, "res.stone": 60, "res.wreck_debris": 20 });
-  for (let y = 0; y < s.world.height; y++)
-    for (let x = 0; x < s.world.width; x++)
-      if (check_placement(s, def_id, x, y).ok) {
-        place_building(s, def_id, x, y);
-        const b = s.buildings.at(-1)!;
-        [b.status, b.build_progress, b.built_tick] = ["active", 1, 1];
-        return b;
-      }
-  throw new Error(`no spot for ${def_id}`);
+  place_building(s, def_id, ...nearest_spot(s, def_id));
+  const b = s.buildings.at(-1)!;
+  [b.status, b.build_progress, b.built_tick] = ["active", 1, 1];
+  return b;
 }
 
 describe("techniques", () => {

@@ -1,6 +1,61 @@
 [
   {
-    "id": "terrain.water",
+    "id": "terrain.sea_deep",
+    "walkable": false,
+    "buildable": false
+  },
+  {
+    "id": "terrain.sea_shallow",
+    "walkable": true,
+    "buildable": false
+  },
+  {
+    "id": "terrain.fresh_deep",
+    "walkable": false,
+    "buildable": false
+  },
+  {
+    "id": "terrain.fresh_shallow",
+    "walkable": true,
+    "buildable": false
+  },
+  {
+    "id": "terrain.spring",
+    "walkable": true,
+    "buildable": false
+  },
+  {
+    "id": "terrain.soil",
+    "walkable": true,
+    "buildable": true
+  },
+  {
+    "id": "terrain.clay",
+    "walkable": true,
+    "buildable": true
+  },
+  {
+    "id": "terrain.mud",
+    "walkable": true,
+    "buildable": false
+  },
+  {
+    "id": "terrain.bedrock",
+    "walkable": true,
+    "buildable": true
+  },
+  {
+    "id": "terrain.mountain",
+    "walkable": false,
+    "buildable": false
+  },
+  {
+    "id": "terrain.cliff",
+    "walkable": false,
+    "buildable": false
+  },
+  {
+    "id": "terrain.cave",
     "walkable": false,
     "buildable": false
   },

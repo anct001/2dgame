@@ -2,10 +2,11 @@
 // Farmers work a field only while it needs hands (plow, sow, a daily tend, harvest) and forage
 // otherwise. "auto" fields pick a crop that can ripen before winter and rotate in beans when
 // the soil is tired; a harvest only comes in as fast as there is storage room for it.
-import { BUILDINGS, CONFIG, CROPS, RESOURCES, def } from "./content";
+import { CONFIG, CROPS, RESOURCES, def } from "./content";
 import { meals_in_store, meals_per_villager_day } from "./food";
 import { pick } from "./rng";
 import { add_stock, alive, capacity, is_working_building, log_event } from "./queries";
+import { fresh_growth_mult, water_within } from "./water_cycle";
 import { count, crop_fertility_bonus, fx_any, fx_sum } from "./tech_effects";
 import { calendar } from "./time";
 import type { Building, CropDef, EventDef, Field, GameState, Villager } from "./types";
@@ -97,7 +98,8 @@ export function field_task(s: GameState, b: Building): FieldTask | null {
 function finish_crop(s: GameState, f: Field, rotted: boolean): void {
   const crop = def(CROPS, f.crop_id as string);
   const got = `${Math.round(f.work)} ${out_name(crop)}`;
-  if (rotted) log_event(s, `${crop.name} rotted in the field (only ${got} brought in; build storage).`, 2);
+  if (rotted)
+    log_event(s, `${crop.name} rotted in the field (only ${got} brought in; build storage).`, 2);
   else {
     log_event(s, `${crop.name} harvest brought in: ${got}.`, 1);
     count(s, "harvests");
@@ -122,13 +124,7 @@ function harvest_hour(s: GameState, f: Field, v: Villager, mult: number, tool: n
  * One work hour on the field (`mult` = skill × tool speed; a tool also raises the harvest).
  * Returns true when the field has nothing more for now.
  */
-export function farm_work(
-  s: GameState,
-  b: Building,
-  v: Villager,
-  mult: number,
-  tool = 1,
-): boolean {
+export function farm_work(s: GameState, b: Building, v: Villager, mult: number, tool = 1): boolean {
   const f = b.field;
   const task = field_task(s, b);
   if (!f || task === null) return true;
@@ -146,16 +142,8 @@ export function farm_work(
 }
 
 /** Water within the irrigation radius of the field's footprint. */
-export function near_water(s: GameState, b: Building): boolean {
-  const r = CONFIG.research.irrigation_radius;
-  const size = def(BUILDINGS, b.def_id).size;
-  for (let y = b.y - r; y < b.y + size + r; y++)
-    for (let x = b.x - r; x < b.x + size + r; x++) {
-      if (x < 0 || y < 0 || x >= s.world.width || y >= s.world.height) continue;
-      if (s.tiles.terrain[y * s.world.width + x] === CONFIG.research.water_terrain) return true;
-    }
-  return false;
-}
+export const near_water = (s: GameState, b: Building): boolean =>
+  water_within(s, b, CONFIG.research.irrigation_radius, CONFIG.research.water_terrain);
 
 function ripen(s: GameState, b: Building, f: Field): void {
   const crop = def(CROPS, f.crop_id as string);
@@ -171,7 +159,8 @@ function grow(s: GameState, b: Building, f: Field, day: number): void {
   const crop = def(CROPS, f.crop_id as string);
   const tended = f.tended_day === day ? 1 + FM.tend_bonus : 1;
   const dry = s.world.drought_days > 0 && !fx_any(s, "drought_immune") ? FM.drought_growth : 1;
-  f.growth += (growth_mult(crop, season_of(day)) * tended * dry) / crop.grow_days;
+  const water = fresh_growth_mult(s, b);
+  f.growth += (growth_mult(crop, season_of(day)) * tended * dry * water) / crop.grow_days;
   if (f.growth >= 1) ripen(s, b, f);
 }
 

@@ -1,5 +1,6 @@
+import { nearest_spot } from "./place_near";
 import { describe, expect, it } from "vitest";
-import { change_job_count, check_placement, clear_zone, place_building } from "../src/sim/actions";
+import { change_job_count, clear_zone, place_building } from "../src/sim/actions";
 import { CONFIG, ITEMS, def } from "../src/sim/content";
 import { alive, unworked_resources } from "../src/sim/queries";
 import { deserialize, serialize } from "../src/sim/save";
@@ -24,15 +25,9 @@ function give_item(s: GameState, def_id: string, quality = 1): void {
 }
 
 function build_active(s: GameState, def_id: string): void {
-  for (let y = 0; y < s.world.height; y++)
-    for (let x = 0; x < s.world.width; x++)
-      if (check_placement(s, def_id, x, y).ok) {
-        place_building(s, def_id, x, y);
-        const b = s.buildings.at(-1);
-        if (b) [b.status, b.build_progress] = ["active", 1];
-        return;
-      }
-  throw new Error(`no spot for ${def_id}`);
+  place_building(s, def_id, ...nearest_spot(s, def_id));
+  const b = s.buildings.at(-1);
+  if (b) [b.status, b.build_progress] = ["active", 1];
 }
 
 describe("smithing", () => {

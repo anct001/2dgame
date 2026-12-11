@@ -47,6 +47,14 @@ const MIGRATIONS: Record<number, Migration> = {
   5: (raw) => {
     raw.progress ??= { ...new_progress(), unlocked: [...OLD_SAVE_TECHS] };
   },
+  // v7: codex world gen split water into sea and fresh. Old maps only had coastal sea.
+  6: (raw) => {
+    const tiles = raw.tiles as { terrain: string[] } | undefined;
+    if (tiles) tiles.terrain = tiles.terrain.map((t) => (t === "terrain.water" ? "terrain.sea_shallow" : t));
+    const world = raw.world as Record<string, unknown>;
+    world.drought_run ??= 0;
+    world.dried ??= [];
+  },
 };
 
 export function serialize(s: GameState): string {

@@ -10,6 +10,13 @@ import type { GameState, Villager } from "../src/sim/types";
 
 const DAY = CONFIG.time.ticks_per_day;
 
+/** World gen scatters driftwood (needs no axe); remove it so only trees are left to chop. */
+function no_driftwood(s: GameState): void {
+  s.tiles.terrain.forEach((t, i) => {
+    if (t === "terrain.driftwood") [s.tiles.terrain[i], s.tiles.resource[i]] = ["terrain.sand", 0];
+  });
+}
+
 function give(s: GameState, def_id: string, owner: number | null = null) {
   const d = def(ITEMS, def_id);
   const it = {
@@ -70,6 +77,7 @@ describe("tools", () => {
   it("trees need an axe (codex: hardness 3 > hand power 2); with one, the codex chop rate", () => {
     const gathered = (with_axe: boolean) => {
       const s = new_game(84);
+      no_driftwood(s);
       const v = only_job(s, "job.woodcutter");
       if (with_axe) give(s, "item.stone_axe", v.id);
       s.stock["res.wood"] = 0;
@@ -82,6 +90,7 @@ describe("tools", () => {
 
   it("without the tool the job falls back to foraging; driftwood needs no axe", () => {
     const s = new_game(87);
+    no_driftwood(s);
     const v = only_job(s, "job.woodcutter");
     expect(acting_job(v, s)?.id).toBe("job.forager");
     const sand = s.tiles.terrain.findIndex((x, i) => x === "terrain.sand" && s.tiles.zone[i] === 0);

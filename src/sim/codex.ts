@@ -17,7 +17,7 @@ interface Harvest {
   uses?: number;
   ticks?: number;
 }
-interface Entity {
+export interface Entity {
   kind: string;
   id: string;
   draft?: boolean;
@@ -25,9 +25,29 @@ interface Entity {
   harvest?: Harvest[];
   growth?: { regrow_days?: number };
   seasons?: Record<string, string[]>;
-  spawn?: { group?: [number, number] }[] | null;
+  habitat?: Habitat;
+  spawn?: SpawnRule[] | null;
 }
-interface Interaction {
+export interface Near {
+  to: string;
+  within?: number;
+  min?: number;
+}
+export interface Habitat {
+  on?: string[];
+  elevation?: string[];
+  moisture?: [number, number];
+  slope?: [number, number];
+}
+export interface SpawnRule {
+  pattern: string;
+  group?: [number, number];
+  rarity?: string;
+  per_map?: [number, number];
+  near?: Near[];
+  outside?: { rarity?: string; group?: [number, number]; on?: string[]; elevation?: string[]; near?: Near[] };
+}
+export interface Interaction {
   id: string;
   src: string;
   dst: string;
@@ -36,12 +56,13 @@ interface Interaction {
 }
 
 const ENTITIES = new Map((codex.entities as Entity[]).map((e) => [`${e.kind}:${e.id}`, e]));
-const INTERACTIONS = codex.interactions as Interaction[];
+export const INTERACTIONS = codex.interactions as Interaction[];
 export const CODEX_PROBLEMS: string[] = [];
 /** Draft entries the links use anyway (no approved source yet); shown so they get approved. */
 export const CODEX_DRAFTS: string[] = [];
 
-function entity(key: string): Entity | undefined {
+/** Codex entity by `kind:id`; a missing key is reported, a draft one is listed in CODEX_DRAFTS. */
+export function entity(key: string): Entity | undefined {
   const e = ENTITIES.get(key);
   if (!e) CODEX_PROBLEMS.push(`codex: ${key} is linked but missing`);
   else if (e.draft && !CODEX_DRAFTS.includes(key)) CODEX_DRAFTS.push(key);
@@ -58,6 +79,10 @@ export interface Content {
     farming: { season_growth: Record<string, number>; hardy_winter_growth: number };
     wreck: { pieces: number[] };
     tools: { hand_power: number };
+    water: {
+      fresh_growth: { terrain: string[]; within: number; mult: number };
+      drought_dry: { days_min: number; from: string; to: string };
+    };
   };
   terrain: Map<string, TerrainDef>;
   resources: Map<string, ResourceDef>;
@@ -188,6 +213,27 @@ function apply_hardness(c: Content): void {
   }
 }
 
+/** Codex i15 (plants near streams grow faster) and i08 (a long drought dries far streams to mud). */
+function apply_water(c: Content): void {
+  const terrain = (k: string | undefined) => (k ? (links.codex_terrain as Record<string, string>)[k] : undefined);
+  const grow = INTERACTIONS.find((i) => i.id === links.water.fresh_growth);
+  const near = grow?.when?.near as Near | undefined;
+  const mult = grow?.do?.find((d) => d.stat === "growth_mult")?.value;
+  const g = c.config.water.fresh_growth;
+  if (near?.within !== undefined) g.within = near.within;
+  if (typeof mult === "number") g.mult = mult;
+  const to = terrain(near?.to);
+  if (to) g.terrain = [to];
+  const dry = INTERACTIONS.find((i) => i.id === links.water.drought_dry);
+  const d = c.config.water.drought_dry;
+  if (typeof dry?.when?.days_min === "number") d.days_min = dry.when.days_min;
+  const from = terrain(dry?.dst);
+  const into = terrain((dry?.do?.[0]?.convert as { to?: string } | undefined)?.to);
+  if (from) d.from = from;
+  if (into) d.to = into;
+  if (!grow || !dry) CODEX_PROBLEMS.push("codex: water interactions i15/i08 missing");
+}
+
 export function apply_codex(c: Content): void {
   apply_seasons(c);
   apply_terrain(c);
@@ -195,6 +241,7 @@ export function apply_codex(c: Content): void {
   apply_resources(c);
   apply_events(c);
   apply_hardness(c);
+  apply_water(c);
   const group = entity(links.wreck_pieces)?.spawn?.[0]?.group;
   if (group) c.config.wreck.pieces = [...group];
 }

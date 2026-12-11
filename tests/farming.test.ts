@@ -1,5 +1,6 @@
+import { nearest_spot } from "./place_near";
 import { describe, expect, it } from "vitest";
-import { check_placement, place_building, set_field_plan } from "../src/sim/actions";
+import { place_building, set_field_plan } from "../src/sim/actions";
 import { CONFIG, CROPS } from "../src/sim/content";
 import {
   apply_field_yield,
@@ -21,15 +22,10 @@ function active_field(s: GameState, def_id = "building.farm"): Building {
   s.stock["res.stone"] = 50;
   s.stock["res.wreck_debris"] = 50;
   s.progress.unlocked.push("tech.farming", "tech.stonework");
-  for (let y = 0; y < s.world.height; y++)
-    for (let x = 0; x < s.world.width; x++)
-      if (check_placement(s, def_id, x, y).ok) {
-        place_building(s, def_id, x, y);
-        const b = s.buildings.at(-1)!;
-        [b.status, b.build_progress, b.built_tick] = ["active", 1, 1];
-        return b;
-      }
-  throw new Error("no farm spot");
+  place_building(s, def_id, ...nearest_spot(s, def_id));
+  const b = s.buildings.at(-1)!;
+  [b.status, b.build_progress, b.built_tick] = ["active", 1, 1];
+  return b;
 }
 
 describe("crop choice", () => {
@@ -68,7 +64,10 @@ describe("field lifecycle", () => {
   it("two farmers plow, sow, grow and harvest; the crop drains fertility", () => {
     const s = new_game(5);
     const b = active_field(s);
-    active_field(s, "building.granary"); // room for the whole crop
+    for (const z of s.zones) z.danger = 0; // no raids: on this map the field sits by the border
+    // Room for the whole crop: a well-tended field next to camp outgrows camp + one granary.
+    active_field(s, "building.granary");
+    active_field(s, "building.granary");
     s.stock["res.berries"] = 60; // keep everyone fed; this test is about the field
     s.stock["res.grain"] = 0;
     for (const v of alive(s).slice(0, 2)) v.job_id = "job.farmer";

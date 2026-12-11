@@ -2,7 +2,7 @@
   "map": {
     "width": 64,
     "height": 40,
-    "start_zone_radius": 13,
+    "start_zone_radius": 20,
     "zone_count": 12,
     "start_zone_min_tiles": {
       "terrain.bush": 20,
@@ -160,7 +160,11 @@
   "research": {
     "elder_age": 55,
     "elder_rate": 0.25,
-    "water_terrain": "terrain.water",
+    "water_terrain": ["terrain.fresh_shallow", "terrain.fresh_deep", "terrain.spring"],
     "irrigation_radius": 2
+  },
+  "water": {
+    "fresh_growth": { "terrain": ["terrain.fresh_shallow"], "within": 4, "mult": 1.25 },
+    "drought_dry": { "days_min": 3, "from": "terrain.fresh_shallow", "to": "terrain.mud", "far_from_spring": 6 }
   }
 }

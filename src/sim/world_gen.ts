@@ -1,58 +1,23 @@
 // New-game generation: coastline map, zones, wreck camp, founders.
 import { place_fish, place_wreck } from "./world_coast";
+import { gen_map } from "./world_map";
 import { BUILDINGS, CONFIG, MONSTERS, NAMES, NEEDS, TERRAIN, TRAITS, def } from "./content";
-import { chance, next_float, next_int, pick } from "./rng";
+import { chance, next_int, pick } from "./rng";
 import { footprint, idx, log_event, new_id } from "./queries";
 import { new_progress } from "./tech_effects";
 import { TICKS_PER_YEAR } from "./time";
-import type { GameState, MonsterDef, Villager, World, Zone } from "./types";
+import type { GameState, MonsterDef, Villager, Zone } from "./types";
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
-/** Smooth value noise in [0,1): random lattice, bilinear interpolation. */
-function value_noise(world: World, w: number, h: number, cell: number): number[] {
-  const gw = Math.ceil(w / cell) + 2;
-  const gh = Math.ceil(h / cell) + 2;
-  const grid = Array.from({ length: gw * gh }, () => next_float(world));
-  const out: number[] = [];
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const gx = x / cell;
-      const gy = y / cell;
-      const x0 = Math.floor(gx);
-      const y0 = Math.floor(gy);
-      const fx = gx - x0;
-      const fy = gy - y0;
-      const g = (ix: number, iy: number) => grid[iy * gw + ix] ?? 0;
-      const top = g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx;
-      const bot = g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx;
-      out.push(top * (1 - fy) + bot * fy);
-    }
-  return out;
-}
-
-function gen_terrain(s: GameState): void {
-  const { width: w, height: h } = s.world;
-  const coast = value_noise(s.world, 1, h, 6);
-  const n1 = value_noise(s.world, w, h, 7);
-  const n2 = value_noise(s.world, w, h, 5);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const i = idx(s, x, y);
-      const shore = 5 + Math.floor((coast[y] ?? 0) * 6);
-      const a = n1[i] ?? 0;
-      const b = n2[i] ?? 0;
-      let t = "terrain.grass";
-      if (x < shore) t = "terrain.water";
-      else if (x < shore + 2) t = "terrain.sand";
-      else if (a > 0.62) t = "terrain.forest";
-      else if (b > 0.84) t = "terrain.ore";
-      else if (b > 0.72) t = "terrain.rock";
-      else if (b < 0.18) t = "terrain.meadow";
-      else if (a < 0.3 && chance(s.world, 0.2)) t = "terrain.bush";
-      s.tiles.terrain[i] = t;
-      s.tiles.resource[i] = def(TERRAIN, t).amount ?? 0;
-    }
+/** Codex world: copy the generated map in; returns the landing spot for the camp. */
+function gen_terrain(s: GameState): [number, number] {
+  const { grid, camp } = gen_map(s.world, s.world.width, s.world.height);
+  grid.terrain.forEach((t, i) => {
+    s.tiles.terrain[i] = t;
+    s.tiles.resource[i] = def(TERRAIN, t).amount ?? 0;
+  });
+  return camp;
 }
 
 /** Monster tier for a danger level: two danger steps per monster, strongest caps the scale. */
@@ -114,26 +79,14 @@ function gen_zones(s: GameState, camp_x: number, camp_y: number): void {
     }
 }
 
-/** First spot east of the shore on the middle row whose surroundings are all land. */
-function find_camp_site(s: GameState): [number, number] {
-  const y = Math.floor(s.world.height / 2);
-  const land_around = (x: number) => {
-    for (let dy = -2; dy <= 3; dy++)
-      for (let dx = -1; dx <= 3; dx++)
-        if (s.tiles.terrain[idx(s, x + dx, y + dy)] === "terrain.water") return false;
-    return true;
-  };
-  for (let x = 1; x < s.world.width - 4; x++) if (land_around(x)) return [x, y];
-  return [16, y];
-}
-
 /** Clear a patch of land around the camp so the first buildings have room. */
 function clear_around(s: GameState, cx: number, cy: number, r: number): void {
   for (let y = cy - r; y <= cy + r; y++)
     for (let x = cx - r; x <= cx + r; x++) {
       const i = idx(s, x, y);
-      if (s.tiles.terrain[i] === undefined || s.tiles.terrain[i] === "terrain.water") continue;
-      if (s.tiles.terrain[i] === "terrain.sand") continue;
+      const t = s.tiles.terrain[i];
+      // Only harvestable cover is cleared; the codex base terrain (water, rock, mud…) stays.
+      if (t === undefined || !def(TERRAIN, t).resource || t === "terrain.fish") continue;
       s.tiles.terrain[i] = "terrain.grass";
       s.tiles.resource[i] = 0;
     }
@@ -203,6 +156,8 @@ export function new_game(seed: number): GameState {
       fired_once: [],
       monotony_days: 0,
       drought_days: 0,
+      drought_run: 0,
+      dried: [],
       last_fired: {},
     },
     tiles: {
@@ -221,8 +176,7 @@ export function new_game(seed: number): GameState {
     log: [],
     progress: new_progress(),
   };
-  gen_terrain(s);
-  const [cx, cy] = find_camp_site(s);
+  const [cx, cy] = gen_terrain(s);
   clear_around(s, cx, cy, 4);
   gen_zones(s, cx, cy);
   ensure_start_resources(s, cx, cy);

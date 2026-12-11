@@ -19,6 +19,7 @@ import { food_daily, unprotected } from "../food";
 import { apply_field_yield, farming_daily, growing_fields } from "../farming";
 import { event_chance_mult } from "../tech_effects";
 import { techniques_daily } from "../tech";
+import { water_daily } from "../water_cycle";
 
 const DPS = CONFIG.time.days_per_season;
 const season_index = (day: number): number => Math.floor(day / DPS);
@@ -126,6 +127,7 @@ export function daily_system(s: GameState): void {
   if (calendar(s.world.tick).hour !== 0 || s.world.tick === 0) return;
   regrow_system(s);
   food_daily(s);
+  water_daily(s);
   farming_daily(s);
   techniques_daily(s);
   events_system(s);

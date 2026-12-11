@@ -2,7 +2,18 @@
 // sprites later means replacing this map, not touching src/sim.
 
 export const TERRAIN_COLOR: Record<string, string> = {
-  "terrain.water": "#12304f",
+  "terrain.sea_deep": "#0d2440",
+  "terrain.sea_shallow": "#1d4f78",
+  "terrain.fresh_deep": "#2a6fa8",
+  "terrain.fresh_shallow": "#4f9fd6",
+  "terrain.spring": "#8fd3ff",
+  "terrain.soil": "#4a3f2a",
+  "terrain.clay": "#9a6a4a",
+  "terrain.mud": "#5a4a35",
+  "terrain.bedrock": "#5d6370",
+  "terrain.mountain": "#b8bcc6",
+  "terrain.cliff": "#7a7f8a",
+  "terrain.cave": "#2a2230",
   "terrain.sand": "#8a7a52",
   "terrain.driftwood": "#a8814a",
   "terrain.wreck": "#6b4a2e",

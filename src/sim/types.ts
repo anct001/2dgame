@@ -184,6 +184,9 @@ export interface World {
   monotony_days: number;
   /** Days of drought left (crops grow slower). */
   drought_days: number;
+  /** Days the drought has lasted; after a few (codex i08) far streams dry to mud (`dried`) until it ends. */
+  drought_run: number;
+  dried: number[];
   /** Last day each event fired, for once-per-year events. */
   last_fired: Record<string, number>;
 }

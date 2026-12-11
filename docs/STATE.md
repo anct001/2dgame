@@ -41,7 +41,7 @@
   by day 90 without repairs; that seed fell to pop 7 vs 12). 50 tests.
 
 - Wood surplus → firewood (`systems/firewood.ts`, `config.firewood`): each villager burns 0.1 wood/day in autumn,
-  0.4 in winter (winter gathering is ×0.35, so stockpile first); wreck debris burns when wood is gone. No fuel =
+  0.4 in winter (stockpile first; note the seasonal yield, winter ×0.35, applies only to food, not wood); wreck debris burns when wood is gone. No fuel =
   cold: shelter target −30, no health regen, −2 health/day, one log line per season. Panel: "Firewood: burning
   X/day · winter needs ~N (have M)", red when short outside spring; "full" on a stock that is capped while still
   gathered (reassign hint). Probe (pop 12): wood no longer sits at cap all year; year-1 winter empties the pile. 56 tests.
@@ -67,10 +67,22 @@
   panel counts unsettled cleared zones. Probe 6 seeds × 180 days: raids after day 60 went from 0 to 4–22 per
   30 days, heroes 2–3 → 4 (= all soldiers in the scripted play), 0 deaths, breaches unchanged. 62 tests.
 
+- Hover tooltip on villagers (`render/villager_card.ts`): stats, needs, weapon, power, renown, home/work, skills.
+
+- Food P1 (`src/sim/food.ts`, `config.food`): `res.food` split into `res.berries` (foraged, nutrition 1.0, spoils
+  6%/day, group fruit) and `res.grain` (farm, 0.8, 0.5%/day, starch). Eating takes the most perishable first.
+  Spoilage daily; goods fill the best store first (granary grain ×0.2, root cellar berries ×0.25), overflow spoils
+  at base rate. `event.rats` eats 10% of grain not in a granary (from day 20). Diet: +8/+12 joy for 3/4 food
+  groups, −5 after 10 days on ≤1 group. Panel "Food: N meals (~D days) · spoiling · diet". Save v4 (`res.food` →
+  berries). Camp grain cap 150 (=120 meals, parity with the old food cap), storehouse 180. Probe 8 seeds × 120
+  days: 0 starvation (seed 2 starved 17 before the cap fix: two raids stole 48 meals at the start of winter),
+  winter-1 low 33–79 meals; granary roughly doubles year-2/3 stocks. 68 tests.
+
 ## Next
 
-- **Awaiting user approval:** `docs/design/food_farming_tech.md` (food types/spoilage, crop fields + fertility, storage,
-  housing tiers, tools/workshops, techniques + research; phases P1–P7; 5 open questions in §10).
+- Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
+  both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
+  hunting later; fields stay 3×3 buildings. Next phase: **P2** (crop fields, crops, fertility).
 
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Forests never regrow (fine within 120 days).

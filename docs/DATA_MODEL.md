@@ -21,8 +21,8 @@
 | Bảng | Khóa | Trường chính | Lớp |
 |---|---|---|---|
 | `terrain_def` | `terrain.*` | `walkable`, `buildable`, `base_resource`, `base_amount` | 1 |
-| `resource_def` | `res.*` (wood, stone, food, herbs, coal, wreck_debris) | `perishable_days`, `renewable` | 1 |
-| `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock`, `defense` (phòng thủ biên giới, ví dụ tháp canh) | 1 |
+| `resource_def` | `res.*` (wood, stone, berries, grain, herbs, ore, wreck_debris) | `edible`, `nutrition`, `spoil_per_day`, `food_group` | 1 |
+| `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock`, `defense` (phòng thủ biên giới, ví dụ tháp canh), `spoil_mult{res:x}` (kho bảo quản, ví dụ kho lúa), `rat_proof` | 1 |
 | `job_def` | `job.*` | `workplace` (building_def), `fallback` (nghề làm tạm khi không có chỗ làm, ví dụ nông dân → hái lượm), `inputs{res:qty}`, `outputs{res:qty}`, `skill_curve` | 1 |
 | `need_def` | `need.*` (food, shelter, safety, joy) | `decay_per_day`, `critical`, `weight` | 1 |
 | `trait_def` | `trait.*` | `modifiers{stat:delta}`, `heritable_chance` | 1 |
@@ -287,11 +287,11 @@ erDiagram
 
 ```json
 {
-  "save_version": 3,
+  "save_version": 4,
   "world":   { "seed": 42, "rng_state": 123, "tick": 0, "stage": "survival", "width": 64, "height": 48, "next_id": 1 },
   "tiles":   { "terrain": ["terrain.sand", "..."], "zone": [0, "..."], "building": [null, "..."], "resource": [0, "..."] },
   "zones":     [ { "id": 1, "danger": 2, "monster_def_id": "monster.wolf", "status": "discovered" } ],
-  "stock":     { "res.wood": 0, "res.food": 30, "res.wreck_debris": 12 },
+  "stock":     { "res.wood": 0, "res.berries": 30, "res.wreck_debris": 12 },
   "buildings": [ { "id": 5, "def_id": "building.tent", "x": 10, "y": 8, "status": "active" } ],
   "villagers": [ { "id": 2, "name": "Aldric", "job_id": "job.gatherer", "origin": "founder",
                    "needs": { "need.food": 70 }, "traits": ["trait.stubborn"], "skills": { "job.gatherer": { "level": 1, "xp": 0 } } } ],
@@ -305,4 +305,5 @@ erDiagram
 Ghi chú về file save:
 - Dữ liệu ô đất lưu dạng mảng theo cột (mỗi thuộc tính một mảng) để file nhỏ.
 - `needs`, `traits`, `skills` được lồng trong từng dân, cả ở runtime lẫn trong file save (quan hệ 1–n thuộc sở hữu, không cần bảng riêng).
+- v4: `res.food` tách thành `res.berries` + `res.grain`; `world.monotony_days` (số ngày ăn đơn điệu). Hư hỏng thức ăn chạy mỗi ngày trong `src/sim/food.ts`.
 - Code tương ứng: `src/sim/types.ts` (kiểu dữ liệu), `src/sim/save.ts` (save/migrate).

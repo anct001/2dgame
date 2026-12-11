@@ -9,7 +9,7 @@ Tooltip khi rê chuột lên NPC (mục 9) **đã làm xong**.
 |---|---|---|
 | Ăn mỗi dân | ~0,9 suất/ngày | `need.food` giảm 30/ngày, 1 suất hồi 35 |
 | Nông dân (nông trại cũ) | 4,9 suất/ngày | 0,35/giờ × 14 giờ làm |
-| Năng suất theo mùa | xuân 1,0 · hạ 1,2 · thu 1,0 · đông 0,35 | áp cho mọi nghề khai thác |
+| Năng suất theo mùa | xuân 1,0 · hạ 1,2 · thu 1,0 · đông 0,35 | chỉ áp cho nguồn ăn được (hái lượm, nông trại); gỗ/đá/quặng không đổi theo mùa |
 | Một năm | 40 ngày (4 mùa × 10 ngày) | |
 | Làng 12 người cần | ~430 suất/năm | 0,9 × 12 × 40 |
 

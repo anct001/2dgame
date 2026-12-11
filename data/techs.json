@@ -8,6 +8,14 @@
     "effects": {}
   },
   {
+    "id": "tech.taming",
+    "name": "Taming",
+    "kind": "technique",
+    "counters": { "gathered.res.meat": 15 },
+    "text": "{name} brings a wild hen home alive instead of for the pot. Taming: coops can be built.",
+    "effects": {}
+  },
+  {
     "id": "tech.carpentry",
     "name": "Carpentry",
     "kind": "technique",

@@ -62,9 +62,19 @@ export interface BuildingDef {
   /** Firewood each resident burns (stone house 0.6) and extra health regen for residents. */
   firewood_mult?: number;
   health_regen_bonus?: number;
+  /** Livestock pen: most hens it holds (coop). */
+  flock_cap?: number;
 }
 
-export type JobKind = "gather" | "build" | "produce" | "guard" | "craft" | "farm" | "research";
+export type JobKind =
+  | "gather"
+  | "build"
+  | "produce"
+  | "guard"
+  | "craft"
+  | "farm"
+  | "research"
+  | "herd";
 
 export interface JobDef {
   id: string;
@@ -242,6 +252,14 @@ export interface Building {
   field?: Field;
   /** Def id it is being upgraded to; builders work it like a site while residents stay. */
   upgrade_to?: string;
+  /** Livestock in a pen (def has `flock_cap`). */
+  flock?: Flock;
+}
+
+export interface Flock {
+  hens: number;
+  /** Day a herder last tended the flock; untended hens don't lay. */
+  tended_day: number;
 }
 
 export interface CropDef {
@@ -321,6 +339,7 @@ export type TaskKind =
   | "craft"
   | "farm"
   | "research"
+  | "herd"
   | "rest"
   | "idle";
 

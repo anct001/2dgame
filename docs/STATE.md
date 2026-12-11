@@ -236,11 +236,21 @@
   (fencing player): 0 deaths either way; upgrading player averages 3 upgraded homes, pop 15 vs 12, village
   day 31 vs 30; firewood never ran out in either. 132 tests.
 
+- Livestock (`src/sim/livestock.ts`, `config.livestock`): codex wildfowl is `tameable` ("raise from the village
+  stage"); goats are not in the codex, so only hens. Technique **Taming** (15 meat gathered; ours) + village stage
+  unlock the **Coop** (2×2, 20 wood, 6 hens, stores 40 eggs). Job **Herder** (kind `herd`): catches live wild fowl
+  (`terrain.fowl`, the wild tile loses 1 like a hunt) until the coop is full, else tends it all shift; falls back
+  to foraging with no hens and no reachable fowl. Daily: hens tended yesterday lay 0.67 egg each (design: 3 hens →
+  2 eggs); winter ×0.5 and 0.2 grain/hen/day, no grain → a hen starves. `res.eggs` (protein, spoils 15%/day).
+  Herder is famine-exempt. Coop card: hens, eggs/day, winter feed. Probe 32 seeds (player hunts from day 15,
+  builds a coop + herder when unlocked): 29/32 fill 6 hens, 250–520 eggs by day 180; 3 seeds have no wild fowl in
+  cleared zones; 0 deaths. Manure / fertiliser left out (it came from goats in the design). 136 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
-  hunting later; fields stay 3×3 buildings. P1–P5 done (fishing and hunting from P6 too); next: livestock (rest of P6), then **P7** processing.
+  hunting later; fields stay 3×3 buildings. P1–P6 done; next: **P7** processing (milling, baking, smoking).
 
 - Codex items not applied yet (need new systems — ask the user which first): moving fish schools; per-tile harvest uses; draft entities
   (oak/pine, wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.

@@ -1,9 +1,9 @@
-// Home details in the selection card: tier effects, upgrade progress and the Upgrade button.
+// Home and coop details in the selection card: tier effects, upgrade progress, the Upgrade button, hens.
 import { upgrade_block } from "../sim/actions";
-import { BUILDINGS, def } from "../sim/content";
+import { BUILDINGS, CONFIG, def } from "../sim/content";
 import { residents } from "../sim/queries";
 import type { Building, BuildingDef, GameState } from "../sim/types";
-import { cost_text, esc } from "./html";
+import { cost_text, esc, n1 } from "./html";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
@@ -11,6 +11,22 @@ function effects(d: BuildingDef): string {
   const fire = `firewood ×${d.firewood_mult ?? 1}`;
   const heal = d.health_regen_bonus ? ` · healing +${pct(d.health_regen_bonus)}` : "";
   return `${d.housing} beds · ${fire}${heal}`;
+}
+
+/** Coop: flock size, expected eggs and the winter grain it will eat. */
+export function flock_info(s: GameState, b: Building): string {
+  const cap = def(BUILDINGS, b.def_id).flock_cap;
+  if (!cap) return "";
+  const L = CONFIG.livestock;
+  const hens = b.flock?.hens ?? 0;
+  const herder = s.villagers.some((v) => v.death_tick === null && v.workplace_id === b.id);
+  const eggs = herder ? hens * L.eggs_per_hen_per_day : 0;
+  const lines = [
+    `<div>Hens ${hens}/${cap} · eggs ~${n1(eggs)}/day${herder ? "" : ` <span class="warn">no herder: no eggs</span>`}</div>`,
+    `<div class="muted">Winter: lays ×${L.winter_lay_mult}, eats ${n1(hens * L.winter_feed_per_hen)} grain/day</div>`,
+  ];
+  if (hens < cap) lines.push(`<div class="muted">The herder catches wild fowl until the coop is full.</div>`);
+  return lines.join("");
 }
 
 export function home_info(s: GameState, b: Building): string {

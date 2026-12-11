@@ -132,7 +132,12 @@
     "spoil_log_min": 5
   },
   "farming": {
-    "rabbits": { "terrain": "terrain.rabbit", "reach": 6, "yield_mult": 0.8, "fence_cost": { "res.wood": 6 } },
+    "rabbits": {
+      "terrain": "terrain.rabbit",
+      "reach": 6,
+      "yield_mult": 0.8,
+      "fence_cost": { "res.wood": 6 }
+    },
     "labor_days": { "plow": 2, "sow": 1, "harvest": 2 },
     "tend_hours": 4,
     "tend_bonus": 0.1,
@@ -165,6 +170,14 @@
     "water_terrain": ["terrain.fresh_shallow", "terrain.fresh_deep", "terrain.spring"],
     "irrigation_radius": 2
   },
+  "livestock": {
+    "wild_terrain": "terrain.fowl",
+    "product": "res.eggs",
+    "eggs_per_hen_per_day": 0.67,
+    "winter_lay_mult": 0.5,
+    "feed": "res.grain",
+    "winter_feed_per_hen": 0.2
+  },
   "famine": {
     "enter_days": 5,
     "leave_days": 10,
@@ -172,10 +185,24 @@
     "fish_job": "job.fisher",
     "hunt_job": "job.hunter",
     "reserve_rods_per_school": 1,
-    "exempt_jobs": ["job.farmer", "job.forager", "job.fisher", "job.hunter", "job.herbalist", "job.soldier", "job.woodcutter"]
+    "exempt_jobs": [
+      "job.farmer",
+      "job.forager",
+      "job.fisher",
+      "job.hunter",
+      "job.herder",
+      "job.herbalist",
+      "job.soldier",
+      "job.woodcutter"
+    ]
   },
   "water": {
     "fresh_growth": { "terrain": ["terrain.fresh_shallow"], "within": 4, "mult": 1.25 },
-    "drought_dry": { "days_min": 3, "from": "terrain.fresh_shallow", "to": "terrain.mud", "far_from_spring": 6 }
+    "drought_dry": {
+      "days_min": 3,
+      "from": "terrain.fresh_shallow",
+      "to": "terrain.mud",
+      "far_from_spring": 6
+    }
   }
 }

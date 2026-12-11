@@ -14,6 +14,7 @@ import {
   zone_cleared,
 } from "./queries";
 import { new_field } from "./farming";
+import { new_flock } from "./livestock";
 import { available_research } from "./tech";
 import { needs_repair, repair_cost, repair_queue } from "./repairs";
 import { free_power, is_frontier, pick_squad } from "./systems/military";
@@ -69,6 +70,7 @@ export function place_building(s: GameState, def_id: string, x: number, y: numbe
     condition: 1,
     built_tick: instant ? s.world.tick : null,
     ...(d.field ? { field: new_field() } : {}),
+    ...(d.flock_cap ? { flock: new_flock() } : {}),
   });
   for (const [tx, ty] of footprint(x, y, d.size)) s.tiles.building[idx(s, tx, ty)] = id;
   log_event(s, `${d.name} ${instant ? "built" : "planned"}.`, 1);

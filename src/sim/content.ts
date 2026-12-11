@@ -103,6 +103,8 @@ export function validate_content(): string[] {
       for (const j of it.jobs ?? []) need(JOBS.has(j), `${it.id}: unknown job ${j}`);
     } else need((it.power ?? 0) > 0, `${it.id}: weapon needs power`);
   }
+  const L = CONFIG.livestock;
+  need(TERRAIN.has(L.wild_terrain) && res_ok(L.product) && res_ok(L.feed), "config.livestock: bad ids");
   for (const j of CONFIG.founders.jobs) need(JOBS.has(j), `config.founders: job ${j}`);
   for (const r of Object.keys(CONFIG.start_stock)) need(res_ok(r), `config.start_stock: ${r}`);
   for (const e of EVENTS.values()) {

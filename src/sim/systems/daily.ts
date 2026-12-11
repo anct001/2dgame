@@ -21,6 +21,7 @@ import { event_chance_mult } from "../tech_effects";
 import { techniques_daily } from "../tech";
 import { water_daily } from "../water_cycle";
 import { famine_daily } from "../famine";
+import { livestock_daily } from "../livestock";
 
 const DPS = CONFIG.time.days_per_season;
 const season_index = (day: number): number => Math.floor(day / DPS);
@@ -131,6 +132,7 @@ export function daily_system(s: GameState): void {
   famine_daily(s);
   water_daily(s);
   farming_daily(s);
+  livestock_daily(s);
   techniques_daily(s);
   events_system(s);
   reinfest_system(s);

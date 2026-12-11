@@ -48,6 +48,14 @@
     "food_group": "protein"
   },
   {
+    "id": "res.eggs",
+    "name": "Eggs",
+    "edible": true,
+    "nutrition": 1.0,
+    "spoil_per_day": 0.15,
+    "food_group": "protein"
+  },
+  {
     "id": "res.wood",
     "name": "Wood"
   },

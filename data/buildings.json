@@ -191,6 +191,18 @@
     "health_regen_bonus": 0.15
   },
   {
+    "id": "building.coop",
+    "name": "Coop",
+    "size": 2,
+    "cost": { "res.wood": 20 },
+    "build_days": 2,
+    "unlock_stage": "village",
+    "unlock_tech": "tech.taming",
+    "job_slots": { "job.herder": 1 },
+    "storage": { "res.eggs": 40 },
+    "flock_cap": 6
+  },
+  {
     "id": "building.watchtower",
     "name": "Watchtower",
     "size": 1,

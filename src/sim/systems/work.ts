@@ -22,6 +22,7 @@ import { count } from "../tech_effects";
 import { squad_ids } from "./military";
 import { famine_seeker } from "../famine";
 import { advance_upgrade } from "../housing_tiers";
+import { herd_has_work, herd_target, herd_work } from "../livestock";
 
 function gain_xp(v: Villager, job_id: string): void {
   const sk = (v.skills[job_id] ??= { level: 0, xp: 0 });
@@ -87,6 +88,10 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   if (job.kind === "guard") {
     const camp = s.buildings[0];
     return camp ? make_task(v, "guard", camp.x, camp.y, null) : null;
+  }
+  if (job.kind === "herd" && v.workplace_id !== null) {
+    const wp = s.buildings.find((b) => b.id === v.workplace_id);
+    return wp ? make_task(v, "herd", ...herd_target(s, v, wp)) : null;
   }
   if (job.kind === "farm" && v.workplace_id !== null) {
     const wp = s.buildings.find((b) => b.id === v.workplace_id);
@@ -160,6 +165,13 @@ function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
     gain_xp(v, job.id);
     return farm_work(s, b, v, mult, tool) || !is_work_hour(s.world.tick);
   }
+  if (task.kind === "herd") {
+    const b = s.buildings.find((x) => x.id === v.workplace_id);
+    if (!b || !is_working_building(b)) return true;
+    gain_xp(v, job.id);
+    const catching = task.target_building_id === null;
+    return herd_work(s, b, task.target_x, task.target_y, catching) || !is_work_hour(s.world.tick);
+  }
   if (task.kind === "produce") {
     const b = s.buildings.find((x) => x.id === task.target_building_id);
     if (!b || !is_working_building(b) || v.workplace_id !== b.id) return true;
@@ -227,6 +239,7 @@ export function acting_job(v: Villager, s: GameState): JobDef | null {
   if (v.workplace_id === null) return back;
   const wp = s.buildings.find((b) => b.id === v.workplace_id);
   if (job.kind === "craft") return wp && (forging(s, v) || next_craft(s, wp.def_id)) ? job : back;
+  if (job.kind === "herd") return wp && herd_has_work(s, wp) ? job : back;
   if (job.kind !== "farm") return job;
   return wp && field_task(s, wp) !== null ? job : back;
 }

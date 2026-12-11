@@ -47,6 +47,7 @@ export const JOB_COLOR: Record<string, string> = {
   "job.salvager": "#a07850",
   "job.fisher": "#4fa3d9",
   "job.hunter": "#b5651d",
+  "job.herder": "#d9c26f",
   idle: "#6f7782",
 };
 
@@ -66,6 +67,7 @@ export const BUILDING_COLOR: Record<string, string> = {
   "building.house": "#e6d3b3",
   "building.stone_house": "#b8bcc6",
   "building.watchtower": "#7fb2ff",
+  "building.coop": "#d9c26f",
 };
 
 export const RESOURCE_COLOR: Record<string, string> = {
@@ -76,6 +78,7 @@ export const RESOURCE_COLOR: Record<string, string> = {
   "res.coal": "#555b66",
   "res.fish": JOB_COLOR["job.fisher"] ?? "#fff",
   "res.meat": JOB_COLOR["job.hunter"] ?? "#fff",
+  "res.eggs": "#f3ead2",
   "res.wood": JOB_COLOR["job.woodcutter"] ?? "#fff",
   "res.stone": JOB_COLOR["job.quarrier"] ?? "#fff",
   "res.herbs": JOB_COLOR["job.herbalist"] ?? "#fff",

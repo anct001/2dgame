@@ -63,6 +63,14 @@
     "fallback": "job.forager"
   },
   {
+    "id": "job.herder",
+    "name": "Herder",
+    "kind": "herd",
+    "workplace": "building.coop",
+    "rate": 1,
+    "fallback": "job.forager"
+  },
+  {
     "id": "job.builder",
     "name": "Builder",
     "kind": "build",

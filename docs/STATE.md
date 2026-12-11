@@ -48,7 +48,16 @@
   "N forager"/"N idle" for workers without a workplace. Probe 8 seeds × 120 days: 0 deaths (seed 1 was 23);
   seed 1 still ends winter 1 at 0 food, seed 4 stays tight. 58 tests.
 
+- Re-measure after famine fix (8 seeds × 120 days, scripted "smith" play + repairs): 0 deaths everywhere.
+  Heroes: first d35–55, 2–3 by d90, none added d90–120. Raids 7–15 per run, mostly repelled; seed 1 weak
+  (10 breaches / 15 raids, 4 ruins). Firewood: winter 1 empties wood on 3 seeds but debris covers it
+  (cold < 1 day, seed 1 only); year 3 wood near cap only on the 2 strongest seeds.
+  **Finding:** all 11 zones are cleared by day 65–83 on every seed → no border, no raids, no renown,
+  soldiers idle for the rest of the game. Late-game military needs new content (design decision pending).
+
 ## Next
+- DECIDE: late-game military after the map is cleared (monsters re-infest far zones? bigger map / danger tiers?
+  wait for expeditions / sea monster?).
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Forests never regrow (fine within 120 days).
 - Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.

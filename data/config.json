@@ -43,6 +43,12 @@
     "res.wood": 6,
     "res.wreck_debris": 20
   },
+  "reinfest": {
+    "grace_days": 15,
+    "chance_per_day": 0.04,
+    "danger_step": 1,
+    "max_danger": 5
+  },
   "firewood": {
     "wood_per_villager_per_day": { "autumn": 0.1, "winter": 0.4 },
     "fuels": ["res.wood", "res.wreck_debris"],

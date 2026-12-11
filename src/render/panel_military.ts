@@ -22,8 +22,31 @@ import {
   free_power,
   is_frontier,
 } from "../sim/systems/military";
-import type { GameState, Villager } from "../sim/types";
+import { settled_zones } from "../sim/systems/reinfest";
+import type { GameState, Villager, Zone } from "../sim/types";
 import { bar, esc, n1 } from "./html";
+
+/** Cleared zones with no building: monsters can move back in. */
+function wilds_note(s: GameState): string {
+  const settled = settled_zones(s);
+  const n = s.zones.filter(
+    (z) => z.id !== 0 && z.status === "cleared" && !settled.has(z.id),
+  ).length;
+  return n
+    ? `<div class="muted">${n} cleared zone(s) unsettled: monsters may return. Build there to hold the land.</div>`
+    : "";
+}
+
+function cleared_note(s: GameState, z: Zone): string {
+  if (z.id === 0) return "Home land — always safe.";
+  if (settled_zones(s).has(z.id)) return "Cleared and settled — held for good.";
+  const R = CONFIG.reinfest;
+  const grace_left =
+    (z.cleared_tick ?? 0) + R.grace_days * CONFIG.time.ticks_per_day - s.world.tick;
+  const days = Math.ceil(grace_left / CONFIG.time.ticks_per_day);
+  const when = days > 0 ? `in ${days} day(s)` : "any day now";
+  return `Cleared but unsettled — monsters may return ${when} (${Math.round(R.chance_per_day * 100)}%/day). Build here to hold it.`;
+}
 
 export function border_section(s: GameState): string {
   const c = border_contacts(s);
@@ -40,7 +63,7 @@ export function border_section(s: GameState): string {
     <tr><td>Length</td><td class="num">${border_length(c)} tiles</td></tr>
     <tr><td>Raid risk</td><td class="num">${Math.round(daily_raid_risk(c) * 100)}% / day</td></tr>
     <tr><td>Defense</td><td class="num">${n1(def_now)} vs ${strongest}${warn}</td></tr></table>
-    <div class="muted">Guards (Soldiers at home, by power) and watchtowers add defense.</div>`;
+    <div class="muted">Guards (Soldiers at home, by power) and watchtowers add defense.</div>${wilds_note(s)}`;
 }
 
 export function armory_section(s: GameState): string {
@@ -70,8 +93,7 @@ export function armory_section(s: GameState): string {
 export function zone_info(s: GameState, zone_id: number): string {
   const z = s.zones.find((x) => x.id === zone_id);
   if (!z) return "";
-  if (z.status === "cleared")
-    return `<h3>Zone</h3><div class="muted">Cleared — safe to build.</div>`;
+  if (z.status === "cleared") return `<h3>Zone</h3><div class="muted">${cleared_note(s, z)}</div>`;
   const monster = z.monster_def_id ? def(MONSTERS, z.monster_def_id).name : "Unknown";
   const days = clear_duration_ticks(z) / CONFIG.time.ticks_per_day;
   const head = `<h3>${monster} · danger ${z.danger}</h3>`;

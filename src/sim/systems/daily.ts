@@ -12,6 +12,7 @@ import {
 import { calendar } from "../time";
 import { make_villager } from "../world_gen";
 import { border_system } from "./border";
+import { reinfest_system } from "./reinfest";
 import type { EventDef, GameState } from "../types";
 import { damage_building } from "../repairs";
 
@@ -87,6 +88,7 @@ export function daily_system(s: GameState): void {
   if (calendar(s.world.tick).hour !== 0 || s.world.tick === 0) return;
   regrow_system(s);
   events_system(s);
+  reinfest_system(s);
   border_system(s);
   stage_system(s);
 }

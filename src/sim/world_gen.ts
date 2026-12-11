@@ -3,7 +3,7 @@ import { BUILDINGS, CONFIG, MONSTERS, NAMES, NEEDS, TERRAIN, TRAITS, def } from 
 import { chance, next_float, next_int, pick } from "./rng";
 import { footprint, idx, log_event, new_id } from "./queries";
 import { TICKS_PER_YEAR } from "./time";
-import type { GameState, Villager, World, Zone } from "./types";
+import type { GameState, MonsterDef, Villager, World, Zone } from "./types";
 
 export const SAVE_VERSION = 3;
 
@@ -53,10 +53,15 @@ function gen_terrain(s: GameState): void {
     }
 }
 
+/** Monster tier for a danger level: two danger steps per monster, strongest caps the scale. */
+export function monster_for(danger: number): MonsterDef | undefined {
+  const monsters = [...MONSTERS.values()].sort((a, b) => a.power - b.power);
+  return monsters[Math.min(monsters.length - 1, Math.floor((danger - 1) / 2))];
+}
+
 function gen_zones(s: GameState, camp_x: number, camp_y: number): void {
   const { width: w, height: h } = s.world;
   const { start_zone_radius: r0, zone_count } = CONFIG.map;
-  const monsters = [...MONSTERS.values()].sort((a, b) => a.power - b.power);
   const zones: Zone[] = [
     {
       id: 0,
@@ -76,7 +81,7 @@ function gen_zones(s: GameState, camp_x: number, camp_y: number): void {
     const cy = next_int(s.world, 1, h - 2);
     const dist = Math.hypot(cx - camp_x, cy - camp_y);
     const danger = Math.min(5, 1 + Math.floor(dist / 12));
-    const m = monsters[Math.min(monsters.length - 1, Math.floor((danger - 1) / 2))];
+    const m = monster_for(danger);
     zones.push({
       id: z,
       danger,

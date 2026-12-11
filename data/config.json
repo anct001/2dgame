@@ -104,6 +104,7 @@
       "safety": 6,
       "injury": 10,
       "food_stolen": 4,
+      "food_stolen_max_share": 0.15,
       "building_damage": 0.1
     },
     "defense_per_power": 2
@@ -162,6 +163,12 @@
     "elder_rate": 0.25,
     "water_terrain": ["terrain.fresh_shallow", "terrain.fresh_deep", "terrain.spring"],
     "irrigation_radius": 2
+  },
+  "famine": {
+    "enter_days": 5,
+    "leave_days": 10,
+    "fallback_job": "job.forager",
+    "exempt_jobs": ["job.farmer", "job.forager", "job.fisher", "job.herbalist", "job.soldier", "job.woodcutter"]
   },
   "water": {
     "fresh_growth": { "terrain": ["terrain.fresh_shallow"], "within": 4, "mult": 1.25 },

@@ -4,7 +4,7 @@
 import { BUILDINGS, CONFIG, MONSTERS, def } from "../content";
 import { chance, pick } from "../rng";
 import { alive, is_working_building, log_event, walkable } from "../queries";
-import { take_meals } from "../food";
+import { meals_in_store, take_meals } from "../food";
 import { damage_building } from "../repairs";
 import { calendar } from "../time";
 import type { GameState, Zone } from "../types";
@@ -101,7 +101,8 @@ export function resolve_raid(s: GameState, z: Zone, at: number): void {
     v.needs["need.safety"] = Math.max(0, (v.needs["need.safety"] ?? 0) - d.safety * deficit);
   const victim = alive(s).sort((a, b) => dist(a.x, a.y) - dist(b.x, b.y) || a.id - b.id)[0];
   if (victim) victim.health = Math.max(0, victim.health - d.injury * deficit);
-  const food = take_meals(s, d.food_stolen * deficit);
+  // Raiders grab what they can carry, never the whole store (a raid shouldn't seal a famine).
+  const food = take_meals(s, Math.min(d.food_stolen * deficit, d.food_stolen_max_share * meals_in_store(s)));
   const target = s.buildings
     .filter((b) => is_working_building(b) && b.built_tick !== 0)
     .sort((a, b) => dist(a.x, a.y) - dist(b.x, b.y) || a.id - b.id)[0];

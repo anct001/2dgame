@@ -8,7 +8,7 @@ import { new_progress } from "./tech_effects";
 import { TICKS_PER_YEAR } from "./time";
 import type { GameState, MonsterDef, Villager, Zone } from "./types";
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /** Codex world: copy the generated map in; returns the landing spot for the camp. */
 function gen_terrain(s: GameState): [number, number] {
@@ -158,6 +158,7 @@ export function new_game(seed: number): GameState {
       drought_days: 0,
       drought_run: 0,
       dried: [],
+      famine: false,
       last_fired: {},
     },
     tiles: {

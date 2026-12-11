@@ -22,6 +22,7 @@ import { field_info } from "./panel_farm";
 import { tools_section } from "./panel_tools";
 import { progress_section } from "./panel_progress";
 import { calendar } from "../sim/time";
+import { winter_meals_needed } from "../sim/famine";
 import type { GameState, ResMap, Villager } from "../sim/types";
 import { BUILDING_COLOR, JOB_COLOR, RESOURCE_COLOR, color_of } from "./palette";
 import type { ViewState } from "./map_view";
@@ -70,7 +71,15 @@ function food_line(s: GameState): string {
   const joy = diet_joy(s);
   const diet = `diet ${groups} group(s)${joy ? ` (joy ${joy > 0 ? "+" : ""}${joy})` : ""}`;
   const cls = days < 5 ? "warn" : "muted";
-  return `<div class="${cls}">Food: ${n0(meals)} meals (~${n0(days)} days) · spoiling ${n1(spoil)}/day · ${diet}</div>`;
+  return `<div class="${cls}">Food: ${n0(meals)} meals (~${n0(days)} days) · spoiling ${n1(spoil)}/day · ${diet}</div>${winter_food_line(s, meals)}`;
+}
+
+/** From autumn: what the stores must carry through winter, and the famine state. */
+function winter_food_line(s: GameState, meals: number): string {
+  const need = winter_meals_needed(s);
+  const famine = s.world.famine ? `<div class="warn">Famine: crafts and building stopped, everyone forages</div>` : "";
+  if (need <= 0) return famine;
+  return `${famine}<div class="${meals < need ? "warn" : "muted"}">Until spring: needs ~${n0(need)} meals (have ${n0(meals)})</div>`;
 }
 
 function firewood_line(s: GameState): string {

@@ -188,14 +188,25 @@
   is chaos (any change reshuffles events), but the colony's death spiral (one farm + rats + raids + fever) is
   real and pre-existing (old code also wipes out seed 7 with a second farm). 115 tests.
 
+- Death spiral fix (`src/sim/famine.ts`, `config.famine`, `border.per_deficit.food_stolen_max_share`). Food ledger
+  per season on the bad seeds showed: winter has no income (bushes fruit in summer only, no harvest), so the
+  stores must carry ~15–25 days; raids stole up to 40% of a starving store; nobody reacted (smith, scholar, miner
+  kept working while the village starved). Added: famine instinct — below 5 days of food, every job outside
+  `exempt_jobs` (farmer, forager, fisher, herbalist, soldier, woodcutter) acts as forager until 10 days (log on
+  both; a smith mid-piece finishes it); a raid takes at most 15% of the food; panel "Until spring: needs ~N meals
+  (have M)" from autumn + famine line; log warning at the start of autumn when the stores are short. Save v8
+  (`world.famine`). Probe 32 seeds × 180 days: 53 deaths on 6 seeds (2 wipe-outs) → 13 on 1 seed (1 wipe-out;
+  old BFS map: 3 on 2). The remaining one (seed 7) is planning: the scripted player never adds storage or a
+  second farm, beans rotted for lack of storage and winter 2 started at 181 meals for 12. Foraging does not help
+  in winter/early spring (empty bushes); fish do — the scripted player builds no rods. 116 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
   hunting later; fields stay 3×3 buildings. P1–P4 done; next phase: **P5** (housing tiers, upgrade in place).
 
-- Colony death spiral (see move cost probe): a bad run of one-farm harvest loss, rats, raids and fever wipes out
-  ~1 in 16 seeds under the scripted strategy; worth a look (warnings, raid food theft, survivor rescue).
+- Famine fallback could pick fishing (works all year) when a rod and a fish school are free; hunting later.
 - Codex items not applied yet (need new systems — ask the user which first): moving fish schools; per-tile harvest uses; draft entities
   (oak/pine, deer/wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).

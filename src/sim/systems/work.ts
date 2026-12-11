@@ -20,6 +20,7 @@ import { do_craft, next_craft } from "./armory";
 import { tool_of, use_tool } from "./tools";
 import { count } from "../tech_effects";
 import { squad_ids } from "./military";
+import { famine_exempt } from "../famine";
 
 function gain_xp(v: Villager, job_id: string): void {
   const sk = (v.skills[job_id] ??= { level: 0, xp: 0 });
@@ -207,6 +208,9 @@ function can_gather(s: GameState, v: Villager, job: JobDef): boolean {
 export function acting_job(v: Villager, s: GameState): JobDef | null {
   if (!v.job_id) return null;
   const job = def(JOBS, v.job_id);
+  // Famine: survival first, but a smith mid-piece finishes it (the materials are already spent).
+  if (s.world.famine && !famine_exempt(job.id) && !forging(s, v))
+    return def(JOBS, CONFIG.famine.fallback_job);
   if (job.kind === "gather" && job.fallback)
     return can_gather(s, v, job) ? job : def(JOBS, job.fallback);
   if (!job.workplace || !job.fallback) return job;

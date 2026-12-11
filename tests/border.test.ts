@@ -60,7 +60,7 @@ describe("border", () => {
     expect(meals_in_store(s)).toBe(food);
   });
 
-  it("a breach wounds the nearest villager, steals food and lowers safety", () => {
+  it("a breach wounds the nearest villager, steals some food (capped share) and lowers safety", () => {
     const s = new_game(54);
     const { zone, tile } = first_contact(s);
     const food = meals_in_store(s);
@@ -70,7 +70,8 @@ describe("border", () => {
     expect(
       alive(s).some((v) => v.health === 100 - CONFIG.border.per_deficit.injury * deficit),
     ).toBe(true);
-    const stolen = Math.min(food, CONFIG.border.per_deficit.food_stolen * deficit);
+    const d = CONFIG.border.per_deficit;
+    const stolen = Math.min(d.food_stolen * deficit, d.food_stolen_max_share * food);
     expect(meals_in_store(s)).toBeCloseTo(food - stolen);
     expect(alive(s)[0]?.needs["need.safety"] ?? 0).toBeLessThan(safety);
   });

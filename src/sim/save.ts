@@ -55,6 +55,10 @@ const MIGRATIONS: Record<number, Migration> = {
     world.drought_run ??= 0;
     world.dried ??= [];
   },
+  // v8: famine instinct.
+  7: (raw) => {
+    (raw.world as Record<string, unknown>).famine ??= false;
+  },
 };
 
 export function serialize(s: GameState): string {

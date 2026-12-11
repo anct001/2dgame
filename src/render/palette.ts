@@ -1,0 +1,47 @@
+// type id -> colour. The only place that knows what things look like; swapping dots for
+// sprites later means replacing this map, not touching src/sim.
+
+export const TERRAIN_COLOR: Record<string, string> = {
+  "terrain.water": "#12304f",
+  "terrain.sand": "#8a7a52",
+  "terrain.grass": "#2c4a2a",
+  "terrain.bush": "#b0425a",
+  "terrain.forest": "#2f8a3c",
+  "terrain.rock": "#8a8f99",
+  "terrain.meadow": "#9b6fd0",
+};
+
+export const JOB_COLOR: Record<string, string> = {
+  "job.forager": "#ff6b8a",
+  "job.woodcutter": "#7dd36f",
+  "job.quarrier": "#c8ccd4",
+  "job.herbalist": "#c79bff",
+  "job.builder": "#ffb347",
+  "job.farmer": "#ffe066",
+  idle: "#6f7782",
+};
+
+export const BUILDING_COLOR: Record<string, string> = {
+  "building.wreck_camp": "#d9a066",
+  "building.tent": "#c2b280",
+  "building.campfire": "#ff7b39",
+  "building.storage": "#a0785a",
+  "building.farm": "#e3c75b",
+  "building.house": "#e6d3b3",
+  "building.watchtower": "#7fb2ff",
+};
+
+export const RESOURCE_COLOR: Record<string, string> = {
+  "res.food": JOB_COLOR["job.forager"] ?? "#fff",
+  "res.wood": JOB_COLOR["job.woodcutter"] ?? "#fff",
+  "res.stone": JOB_COLOR["job.quarrier"] ?? "#fff",
+  "res.herbs": JOB_COLOR["job.herbalist"] ?? "#fff",
+  "res.wreck_debris": BUILDING_COLOR["building.wreck_camp"] ?? "#fff",
+};
+
+export const MONSTER_COLOR = "#ff3b3b";
+export const DANGER_TINT = "rgba(255, 40, 40, 0.13)";
+export const NIGHT_TINT = "rgba(0, 0, 30, 0.35)";
+
+export const color_of = (map: Record<string, string>, id: string | null) =>
+  map[id ?? "idle"] ?? "#ffffff";

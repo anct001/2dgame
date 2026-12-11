@@ -1,0 +1,141 @@
+:root {
+  color-scheme: dark;
+  --fg: #d8dde4;
+  --muted: #7d8794;
+  --line: #262b33;
+  --accent: #ffb347;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #000;
+  color: var(--fg);
+  font:
+    13px/1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+}
+main {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  align-items: flex-start;
+}
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#map {
+  display: block;
+  max-width: calc(100vw - 340px);
+  border: 1px solid var(--line);
+  cursor: crosshair;
+}
+#log {
+  height: 190px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+}
+.log-2 {
+  color: #f0d080;
+}
+.log-3 {
+  color: #ff9a6b;
+  font-weight: bold;
+}
+#panel {
+  width: 300px;
+  flex-shrink: 0;
+}
+h2 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--accent);
+}
+h3 {
+  margin: 12px 0 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td {
+  padding: 1px 0;
+}
+.num {
+  text-align: right;
+  padding-right: 6px;
+}
+.muted {
+  color: var(--muted);
+}
+.msg {
+  margin-top: 6px;
+  color: #ff8080;
+}
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.bar {
+  display: inline-block;
+  width: 120px;
+  height: 6px;
+  background: #1a1e24;
+  vertical-align: middle;
+}
+.bar span {
+  display: block;
+  height: 100%;
+}
+.row {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+button {
+  background: #14181d;
+  color: var(--fg);
+  border: 1px solid var(--line);
+  padding: 3px 7px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+button.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button.build {
+  text-align: left;
+}
+button.build small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}

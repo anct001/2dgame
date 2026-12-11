@@ -2,6 +2,7 @@
 import { BUILDINGS, CONFIG, ITEMS, JOBS, NEEDS, TRAITS, def } from "../sim/content";
 import { alive, is_soldier, satisfaction } from "../sim/queries";
 import { item_power, power_of, weapon_of } from "../sim/systems/armory";
+import { tool_of, tool_wear } from "../sim/systems/tools";
 import { hero_title } from "../sim/systems/heroes";
 import { acting_job } from "../sim/systems/work";
 import { age_years } from "../sim/time";
@@ -40,7 +41,11 @@ function gear(s: GameState, v: Villager): string {
   const weapon = w
     ? `${def(ITEMS, w.def_id).name} <span class="muted">power ${n1(item_power(w))} · q${n1(w.quality)}</span>`
     : "—";
-  const rows = [`<tr><td>Weapon</td><td>${weapon}</td></tr>`];
+  const t = tool_of(s, v.id);
+  const tool = t
+    ? `${def(ITEMS, t.def_id).name} <span class="muted">×${n1(def(ITEMS, t.def_id).work_mult ?? 1)} · ${Math.round(tool_wear(t) * 100)}% left</span>`
+    : "—";
+  const rows = [`<tr><td>Tool</td><td>${tool}</td></tr>`, `<tr><td>Weapon</td><td>${weapon}</td></tr>`];
   if (is_soldier(v)) rows.push(`<tr><td>Power</td><td>${n1(power_of(s, v))}</td></tr>`);
   if (v.renown > 0)
     rows.push(`<tr><td>Renown</td><td>${n1(v.renown)} / ${CONFIG.heroes.renown_to_hero}</td></tr>`);

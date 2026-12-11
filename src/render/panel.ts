@@ -19,6 +19,7 @@ import {
 import { firewood_per_day, fuel_stock, winter_need } from "../sim/systems/firewood";
 import { needs_repair, repair_cost, repair_queue } from "../sim/repairs";
 import { field_info } from "./panel_farm";
+import { tools_section } from "./panel_tools";
 import { calendar } from "../sim/time";
 import type { GameState, ResMap, Villager } from "../sim/types";
 import { BUILDING_COLOR, JOB_COLOR, RESOURCE_COLOR, color_of } from "./palette";
@@ -165,6 +166,7 @@ export function render_panel(s: GameState, view: ViewState, speed: number, msg: 
     population(s),
     border_section(s),
     armory_section(s),
+    tools_section(s),
     jobs(s),
     build_menu(s, view),
     selection(s, view),

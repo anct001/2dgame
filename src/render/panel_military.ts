@@ -61,8 +61,10 @@ export function border_section(s: GameState): string {
 
 export function armory_section(s: GameState): string {
   const soldiers = alive(s).filter(is_soldier);
-  if (!soldiers.length && !s.items.length && !s.heroes.length) return "";
-  const rows = [...ITEMS.values()].map((d) => {
+  const weapons = [...ITEMS.values()].filter((d) => d.kind === "weapon");
+  const any_weapon = s.items.some((it) => def(ITEMS, it.def_id).kind === "weapon");
+  if (!soldiers.length && !any_weapon && !s.heroes.length) return "";
+  const rows = weapons.map((d) => {
     const all = s.items.filter((it) => it.def_id === d.id);
     const held = all.filter((it) => it.owner_villager_id !== null).length;
     return `<tr><td>${d.name}</td><td class="num">${all.length}</td><td class="muted">${held} held</td></tr>`;

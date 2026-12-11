@@ -22,6 +22,7 @@ export const JOB_COLOR: Record<string, string> = {
   "job.soldier": "#5ad1ff",
   "job.miner": "#e0954a",
   "job.smith": "#ff5d3a",
+  "job.carpenter": "#b98b5e",
   idle: "#6f7782",
 };
 
@@ -34,6 +35,7 @@ export const BUILDING_COLOR: Record<string, string> = {
   "building.root_cellar": "#8d6e63",
   "building.farm": "#e3c75b",
   "building.smithy": "#ff5d3a",
+  "building.workshop": "#b98b5e",
   "building.house": "#e6d3b3",
   "building.watchtower": "#7fb2ff",
 };

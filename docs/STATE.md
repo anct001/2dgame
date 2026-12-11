@@ -7,6 +7,8 @@
 
 ## Done
 - Agent rules, hooks, check.sh; design brief; data model + ER.
+- `docs/world_structure.xlsx`: world overview (map size/layout, terrain stats over 20 seeds, monsters by danger,
+  mechanics, seed-1 map as coloured cells). Regenerate by hand if map/monster data changes.
 - TS/Vite/Vitest scaffold. Sim: world gen (coast, zones, guaranteed start resources), needs/eating/health/death,
   housing + workplaces, jobs (gather/build/produce), day/night shifts, daily events/regrowth/stage, actions
   (place/repair building, job +/-), save/load (localStorage, versioned). 16 tests.

@@ -103,9 +103,9 @@ function finish_crop(s: GameState, f: Field, rotted: boolean): void {
   Object.assign(f, { ripe_amount: 0, harvest_rate: 0, ripe_days: 0 });
 }
 
-function harvest_hour(s: GameState, f: Field, v: Villager, mult: number): void {
+function harvest_hour(s: GameState, f: Field, v: Villager, mult: number, tool: number): void {
   const crop = def(CROPS, f.crop_id as string);
-  const bonus = 1 + FM.skill_yield_per_level * (v.skills[v.job_id ?? ""]?.level ?? 0);
+  const bonus = tool * (1 + FM.skill_yield_per_level * (v.skills[v.job_id ?? ""]?.level ?? 0));
   const take = Math.min(f.ripe_amount, f.harvest_rate * mult);
   const stored = add_stock(s, crop.output, take * bonus);
   f.ripe_amount -= stored / bonus;
@@ -113,13 +113,22 @@ function harvest_hour(s: GameState, f: Field, v: Villager, mult: number): void {
   if (f.ripe_amount < 0.5) finish_crop(s, f, false);
 }
 
-/** One work hour on the field. Returns true when it has nothing more for now. */
-export function farm_work(s: GameState, b: Building, v: Villager, mult: number): boolean {
+/**
+ * One work hour on the field (`mult` = skill × tool speed; a tool also raises the harvest).
+ * Returns true when the field has nothing more for now.
+ */
+export function farm_work(
+  s: GameState,
+  b: Building,
+  v: Villager,
+  mult: number,
+  tool = 1,
+): boolean {
   const f = b.field;
   const task = field_task(s, b);
   if (!f || task === null) return true;
   const day = calendar(s.world.tick).day;
-  if (task === "harvest") harvest_hour(s, f, v, mult);
+  if (task === "harvest") harvest_hour(s, f, v, mult, tool);
   else f.work += mult;
   if (task === "plow" && f.work >= labor("plow")) Object.assign(f, { stage: "plowed", work: 0 });
   if (task === "tend" && f.work >= FM.tend_hours) Object.assign(f, { tended_day: day, work: 0 });

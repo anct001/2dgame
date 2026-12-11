@@ -8,7 +8,8 @@
       "res.stone": 1
     },
     "work_ticks": 8,
-    "power": 1
+    "power": 1,
+    "workshop": "building.smithy"
   },
   {
     "id": "item.iron_sword",
@@ -19,6 +20,127 @@
       "res.wood": 1
     },
     "work_ticks": 16,
-    "power": 2
+    "power": 2,
+    "workshop": "building.smithy"
+  },
+  {
+    "id": "item.stone_axe",
+    "name": "Stone axe",
+    "kind": "tool",
+    "jobs": ["job.woodcutter"],
+    "tier": 1,
+    "work_mult": 1.25,
+    "durability": 150,
+    "workshop": "building.workshop",
+    "cost": { "res.wood": 2, "res.stone": 2 },
+    "work_ticks": 6
+  },
+  {
+    "id": "item.stone_pick",
+    "name": "Stone pick",
+    "kind": "tool",
+    "jobs": ["job.quarrier", "job.miner"],
+    "tier": 1,
+    "work_mult": 1.25,
+    "durability": 150,
+    "workshop": "building.workshop",
+    "cost": { "res.wood": 2, "res.stone": 2 },
+    "work_ticks": 6
+  },
+  {
+    "id": "item.wood_farm_tools",
+    "name": "Hoe and sickle",
+    "kind": "tool",
+    "jobs": ["job.farmer"],
+    "tier": 1,
+    "work_mult": 1.25,
+    "durability": 150,
+    "workshop": "building.workshop",
+    "cost": { "res.wood": 3, "res.stone": 1 },
+    "work_ticks": 6
+  },
+  {
+    "id": "item.stone_hammer",
+    "name": "Hammer and saw",
+    "kind": "tool",
+    "jobs": ["job.builder"],
+    "tier": 1,
+    "work_mult": 1.25,
+    "durability": 150,
+    "workshop": "building.workshop",
+    "cost": { "res.wood": 2, "res.stone": 2 },
+    "work_ticks": 6
+  },
+  {
+    "id": "item.basket",
+    "name": "Basket",
+    "kind": "tool",
+    "jobs": ["job.forager"],
+    "tier": 1,
+    "work_mult": 1.25,
+    "durability": 150,
+    "workshop": "building.workshop",
+    "cost": { "res.wood": 2 },
+    "work_ticks": 4
+  },
+  {
+    "id": "item.flint_knife",
+    "name": "Flint knife",
+    "kind": "tool",
+    "jobs": ["job.herbalist"],
+    "tier": 1,
+    "work_mult": 1.25,
+    "durability": 150,
+    "workshop": "building.workshop",
+    "cost": { "res.wood": 1, "res.stone": 1 },
+    "work_ticks": 4
+  },
+  {
+    "id": "item.iron_axe",
+    "name": "Iron axe",
+    "kind": "tool",
+    "jobs": ["job.woodcutter"],
+    "tier": 2,
+    "work_mult": 1.5,
+    "durability": 300,
+    "workshop": "building.smithy",
+    "cost": { "res.wood": 1, "res.ore": 2 },
+    "work_ticks": 12
+  },
+  {
+    "id": "item.iron_pick",
+    "name": "Iron pick",
+    "kind": "tool",
+    "jobs": ["job.quarrier", "job.miner"],
+    "tier": 2,
+    "work_mult": 1.5,
+    "durability": 300,
+    "workshop": "building.smithy",
+    "cost": { "res.wood": 1, "res.ore": 2 },
+    "work_ticks": 12
+  },
+  {
+    "id": "item.iron_farm_tools",
+    "name": "Iron hoe and sickle",
+    "kind": "tool",
+    "jobs": ["job.farmer"],
+    "tier": 2,
+    "work_mult": 1.5,
+    "durability": 300,
+    "workshop": "building.smithy",
+    "cost": { "res.wood": 1, "res.ore": 2 },
+    "work_ticks": 12
+  },
+  {
+    "id": "item.iron_hammer",
+    "name": "Iron hammer and saw",
+    "kind": "tool",
+    "jobs": ["job.builder"],
+    "tier": 2,
+    "work_mult": 1.5,
+    "durability": 300,
+    "workshop": "building.smithy",
+    "cost": { "res.wood": 1, "res.ore": 2 },
+    "work_ticks": 12
   }
 ]

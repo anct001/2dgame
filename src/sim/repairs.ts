@@ -20,11 +20,19 @@ export function damage_building(s: GameState, b: Building, amount: number): void
   else log_event(s, `The ${name} was damaged. Repair it before it falls to ruin.`, 1);
 }
 
+/**
+ * Share of the build cost, paid in replaceable goods: wreck salvage runs out (and burns as
+ * firewood), so it is swapped for wood or a building could never be repaired again.
+ */
 export function repair_cost(b: Building): ResMap {
   const frac = b.status === "ruined" ? R.cost_fraction_ruined : R.cost_fraction_damaged;
-  return Object.fromEntries(
-    Object.entries(def(BUILDINGS, b.def_id).cost).map(([r, n]) => [r, Math.ceil(n * frac)]),
-  );
+  const sub = R.substitute as Record<string, string>;
+  const cost: ResMap = {};
+  for (const [r, n] of Object.entries(def(BUILDINGS, b.def_id).cost)) {
+    const res = sub[r] ?? r;
+    cost[res] = (cost[res] ?? 0) + Math.ceil(n * frac);
+  }
+  return cost;
 }
 
 /** Buildings waiting for repair, ruined first (they are the ones not working). */

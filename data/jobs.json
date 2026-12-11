@@ -61,5 +61,12 @@
     "kind": "craft",
     "workplace": "building.smithy",
     "rate": 1
+  },
+  {
+    "id": "job.carpenter",
+    "name": "Carpenter",
+    "kind": "craft",
+    "workplace": "building.workshop",
+    "rate": 1
   }
 ]

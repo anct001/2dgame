@@ -59,7 +59,8 @@
   "repair": {
     "damaged_below": 0.5,
     "cost_fraction_damaged": 0.33,
-    "cost_fraction_ruined": 0.66
+    "cost_fraction_ruined": 0.66,
+    "substitute": { "res.wreck_debris": "res.wood" }
   },
   "stock_warning": {
     "low_fraction": 0.25,
@@ -146,5 +147,11 @@
     "drought_growth": 0.5,
     "hungry_days": 8,
     "auto_order": ["crop.wheat", "crop.turnip", "crop.beans", "crop.cabbage", "crop.barley"]
+  },
+  "tools": {
+    "spare_per_family": 1,
+    "quality_per_level": 0.1,
+    "wearing_out": 0.2,
+    "reserve": { "res.wood": 15 }
   }
 }

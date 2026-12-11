@@ -116,10 +116,18 @@ export interface EventDef {
 export interface ItemDef {
   id: string;
   name: string;
-  kind: "weapon";
+  kind: "weapon" | "tool";
   cost: ResMap;
   work_ticks: number;
-  power: number;
+  /** Combat power (weapons). */
+  power?: number;
+  /** Building whose craftsman makes it (smithy, workshop). */
+  workshop: string;
+  /** Tools: jobs that use it, work speed multiplier, work hours before it breaks, tier. */
+  jobs?: string[];
+  work_mult?: number;
+  durability?: number;
+  tier?: number;
 }
 
 export interface MonsterDef {
@@ -292,6 +300,8 @@ export interface Item {
   /** null = in the village armory. */
   owner_villager_id: number | null;
   made_tick: number;
+  /** Tools: work hours left before it breaks. */
+  durability?: number;
 }
 
 export interface Hero {

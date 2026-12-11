@@ -82,8 +82,14 @@ export function validate_content(): string[] {
     for (const n of Object.keys(j.global_bonus ?? {})) need(NEEDS.has(n), `${j.id}: bonus ${n}`);
     if (j.fallback) need(JOBS.has(j.fallback), `${j.id}: fallback ${j.fallback}`);
   }
-  for (const it of ITEMS.values())
+  for (const it of ITEMS.values()) {
     for (const r of Object.keys(it.cost)) need(res_ok(r), `${it.id}: cost uses ${r}`);
+    need(BUILDINGS.has(it.workshop), `${it.id}: unknown workshop ${it.workshop}`);
+    if (it.kind === "tool") {
+      need((it.durability ?? 0) > 0 && (it.work_mult ?? 0) > 1, `${it.id}: tool needs durability, work_mult`);
+      for (const j of it.jobs ?? []) need(JOBS.has(j), `${it.id}: unknown job ${j}`);
+    } else need((it.power ?? 0) > 0, `${it.id}: weapon needs power`);
+  }
   for (const j of CONFIG.founders.jobs) need(JOBS.has(j), `config.founders: job ${j}`);
   for (const r of Object.keys(CONFIG.start_stock)) need(res_ok(r), `config.start_stock: ${r}`);
   for (const e of EVENTS.values()) {

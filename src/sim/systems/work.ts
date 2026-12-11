@@ -15,6 +15,7 @@ import { calendar, is_work_hour } from "../time";
 import type { GameState, JobDef, Task, Villager } from "../types";
 import { farm_work, field_task } from "../farming";
 import { do_craft, next_craft } from "./armory";
+import { use_tool } from "./tools";
 import { squad_ids } from "./military";
 
 function gain_xp(v: Villager, job_id: string): void {
@@ -60,7 +61,7 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   }
   if (job.kind === "craft") {
     const wp = s.buildings.find((b) => b.id === v.workplace_id);
-    return wp && next_craft(s) ? make_task(v, "craft", wp.x, wp.y, wp.id) : null;
+    return wp && next_craft(s, wp.def_id) ? make_task(v, "craft", wp.x, wp.y, wp.id) : null;
   }
   if (job.kind === "guard") {
     const camp = s.buildings[0];
@@ -90,7 +91,8 @@ function deplete(s: GameState, i: number): void {
 /** Returns true when the task is finished. */
 function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
   const yield_mult = CONFIG.season_yield[calendar(s.world.tick).season as "spring"] ?? 1;
-  const mult = skill_mult(v, job.id);
+  const tool = use_tool(s, v, job.id);
+  const mult = skill_mult(v, job.id) * tool;
   if (task.kind === "gather" && job.resource) {
     const i = idx(s, task.target_x, task.target_y);
     const want = (job.rate ?? 0) * mult * (def(RESOURCES, job.resource).edible ? yield_mult : 1);
@@ -123,13 +125,13 @@ function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
     const b = s.buildings.find((x) => x.id === task.target_building_id);
     if (!b || !is_working_building(b) || v.workplace_id !== b.id) return true;
     gain_xp(v, job.id);
-    return do_craft(s, v, task, (job.rate ?? 1) * mult);
+    return do_craft(s, v, task, (job.rate ?? 1) * mult, b.def_id);
   }
   if (task.kind === "farm") {
     const b = s.buildings.find((x) => x.id === task.target_building_id);
     if (!b || v.workplace_id !== b.id) return true;
     gain_xp(v, job.id);
-    return farm_work(s, b, v, mult) || !is_work_hour(s.world.tick);
+    return farm_work(s, b, v, mult, tool) || !is_work_hour(s.world.tick);
   }
   if (task.kind === "produce") {
     const b = s.buildings.find((x) => x.id === task.target_building_id);

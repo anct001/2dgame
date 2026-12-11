@@ -55,25 +55,27 @@ describe("smithing", () => {
 
   it("forges the best affordable weapon and stops when the armory is stocked", () => {
     const s = new_game(62);
+    for (const v of alive(s)) v.job_id = null; // no tool users: the smith only weighs weapons
     for (const v of alive(s).slice(0, 2)) v.job_id = "job.soldier";
     s.stock["res.ore"] = 10;
     s.stock["res.wood"] = 10;
     s.stock["res.stone"] = 10;
-    expect(next_craft(s)?.id).toBe("item.iron_sword");
+    expect(next_craft(s, "building.smithy")?.id).toBe("item.iron_sword");
     s.stock["res.ore"] = 0;
-    expect(next_craft(s)?.id).toBe("item.spear");
+    expect(next_craft(s, "building.smithy")?.id).toBe("item.spear");
     for (let k = 0; k < 2 + CONFIG.armory.spare_weapons; k++) give_item(s, "item.iron_sword");
-    expect(next_craft(s)).toBeNull();
+    expect(next_craft(s, "building.smithy")).toBeNull();
   });
 
   it("once stocked with spears, waits for ore instead of forging more spears", () => {
     const s = new_game(63);
+    for (const v of alive(s)) v.job_id = null;
     for (const v of alive(s).slice(0, 2)) v.job_id = "job.soldier";
     for (let k = 0; k < 2 + CONFIG.armory.spare_weapons; k++) give_item(s, "item.spear");
     [s.stock["res.ore"], s.stock["res.wood"], s.stock["res.stone"]] = [0, 10, 10];
-    expect(next_craft(s)).toBeNull();
+    expect(next_craft(s, "building.smithy")).toBeNull();
     s.stock["res.ore"] = 10;
-    expect(next_craft(s)?.id).toBe("item.iron_sword");
+    expect(next_craft(s, "building.smithy")?.id).toBe("item.iron_sword");
   });
 
   it("refunds materials when a smith is reassigned mid-forge", () => {

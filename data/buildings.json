@@ -160,5 +160,13 @@
       "need.safety": 20
     },
     "defense": 3
+  },
+  {
+    "id": "building.workshop",
+    "name": "Carpentry",
+    "size": 2,
+    "cost": { "res.wood": 20 },
+    "build_days": 2,
+    "job_slots": { "job.carpenter": 1 }
   }
 ]

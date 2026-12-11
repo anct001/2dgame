@@ -2,6 +2,7 @@
 import { BUILDINGS, TERRAIN, def } from "../sim/content";
 import { alive, footprint, idx, walkable } from "../sim/queries";
 import { is_work_hour } from "../sim/time";
+import { is_tool } from "../sim/systems/tools";
 import { is_frontier } from "../sim/systems/military";
 import { border_contacts } from "../sim/systems/border";
 import type { GameState } from "../sim/types";
@@ -182,7 +183,7 @@ function jitter(id: number): [number, number] {
 
 function draw_villagers(ctx: CanvasRenderingContext2D, s: GameState, view: ViewState): void {
   const heroes = new Set(s.heroes.map((h) => h.villager_id));
-  const armed = new Set(s.items.map((it) => it.owner_villager_id));
+  const armed = new Set(s.items.filter((it) => !is_tool(it)).map((it) => it.owner_villager_id));
   for (const v of alive(s)) {
     const [jx, jy] = jitter(v.id);
     const px = (v.x + 0.5) * TILE + jx;

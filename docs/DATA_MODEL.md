@@ -42,7 +42,7 @@
 |---|---|---|---|
 | `WORLD` | singleton | `save_version, seed, rng_state, tick, stage, width, height, next_id, fired_once[]` | `stage`: survival / village / town / city. `day/season/year/hour` suy ra từ `tick` (`src/sim/time.ts`). `fired_once`: sự kiện chỉ xảy ra một lần |
 | `TILE` | `(x, y)` | `terrain_id, zone_id, building_id?, resource_amount` | Lưu thành mảng phẳng, chỉ số `y*width+x` |
-| `ZONE` | `id` | `danger, monster_def_id?, monster_strength, status, cleared_tick?, cx, cy` | `status`: hidden / discovered / cleared. Ô thuộc vùng chưa dọn thì không xây được |
+| `ZONE` | `id` | `danger, monster_def_id?, monster_strength, status, cleared_tick?, clear_progress, squad[], cx, cy` | `status`: hidden / discovered / clearing / cleared. Ô thuộc vùng chưa dọn thì không xây được. Dọn vùng: cử ≥ `monster_strength` lính (`squad` = id dân), tiến độ `clear_progress` 0–1 trong `danger × days_per_danger` ngày |
 | `STOCK` | `resource_id` | `amount` | Sức chứa suy ra từ `storage` của các kho đang hoạt động |
 | `BUILDING` | `id` | `def_id, x, y, status, build_progress, condition, built_tick` | `status`: planned / constructing / active / damaged / ruined |
 | `VILLAGER` | `id` | `name, birth_tick, death_tick?, sex, job_id?, home_id?, workplace_id?, x, y, health, origin, generation` | `origin`: founder (người đắm tàu) / native (sinh ra ở đây) |
@@ -127,7 +127,9 @@ erDiagram
         int danger
         string monster_def_id FK "nullable"
         int monster_strength
-        string status "hidden|discovered|cleared"
+        string status "hidden|discovered|clearing|cleared"
+        float clear_progress
+        int_list squad "villager ids"
     }
     STOCK {
         string resource_id PK
@@ -267,6 +269,7 @@ erDiagram
 | 2. Nhu cầu | `VILLAGER_NEED`, `need_def` | `VILLAGER_NEED.value`, `VILLAGER.health` |
 | 3. Phân việc | `VILLAGER`, `BUILDING`, `job_def`, `STOCK` | `TASK`, `VILLAGER.job_id/workplace_id` |
 | 4. Thực hiện việc | `TASK`, `TILE`, `VILLAGER_SKILL` | `STOCK`, `TILE.resource_amount`, `BUILDING.build_progress`, `VILLAGER.x/y` |
+| 4b. Quân sự (dọn vùng) | `ZONE` (clearing), `VILLAGER` | `VILLAGER.x/y/health`, `ZONE.clear_progress/status/squad` |
 | 5. Tiêu thụ | `STOCK`, `VILLAGER` | `STOCK` (ăn uống, `resource_def.perishable_days`) |
 | 6. Sự kiện | `event_def`, `WORLD.rng_state`, toàn bộ state | Theo `effects`, `EVENT_LOG` |
 | 7. Mở khóa giai đoạn | dân số, `BUILDING`, `STOCK` | `WORLD.stage` |
@@ -275,7 +278,7 @@ erDiagram
 
 ```json
 {
-  "save_version": 1,
+  "save_version": 2,
   "world":   { "seed": 42, "rng_state": 123, "tick": 0, "stage": "survival", "width": 64, "height": 48, "next_id": 1 },
   "tiles":   { "terrain": ["terrain.sand", "..."], "zone": [0, "..."], "building": [null, "..."], "resource": [0, "..."] },
   "zones":     [ { "id": 1, "danger": 2, "monster_def_id": "monster.wolf", "status": "discovered" } ],

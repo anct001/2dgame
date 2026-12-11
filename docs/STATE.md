@@ -57,9 +57,13 @@
   **Finding:** all 11 zones are cleared by day 65–83 on every seed → no border, no raids, no renown,
   soldiers idle for the rest of the game. Late-game military needs new content (design decision pending).
 
+- Re-infestation (user picked option 1, `systems/reinfest.ts`, `config.reinfest`): a cleared zone with no building
+  on it, 15+ days after clearing, has a 4%/day chance to get monsters back at danger +1 (cap 5, monster tier from
+  danger). Settled zones (any building tile) are held for good. Zone panel says when monsters may return; Border
+  panel counts unsettled cleared zones. Probe 6 seeds × 180 days: raids after day 60 went from 0 to 4–22 per
+  30 days, heroes 2–3 → 4 (= all soldiers in the scripted play), 0 deaths, breaches unchanged. 62 tests.
+
 ## Next
-- DECIDE: late-game military after the map is cleared (monsters re-infest far zones? bigger map / danger tiers?
-  wait for expeditions / sea monster?).
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Forests never regrow (fine within 120 days).
 - Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.

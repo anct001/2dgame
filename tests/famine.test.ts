@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONFIG } from "../src/sim/content";
+import { CONFIG, TERRAIN } from "../src/sim/content";
 import { famine_daily, food_days, winter_meals_needed } from "../src/sim/famine";
 import { EDIBLES, meals_per_villager_day } from "../src/sim/food";
 import { alive } from "../src/sim/queries";
@@ -35,7 +35,7 @@ describe("famine instinct", () => {
     expect(food_days(s)).toBeCloseTo(CONFIG.famine.leave_days + 0.5);
   });
 
-  it("sends crafts and builders foraging; food workers, soldiers and woodcutters keep their job", () => {
+  it("sends crafts and builders after food; food workers, soldiers and woodcutters keep their job", () => {
     const s = new_game(3);
     const [a, b, c] = alive(s);
     a!.job_id = "job.builder";
@@ -44,7 +44,7 @@ describe("famine instinct", () => {
     // Woodcutters act as they would anyway (winter needs firewood), even if that is foraging without an axe.
     const woodcutter_normally = acting_job(c!, s)?.id;
     s.world.famine = true;
-    expect(acting_job(a!, s)?.id).toBe(CONFIG.famine.fallback_job);
+    expect(acting_job(a!, s)?.id).toBe(CONFIG.famine.hunt_job); // game nearby, no rod
     expect(acting_job(b!, s)?.id).toBe("job.soldier");
     expect(acting_job(c!, s)?.id).toBe(woodcutter_normally);
     s.world.famine = false;
@@ -86,7 +86,7 @@ describe("famine fishing", () => {
     expect(acting_job(a!, s)?.id).not.toBe(CONFIG.famine.fish_job);
   });
 
-  it("a real fisher gets the only rod first; a miner keeps the pick and forages", () => {
+  it("a real fisher gets the only rod first; a miner keeps the pick and hunts", () => {
     const s = new_game(3);
     const [a, b, c] = alive(s);
     for (const v of alive(s)) v.job_id = null;
@@ -99,9 +99,23 @@ describe("famine fishing", () => {
     tools_system(s);
     expect(tool_of(s, b!.id)?.def_id).toBe("item.fishing_rod");
     expect(tool_of(s, a!.id)).toBeUndefined();
-    expect(acting_job(a!, s)?.id).toBe(CONFIG.famine.fallback_job);
+    expect(acting_job(a!, s)?.id).toBe(CONFIG.famine.hunt_job); // game nearby, no rod
     expect(tool_of(s, c!.id)?.def_id).toBe("item.stone_pick");
-    expect(acting_job(c!, s)?.id).toBe(CONFIG.famine.fallback_job);
+    expect(acting_job(c!, s)?.id).toBe(CONFIG.famine.hunt_job);
+  });
+});
+
+describe("hunting", () => {
+  it("in a famine with no game left in reach, seekers forage", () => {
+    const s = new_game(3);
+    const [a] = alive(s);
+    for (const v of alive(s)) v.job_id = null;
+    a!.job_id = "job.builder";
+    s.tiles.terrain.forEach((t, i) => {
+      if (TERRAIN.get(t)?.resource === "res.meat") s.tiles.resource[i] = 0;
+    });
+    s.world.famine = true;
+    expect(acting_job(a!, s)?.id).toBe(CONFIG.famine.fallback_job);
   });
 });
 

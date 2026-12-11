@@ -30,7 +30,8 @@
     "plant:pine": ["terrain.forest"],
     "feature:cliff": ["terrain.cliff"],
     "feature:spring": ["terrain.spring"],
-    "feature:cave": ["terrain.cave"]
+    "feature:cave": ["terrain.cave"],
+    "plant:berry_bush": ["terrain.bush"]
   },
   "spawn": [
     ["terrain.soil", "terrain:soil"],
@@ -43,7 +44,11 @@
     ["terrain.meadow", "plant:herb"],
     ["terrain.rock", "mineral:boulder"],
     ["terrain.ore", "mineral:copper"],
-    ["terrain.driftwood", "object:driftwood"]
+    ["terrain.driftwood", "object:driftwood"],
+    ["terrain.deer", "creature:deer"],
+    ["terrain.rabbit", "creature:rabbit"],
+    ["terrain.fowl", "creature:wildfowl"],
+    ["terrain.crab", "creature:crab"]
   ],
   "terrain": {
     "terrain.bush": "plant:berry_bush",
@@ -53,7 +58,11 @@
     "terrain.ore": "mineral:ore_vein",
     "terrain.driftwood": "object:driftwood",
     "terrain.wreck": "object:shipwreck",
-    "terrain.fish": "creature:fish_school"
+    "terrain.fish": "creature:fish_school",
+    "terrain.deer": "creature:deer",
+    "terrain.rabbit": "creature:rabbit",
+    "terrain.fowl": "creature:wildfowl",
+    "terrain.crab": "creature:crab"
   },
   "jobs": {
     "job.forager": "plant:berry_bush",
@@ -67,7 +76,8 @@
   "resources": {
     "res.berries": "item:berries",
     "res.herbs": "item:herb",
-    "res.fish": "item:fish"
+    "res.fish": "item:fish",
+    "res.meat": "item:meat"
   },
   "water": { "fresh_growth": "i15", "drought_dry": "i08" },
   "events": {

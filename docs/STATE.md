@@ -208,15 +208,25 @@
   Seed 7 trace: with 2 rods, 2 fishers caught ~6/day vs schools regrowing 16/day (rods were the bottleneck).
   Probe 32 seeds × 180 days: 13 deaths on 1 seed (wipe-out) → 5 on 1 seed, no wipe-outs. 118 tests.
 
+- Hunting (codex draft creatures deer, rabbit, wildfowl, crab; danger 0, `tools: []`): each animal is one
+  resource tile (`terrain.deer/rabbit/fowl/crab`, never removed) placed by its codex spawn rule (herd pattern,
+  habitat, near oak / berry bush) at `worldgen.creature_scale` 0.3 of the plant coverage; meat per animal from
+  the codex drops (deer 4, others 1); `res.meat` (protein, codex spoil 48 ticks = 0.5/day, stored like fish).
+  Breeding is ours (the codex gives animals no growth): regrow over 5–20 days in spring/summer (crab also autumn),
+  none in winter. New `job.hunter` (gather 0.25/tick, ours; falls back to forager). Famine order: fish (rod) →
+  hunt → forage. Left out: hide/feather drops, wolves/bears as prey (they are zone monsters), i12 deer leaving
+  cut forests, i19 wolves limiting deer, i20 rabbits eating unfenced crops, animals moving. Probe 32 seeds:
+  0 deaths (was 5 on 1 seed); famine hunting brought 0–39 meat per run, so most of that gain is chaos — hunting
+  is a small top-up, mainly in famines. 127 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
   hunting later; fields stay 3×3 buildings. P1–P4 done; next phase: **P5** (housing tiers, upgrade in place).
 
-- Hunting (codex draft animals) as another all-year food.
 - Codex items not applied yet (need new systems — ask the user which first): moving fish schools; per-tile harvest uses; draft entities
-  (oak/pine, deer/wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.
+  (oak/pine, wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Forests never regrow (fine within 120 days).
 - Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.

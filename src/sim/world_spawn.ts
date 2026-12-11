@@ -83,9 +83,11 @@ function group_count(
   world: World,
   rule: { rarity?: string; group?: number[] },
   habitat: number,
+  scale = 1,
 ): number {
   const [lo = 1, hi = 1] = rule.group ?? [];
-  const share = COVER[rule.rarity ?? "uncommon"] ?? 0;
+  // Coverage is tuned for plants and ground; animals use a fraction of it (a herd tile is one animal).
+  const share = (COVER[rule.rarity ?? "uncommon"] ?? 0) * scale;
   const x = (share * habitat) / ((lo + hi) / 2);
   const n = Math.floor(x) + (next_float(world) < x - Math.floor(x) ? 1 : 0);
   return n === 0 && habitat >= lo && (rule.rarity === "common" || rule.rarity === "uncommon")
@@ -100,11 +102,12 @@ function place(
   rule: SpawnRule,
   h: Habitat | undefined,
   ranges: number,
+  scale: number,
 ): void {
   const near = near_ok(g, rule.near);
   const ok = (i: number) => habitat_ok(g, h, i) && near(i);
   let spots = g.terrain.map((_, i) => i).filter(ok);
-  let n = group_count(world, rule, spots.length);
+  let n = group_count(world, rule, spots.length, scale);
   if (rule.per_map)
     n = next_int(world, rule.per_map[0], Math.min(rule.per_map[1], WG.caves_per_range * ranges));
   const [lo = 1, hi = 1] = rule.group ?? [];
@@ -145,6 +148,7 @@ function place(
     world,
     { rarity: out.rarity ?? "rare", group: out.group ?? [1, 2] },
     ospots.length,
+    scale,
   );
   const [olo = 1, ohi = 2] = out.group ?? [];
   for (let k = 0; k < on && ospots.length; k++)
@@ -155,6 +159,7 @@ function place(
 export function gen_spawn(world: World, g: Grid): void {
   for (const [id, key] of links.spawn as [string, string][]) {
     const e = entity(key);
-    for (const rule of e?.spawn ?? []) place(world, g, id, rule, e?.habitat, g.ranges);
+    const scale = key.startsWith("creature:") ? WG.creature_scale : 1;
+    for (const rule of e?.spawn ?? []) place(world, g, id, rule, e?.habitat, g.ranges, scale);
   }
 }

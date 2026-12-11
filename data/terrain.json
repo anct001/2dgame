@@ -144,5 +144,49 @@
     "resource": "res.ore",
     "amount": 20,
     "depleted_to": "terrain.grass"
+  },
+  {
+    "id": "terrain.deer",
+    "walkable": true,
+    "buildable": false,
+    "move_cost": 1.0,
+    "resource": "res.meat",
+    "amount": 4,
+    "regen_per_day": 0.2,
+    "depleted_to": null,
+    "regen_seasons": ["spring", "summer"]
+  },
+  {
+    "id": "terrain.rabbit",
+    "walkable": true,
+    "buildable": false,
+    "move_cost": 1.0,
+    "resource": "res.meat",
+    "amount": 1,
+    "regen_per_day": 0.2,
+    "depleted_to": null,
+    "regen_seasons": ["spring", "summer"]
+  },
+  {
+    "id": "terrain.fowl",
+    "walkable": true,
+    "buildable": false,
+    "move_cost": 1.0,
+    "resource": "res.meat",
+    "amount": 1,
+    "regen_per_day": 0.1,
+    "depleted_to": null,
+    "regen_seasons": ["spring", "summer"]
+  },
+  {
+    "id": "terrain.crab",
+    "walkable": true,
+    "buildable": false,
+    "move_cost": 1.5,
+    "resource": "res.meat",
+    "amount": 1,
+    "regen_per_day": 0.1667,
+    "depleted_to": null,
+    "regen_seasons": ["spring", "summer", "autumn"]
   }
 ]

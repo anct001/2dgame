@@ -208,11 +208,12 @@ function can_gather(s: GameState, v: Villager, job: JobDef): boolean {
 export function acting_job(v: Villager, s: GameState): JobDef | null {
   if (!v.job_id) return null;
   const job = def(JOBS, v.job_id);
-  // Famine: survival first (fishing if a rod is to hand, else foraging), but a smith mid-piece finishes
-  // it (the materials are already spent).
+  // Famine: survival first (fish if a rod is to hand, else hunt, else forage), but a smith mid-piece
+  // finishes it (the materials are already spent).
   if (famine_seeker(s, job.id) && !forging(s, v)) {
-    const fish = def(JOBS, CONFIG.famine.fish_job);
-    return can_gather(s, v, fish) ? fish : def(JOBS, CONFIG.famine.fallback_job);
+    const F = CONFIG.famine;
+    const food = [F.fish_job, F.hunt_job].map((id) => def(JOBS, id)).find((j) => can_gather(s, v, j));
+    return food ?? def(JOBS, F.fallback_job);
   }
   if (job.kind === "gather" && job.fallback)
     return can_gather(s, v, job) ? job : def(JOBS, job.fallback);

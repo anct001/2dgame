@@ -14,6 +14,7 @@
       "res.vegetables": 100,
       "res.legumes": 60,
       "res.fish": 40,
+      "res.meat": 40,
       "res.wood": 60,
       "res.stone": 60,
       "res.herbs": 20,
@@ -64,6 +65,7 @@
       "res.vegetables": 120,
       "res.legumes": 80,
       "res.fish": 60,
+      "res.meat": 60,
       "res.wood": 150,
       "res.stone": 150,
       "res.herbs": 40,
@@ -102,12 +104,14 @@
     "storage": {
       "res.berries": 150,
       "res.vegetables": 150,
-      "res.fish": 60
+      "res.fish": 60,
+      "res.meat": 60
     },
     "spoil_mult": {
       "res.berries": 0.25,
       "res.vegetables": 0.25,
-      "res.fish": 0.25
+      "res.fish": 0.25,
+      "res.meat": 0.25
     }
   },
   {

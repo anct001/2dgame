@@ -40,6 +40,14 @@
     "food_group": "protein"
   },
   {
+    "id": "res.meat",
+    "name": "Meat",
+    "edible": true,
+    "nutrition": 1.0,
+    "spoil_per_day": 0.5,
+    "food_group": "protein"
+  },
+  {
     "id": "res.wood",
     "name": "Wood"
   },

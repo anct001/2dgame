@@ -1,5 +1,5 @@
 // Famine instinct: when the stores run low, villagers whose work doesn't feed or protect the village drop
-// it and forage until there is a cushion again (two thresholds so they don't flip every day). Also the
+// it to fish, hunt or forage until there is a cushion again (two thresholds so they don't flip every day). Also the
 // winter forecast the panel shows: winter has no forage and no harvest, so the stores must carry it.
 import { CONFIG } from "./content";
 import { meals_in_store, meals_per_villager_day } from "./food";
@@ -43,7 +43,7 @@ export function famine_daily(s: GameState): void {
   const days = food_days(s);
   if (!s.world.famine && days < F.enter_days) {
     s.world.famine = true;
-    log_event(s, "Food is running out. Crafts and building stop; everyone who can forages.", 3);
+    log_event(s, "Food is running out. Crafts and building stop; everyone who can goes fishing, hunting or foraging.", 3);
   } else if (s.world.famine && days >= F.leave_days) {
     s.world.famine = false;
     log_event(s, "The stores hold again. Villagers go back to their work.", 2);

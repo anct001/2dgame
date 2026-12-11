@@ -77,7 +77,7 @@ function food_line(s: GameState): string {
 /** From autumn: what the stores must carry through winter, and the famine state. */
 function winter_food_line(s: GameState, meals: number): string {
   const need = winter_meals_needed(s);
-  const famine = s.world.famine ? `<div class="warn">Famine: crafts and building stopped, everyone forages</div>` : "";
+  const famine = s.world.famine ? `<div class="warn">Famine: crafts and building stopped; fishing, hunting, foraging</div>` : "";
   if (need <= 0) return famine;
   return `${famine}<div class="${meals < need ? "warn" : "muted"}">Until spring: needs ~${n0(need)} meals (have ${n0(meals)})</div>`;
 }

@@ -22,7 +22,7 @@
 |---|---|---|---|
 | `terrain_def` | `terrain.*` (biển sâu/nông, nước ngọt sâu/nông, mạch nước, cát, đất, cỏ, sét, bùn, đá gốc, núi, vách, hang + ô tài nguyên) | `walkable`, `buildable`, `base_resource`, `base_amount`, `regen_seasons`, `refill`, `hardness`, `move_cost` (tick để bước vào ô; từ codex, ô tài nguyên lấy theo nền khi cạn) | 1 |
 | `worldgen` | `data/worldgen.json` | Tham số sinh bản đồ của riêng game (độ dốc tây→đông, dải núi, hồ, độ ẩm, độ phủ theo độ hiếm). Ngưỡng độ cao, độ rộng cát, luật mọc và kiểm tra lấy từ codex | 1 |
-| `resource_def` | `res.*` (wood, stone, berries, grain, herbs, ore, wreck_debris) | `edible`, `nutrition`, `spoil_per_day`, `food_group` | 1 |
+| `resource_def` | `res.*` (wood, stone, berries, grain, fish, meat, herbs, ore, wreck_debris) | `edible`, `nutrition`, `spoil_per_day`, `food_group` | 1 |
 | `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock`, `defense` (phòng thủ biên giới, ví dụ tháp canh), `spoil_mult{res:x}` (kho bảo quản, ví dụ kho lúa), `rat_proof`, `field` (ruộng có vòng đời cây trồng), `unlock_tech` | 1 |
 | `tech_def` | `tech.*` (`data/techs.json`) | `kind` (technique / research), `requires[]`, `counters{key:n}`, `points`, `text`, `effects` (crop_fertility, event_chance, drought_immune, near_water_yield, spoil_mult_all, building_storage, building_spoil, tool_durability) | P4 |
 | `crop_def` | `crop.*` (`data/crops.json`) | `output` (resource), `sow_seasons[]`, `grow_days`, `yield`, `fertility` (± mỗi vụ), `hardy` (lớn cả mùa đông ×0,5), `frost_safe` | 1 |

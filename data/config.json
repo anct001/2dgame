@@ -169,8 +169,9 @@
     "leave_days": 10,
     "fallback_job": "job.forager",
     "fish_job": "job.fisher",
+    "hunt_job": "job.hunter",
     "reserve_rods_per_school": 1,
-    "exempt_jobs": ["job.farmer", "job.forager", "job.fisher", "job.herbalist", "job.soldier", "job.woodcutter"]
+    "exempt_jobs": ["job.farmer", "job.forager", "job.fisher", "job.hunter", "job.herbalist", "job.soldier", "job.woodcutter"]
   },
   "water": {
     "fresh_growth": { "terrain": ["terrain.fresh_shallow"], "within": 4, "mult": 1.25 },

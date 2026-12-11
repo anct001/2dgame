@@ -55,6 +55,14 @@
     "fallback": "job.forager"
   },
   {
+    "id": "job.hunter",
+    "name": "Hunter",
+    "kind": "gather",
+    "resource": "res.meat",
+    "rate": 0.25,
+    "fallback": "job.forager"
+  },
+  {
     "id": "job.builder",
     "name": "Builder",
     "kind": "build",

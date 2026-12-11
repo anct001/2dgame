@@ -38,6 +38,7 @@
     "very_rare": 0.015,
     "unique": 0
   },
+  "creature_scale": 0.3,
   "caves_per_range": 5,
   "cave_spacing": 4,
   "landing_reach": 20,

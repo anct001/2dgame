@@ -1,0 +1,45 @@
+[
+  {
+    "id": "job.forager",
+    "name": "Forager",
+    "kind": "gather",
+    "resource": "res.food",
+    "rate": 0.5
+  },
+  {
+    "id": "job.woodcutter",
+    "name": "Woodcutter",
+    "kind": "gather",
+    "resource": "res.wood",
+    "rate": 0.3
+  },
+  {
+    "id": "job.quarrier",
+    "name": "Quarrier",
+    "kind": "gather",
+    "resource": "res.stone",
+    "rate": 0.2
+  },
+  {
+    "id": "job.herbalist",
+    "name": "Herbalist",
+    "kind": "gather",
+    "resource": "res.herbs",
+    "rate": 0.1
+  },
+  {
+    "id": "job.builder",
+    "name": "Builder",
+    "kind": "build",
+    "rate": 1
+  },
+  {
+    "id": "job.farmer",
+    "name": "Farmer",
+    "kind": "produce",
+    "workplace": "building.farm",
+    "outputs": {
+      "res.food": 0.35
+    }
+  }
+]

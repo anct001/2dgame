@@ -1,0 +1,135 @@
+// Task assignment and execution: gather, build, produce, rest.
+import { BUILDINGS, CONFIG, JOBS, TERRAIN, def } from "../content";
+import { search, step_toward } from "../pathfind";
+import {
+  add_stock,
+  alive,
+  footprint,
+  idx,
+  is_working_building,
+  log_event,
+  skill_mult,
+  zone_cleared,
+} from "../queries";
+import { calendar, is_work_hour } from "../time";
+import type { GameState, JobDef, Task, Villager } from "../types";
+
+function gain_xp(v: Villager, job_id: string): void {
+  const sk = (v.skills[job_id] ??= { level: 0, xp: 0 });
+  sk.xp += CONFIG.skills.xp_per_work_tick;
+  sk.level = Math.min(
+    CONFIG.skills.max_level,
+    Math.floor(Math.sqrt(sk.xp / CONFIG.skills.xp_per_level)),
+  );
+}
+
+function make_task(v: Villager, kind: Task["kind"], x: number, y: number, b: number | null): Task {
+  return { villager_id: v.id, kind, target_x: x, target_y: y, target_building_id: b, progress: 0 };
+}
+
+function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
+  if (!is_work_hour(s.world.tick) || !job) {
+    const home = s.buildings.find((b) => b.id === v.home_id);
+    return home
+      ? make_task(v, "rest", home.x, home.y, home.id)
+      : make_task(v, "idle", v.x, v.y, null);
+  }
+  const w = s.world.width;
+  if (job.kind === "gather" && job.resource) {
+    const res = job.resource;
+    const r = search(s, v.x, v.y, (i) => {
+      const t = def(TERRAIN, s.tiles.terrain[i] as string);
+      return t.resource === res && (s.tiles.resource[i] ?? 0) >= 1 && zone_cleared(s, i);
+    });
+    return r ? make_task(v, "gather", r.goal % w, Math.floor(r.goal / w), null) : null;
+  }
+  if (job.kind === "build") {
+    const site = s.buildings.find((b) => b.status === "constructing");
+    return site ? make_task(v, "build", site.x, site.y, site.id) : null;
+  }
+  if (job.kind === "produce" && v.workplace_id !== null) {
+    const wp = s.buildings.find((b) => b.id === v.workplace_id);
+    return wp ? make_task(v, "produce", wp.x, wp.y, wp.id) : null;
+  }
+  return null;
+}
+
+function deplete(s: GameState, i: number): void {
+  const t = def(TERRAIN, s.tiles.terrain[i] as string);
+  if ((s.tiles.resource[i] ?? 0) > 0.001 || !t.depleted_to) return;
+  s.tiles.terrain[i] = t.depleted_to;
+  s.tiles.resource[i] = def(TERRAIN, t.depleted_to).amount ?? 0;
+}
+
+/** Returns true when the task is finished. */
+function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
+  const yield_mult = CONFIG.season_yield[calendar(s.world.tick).season as "spring"] ?? 1;
+  const mult = skill_mult(v, job.id);
+  if (task.kind === "gather" && job.resource) {
+    const i = idx(s, task.target_x, task.target_y);
+    const want = (job.rate ?? 0) * mult * (job.resource === "res.food" ? yield_mult : 1);
+    const take = Math.min(want, s.tiles.resource[i] ?? 0);
+    const stored = add_stock(s, job.resource, take);
+    s.tiles.resource[i] = (s.tiles.resource[i] ?? 0) - stored;
+    deplete(s, i);
+    gain_xp(v, job.id);
+    task.progress++;
+    return (
+      stored < take || (s.tiles.resource[i] ?? 0) < 1 || task.progress >= CONFIG.gather_task_ticks
+    );
+  }
+  if (task.kind === "build") {
+    const b = s.buildings.find((x) => x.id === task.target_building_id);
+    if (!b || b.status !== "constructing") return true;
+    const d = def(BUILDINGS, b.def_id);
+    b.build_progress += ((job.rate ?? 1) * mult) / (d.build_days * CONFIG.time.ticks_per_day);
+    gain_xp(v, job.id);
+    if (b.build_progress >= 1) {
+      b.build_progress = 1;
+      b.status = "active";
+      b.built_tick = s.world.tick;
+      log_event(s, `${d.name} completed.`, 1);
+      return true;
+    }
+    return false;
+  }
+  if (task.kind === "produce") {
+    const b = s.buildings.find((x) => x.id === task.target_building_id);
+    if (!b || !is_working_building(b) || v.workplace_id !== b.id) return true;
+    for (const [r, n] of Object.entries(job.outputs ?? {})) add_stock(s, r, n * mult * yield_mult);
+    gain_xp(v, job.id);
+    return !is_work_hour(s.world.tick);
+  }
+  return true;
+}
+
+function work_target(s: GameState, task: Task): [number, number] {
+  if (task.target_building_id === null) return [task.target_x, task.target_y];
+  const b = s.buildings.find((x) => x.id === task.target_building_id);
+  if (!b) return [task.target_x, task.target_y];
+  // Walk to the nearest footprint tile the villager can stand on.
+  const tiles = footprint(b.x, b.y, def(BUILDINGS, b.def_id).size);
+  return tiles[0] ?? [b.x, b.y];
+}
+
+export function work_system(s: GameState): void {
+  const by_villager = new Map(s.tasks.map((t) => [t.villager_id, t]));
+  const next: Task[] = [];
+  for (const v of alive(s)) {
+    const job = v.job_id ? def(JOBS, v.job_id) : null;
+    let task = by_villager.get(v.id) ?? null;
+    const shift_changed = task && (task.kind === "rest") === is_work_hour(s.world.tick) && job;
+    if (!task || shift_changed) task = plan_task(s, v, job);
+    if (!task) continue;
+    const [tx, ty] = work_target(s, task);
+    const step = step_toward(s, v, tx, ty);
+    if (step === "blocked") continue;
+    const arrived = step === "arrived";
+    let done = false;
+    if (arrived && job && task.kind !== "rest" && task.kind !== "idle")
+      done = do_work(s, v, job, task);
+    if (task.kind === "idle") done = true;
+    if (!done) next.push(task);
+  }
+  s.tasks = next;
+}

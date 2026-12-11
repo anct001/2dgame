@@ -1,0 +1,66 @@
+[
+  {
+    "id": "event.wreck_salvage",
+    "chance": 0.25,
+    "conditions": { "max_day": 15 },
+    "effects": { "stock": { "res.wreck_debris": [2, 4] } },
+    "text": "The tide washes more wreckage ashore.",
+    "importance": 1
+  },
+  {
+    "id": "event.survivor_found",
+    "chance": 0.2,
+    "conditions": { "min_free_housing": 1, "min_satisfaction": 55 },
+    "effects": { "add_villager": 1 },
+    "text": "A half-drowned sailor stumbles out of the surf and joins the camp.",
+    "importance": 2
+  },
+  {
+    "id": "event.storm",
+    "chance": 0.07,
+    "conditions": { "seasons": ["autumn", "winter"] },
+    "effects": { "building_damage": 0.25, "need_all": { "need.safety": -15 } },
+    "text": "A storm lashes the coast.",
+    "importance": 2
+  },
+  {
+    "id": "event.wolves",
+    "chance": 0.05,
+    "conditions": { "min_day": 3 },
+    "effects": { "health_random": -30, "need_all": { "need.safety": -20 } },
+    "text": "Wolves attack someone at the edge of camp.",
+    "importance": 2
+  },
+  {
+    "id": "event.sickness",
+    "chance": 0.04,
+    "conditions": { "min_pop": 6 },
+    "effects": { "health_random": -40 },
+    "text": "A fever spreads through the camp.",
+    "importance": 2
+  },
+  {
+    "id": "event.fair_weather",
+    "chance": 0.1,
+    "conditions": { "seasons": ["summer"] },
+    "effects": { "need_all": { "need.joy": 10 } },
+    "text": "Warm, clear days lift everyone's spirits.",
+    "importance": 1
+  },
+  {
+    "id": "event.strange_ruin",
+    "chance": 0.05,
+    "conditions": { "min_day": 10, "once": true },
+    "effects": {},
+    "text": "Foragers find carved stones half-buried in the hills. Someone lived here before.",
+    "importance": 3
+  },
+  {
+    "id": "event.sea_monster_sighting",
+    "chance": 0.03,
+    "conditions": { "min_day": 5, "once": true },
+    "effects": { "need_all": { "need.safety": -10 } },
+    "text": "Far beyond the reef, something vast breaks the surface, then sinks again.",
+    "importance": 3
+  }
+]

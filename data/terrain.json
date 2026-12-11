@@ -1,0 +1,51 @@
+[
+  {
+    "id": "terrain.water",
+    "walkable": false,
+    "buildable": false
+  },
+  {
+    "id": "terrain.sand",
+    "walkable": true,
+    "buildable": true
+  },
+  {
+    "id": "terrain.grass",
+    "walkable": true,
+    "buildable": true
+  },
+  {
+    "id": "terrain.bush",
+    "walkable": true,
+    "buildable": false,
+    "resource": "res.food",
+    "amount": 20,
+    "regen_per_day": 2,
+    "depleted_to": null
+  },
+  {
+    "id": "terrain.forest",
+    "walkable": true,
+    "buildable": false,
+    "resource": "res.wood",
+    "amount": 30,
+    "depleted_to": "terrain.grass"
+  },
+  {
+    "id": "terrain.rock",
+    "walkable": true,
+    "buildable": false,
+    "resource": "res.stone",
+    "amount": 40,
+    "depleted_to": "terrain.grass"
+  },
+  {
+    "id": "terrain.meadow",
+    "walkable": true,
+    "buildable": true,
+    "resource": "res.herbs",
+    "amount": 6,
+    "regen_per_day": 0.3,
+    "depleted_to": null
+  }
+]

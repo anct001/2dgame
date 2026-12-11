@@ -1,0 +1,5 @@
+[
+  { "id": "monster.wolf_pack", "name": "Wolf pack", "power": 3 },
+  { "id": "monster.giant_boar", "name": "Giant boar", "power": 5 },
+  { "id": "monster.troll", "name": "Troll", "power": 9 }
+]

@@ -1,0 +1,7 @@
+[
+  { "id": "res.food", "name": "Food" },
+  { "id": "res.wood", "name": "Wood" },
+  { "id": "res.stone", "name": "Stone" },
+  { "id": "res.herbs", "name": "Herbs" },
+  { "id": "res.wreck_debris", "name": "Wreck debris" }
+]

@@ -1,0 +1,13 @@
+[
+  { "id": "survival", "name": "Survival" },
+  {
+    "id": "village",
+    "name": "Village",
+    "requires": { "min_pop": 12, "buildings": { "building.farm": 1, "building.storage": 1 } }
+  },
+  {
+    "id": "town",
+    "name": "Town",
+    "requires": { "min_pop": 40, "buildings": { "building.house": 6, "building.watchtower": 2 } }
+  }
+]

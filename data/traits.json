@@ -1,0 +1,8 @@
+[
+  { "id": "trait.hardworking", "name": "Hardworking", "modifiers": { "work_rate": 0.2 } },
+  { "id": "trait.lazy", "name": "Lazy", "modifiers": { "work_rate": -0.2 } },
+  { "id": "trait.glutton", "name": "Glutton", "modifiers": { "food_decay": 0.3 } },
+  { "id": "trait.cheerful", "name": "Cheerful", "modifiers": { "target.need.joy": 15 } },
+  { "id": "trait.fearful", "name": "Fearful", "modifiers": { "target.need.safety": -15 } },
+  { "id": "trait.tough", "name": "Tough", "modifiers": { "health_regen": 0.5 } }
+]

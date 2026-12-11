@@ -1,0 +1,66 @@
+{
+  "map": {
+    "width": 64,
+    "height": 40,
+    "start_zone_radius": 13,
+    "zone_count": 12,
+    "start_zone_min_tiles": {
+      "terrain.bush": 20,
+      "terrain.forest": 20,
+      "terrain.rock": 8,
+      "terrain.meadow": 10
+    }
+  },
+  "time": {
+    "ticks_per_day": 24,
+    "days_per_season": 10,
+    "seasons": ["spring", "summer", "autumn", "winter"],
+    "work_hours": [6, 20]
+  },
+  "season_yield": {
+    "spring": 1.0,
+    "summer": 1.2,
+    "autumn": 1.0,
+    "winter": 0.35
+  },
+  "founders": {
+    "count": 8,
+    "age_years": [18, 50],
+    "jobs": [
+      "job.forager",
+      "job.forager",
+      "job.woodcutter",
+      "job.woodcutter",
+      "job.builder",
+      "job.builder",
+      "job.quarrier",
+      "job.herbalist"
+    ]
+  },
+  "start_stock": {
+    "res.food": 40,
+    "res.wood": 6,
+    "res.wreck_debris": 20
+  },
+  "eating": {
+    "threshold": 60,
+    "food_per_meal": 1,
+    "restore": 35
+  },
+  "health": {
+    "starve_per_day": 25,
+    "misery_per_day": 6,
+    "misery_below": 20,
+    "regen_per_day": 6,
+    "heal_below": 50,
+    "herb_heal": 30
+  },
+  "skills": {
+    "xp_per_work_tick": 1,
+    "xp_per_level": 60,
+    "bonus_per_level": 0.1,
+    "max_level": 5
+  },
+  "gather_task_ticks": 10,
+  "log_cap": 200
+}

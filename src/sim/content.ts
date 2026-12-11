@@ -1,0 +1,82 @@
+import buildings from "../../data/buildings.json";
+import config from "../../data/config.json";
+import events from "../../data/events.json";
+import jobs from "../../data/jobs.json";
+import monsters from "../../data/monsters.json";
+import names from "../../data/names.json";
+import needs from "../../data/needs.json";
+import resources from "../../data/resources.json";
+import stages from "../../data/stages.json";
+import terrain from "../../data/terrain.json";
+import traits from "../../data/traits.json";
+import type {
+  BuildingDef,
+  EventDef,
+  JobDef,
+  MonsterDef,
+  NeedDef,
+  ResourceDef,
+  StageDef,
+  TerrainDef,
+  TraitDef,
+} from "./types";
+
+export type Config = typeof config;
+
+function by_id<T extends { id: string }>(list: T[]): Map<string, T> {
+  return new Map(list.map((d) => [d.id, d]));
+}
+
+export const CONFIG: Config = config;
+export const NAMES: readonly string[] = names;
+export const TERRAIN = by_id(terrain as unknown as TerrainDef[]);
+export const RESOURCES = by_id(resources as unknown as ResourceDef[]);
+export const BUILDINGS = by_id(buildings as unknown as BuildingDef[]);
+export const JOBS = by_id(jobs as unknown as JobDef[]);
+export const NEEDS = by_id(needs as unknown as NeedDef[]);
+export const TRAITS = by_id(traits as unknown as TraitDef[]);
+export const EVENTS = by_id(events as unknown as EventDef[]);
+export const MONSTERS = by_id(monsters as unknown as MonsterDef[]);
+export const STAGES: readonly StageDef[] = stages as unknown as StageDef[];
+
+export function def<T>(map: Map<string, T>, id: string): T {
+  const d = map.get(id);
+  if (!d) throw new Error(`Unknown content id: ${id}`);
+  return d;
+}
+
+/** Cross-reference check; returns human-readable problems (empty = valid). */
+export function validate_content(): string[] {
+  const errors: string[] = [];
+  const need = (ok: boolean, msg: string) => ok || errors.push(msg);
+  const res_ok = (r: string) => RESOURCES.has(r);
+  const stage_ids = new Set(STAGES.map((s) => s.id));
+
+  for (const t of TERRAIN.values()) {
+    if (t.resource) need(res_ok(t.resource), `${t.id}: unknown resource ${t.resource}`);
+    if (t.depleted_to) need(TERRAIN.has(t.depleted_to), `${t.id}: bad depleted_to`);
+  }
+  for (const b of BUILDINGS.values()) {
+    for (const r of Object.keys(b.cost)) need(res_ok(r), `${b.id}: cost uses ${r}`);
+    for (const r of Object.keys(b.storage ?? {})) need(res_ok(r), `${b.id}: storage ${r}`);
+    for (const j of Object.keys(b.job_slots ?? {})) need(JOBS.has(j), `${b.id}: job ${j}`);
+    for (const n of Object.keys({ ...b.resident_bonus, ...b.global_bonus }))
+      need(NEEDS.has(n), `${b.id}: bonus for unknown need ${n}`);
+    if (b.unlock_stage) need(stage_ids.has(b.unlock_stage), `${b.id}: bad unlock_stage`);
+  }
+  for (const j of JOBS.values()) {
+    if (j.resource) need(res_ok(j.resource), `${j.id}: unknown resource`);
+    if (j.workplace) need(BUILDINGS.has(j.workplace), `${j.id}: unknown workplace`);
+    for (const r of Object.keys(j.outputs ?? {})) need(res_ok(r), `${j.id}: output ${r}`);
+  }
+  for (const j of CONFIG.founders.jobs) need(JOBS.has(j), `config.founders: job ${j}`);
+  for (const r of Object.keys(CONFIG.start_stock)) need(res_ok(r), `config.start_stock: ${r}`);
+  for (const e of EVENTS.values()) {
+    for (const r of Object.keys(e.effects.stock ?? {})) need(res_ok(r), `${e.id}: stock ${r}`);
+    for (const n of Object.keys(e.effects.need_all ?? {})) need(NEEDS.has(n), `${e.id}: ${n}`);
+  }
+  for (const s of STAGES)
+    for (const b of Object.keys(s.requires?.buildings ?? {}))
+      need(BUILDINGS.has(b), `stage ${s.id}: building ${b}`);
+  return errors;
+}

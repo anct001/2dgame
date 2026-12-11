@@ -1,10 +1,12 @@
 // Canvas renderer: reads GameState, draws dots. Never mutates the state.
 import { BUILDINGS, TERRAIN, def } from "../sim/content";
-import { alive, footprint, idx } from "../sim/queries";
+import { alive, footprint, idx, walkable } from "../sim/queries";
 import { is_work_hour } from "../sim/time";
 import { is_frontier } from "../sim/systems/military";
+import { border_contacts } from "../sim/systems/border";
 import type { GameState } from "../sim/types";
 import {
+  BORDER_COLOR,
   BUILDING_COLOR,
   CLEARING_TINT,
   SELECTED_ZONE_TINT,
@@ -70,6 +72,48 @@ function frontier_zones(s: GameState): Set<number> {
     frontier_state = s;
   }
   return frontier;
+}
+
+// Border edges: [x1, y1, x2, y2] pixel segments, rebuilt once per tick (border changes rarely).
+let edges_tick = -1;
+let edges_state: GameState | null = null;
+let edges: number[] = [];
+function border_edges(s: GameState): number[] {
+  if (edges_tick === s.world.tick && edges_state === s) return edges;
+  const w = s.world.width;
+  const raiding = new Set(border_contacts(s).keys());
+  const out: number[] = [];
+  for (let i = 0; i < s.tiles.zone.length; i++) {
+    if (s.zones[s.tiles.zone[i] ?? -1]?.status !== "cleared" || !walkable(s, i)) continue;
+    const x = i % w;
+    const y = (i - x) / w;
+    const side = (nx: number, ny: number) =>
+      nx >= 0 &&
+      ny >= 0 &&
+      nx < w &&
+      ny < s.world.height &&
+      raiding.has(s.tiles.zone[ny * w + nx] ?? -1);
+    if (side(x + 1, y)) out.push((x + 1) * TILE, y * TILE, (x + 1) * TILE, (y + 1) * TILE);
+    if (side(x - 1, y)) out.push(x * TILE, y * TILE, x * TILE, (y + 1) * TILE);
+    if (side(x, y + 1)) out.push(x * TILE, (y + 1) * TILE, (x + 1) * TILE, (y + 1) * TILE);
+    if (side(x, y - 1)) out.push(x * TILE, y * TILE, (x + 1) * TILE, y * TILE);
+  }
+  edges = out;
+  edges_tick = s.world.tick;
+  edges_state = s;
+  return edges;
+}
+
+function draw_border(ctx: CanvasRenderingContext2D, s: GameState): void {
+  const e = border_edges(s);
+  ctx.strokeStyle = BORDER_COLOR;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let k = 0; k < e.length; k += 4) {
+    ctx.moveTo(e[k] ?? 0, e[k + 1] ?? 0);
+    ctx.lineTo(e[k + 2] ?? 0, e[k + 3] ?? 0);
+  }
+  ctx.stroke();
 }
 
 function draw_monsters(ctx: CanvasRenderingContext2D, s: GameState): void {
@@ -165,6 +209,7 @@ export function draw(ctx: CanvasRenderingContext2D, s: GameState, view: ViewStat
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   draw_terrain(ctx, s, view);
+  draw_border(ctx, s);
   draw_monsters(ctx, s);
   draw_buildings(ctx, s, view);
   draw_villagers(ctx, s, view);

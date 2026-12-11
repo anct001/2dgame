@@ -41,6 +41,7 @@ export const RESOURCE_COLOR: Record<string, string> = {
 };
 
 export const MONSTER_COLOR = "#ff3b3b";
+export const BORDER_COLOR = "rgba(255, 90, 90, 0.75)";
 export const DANGER_TINT = "rgba(255, 40, 40, 0.13)";
 export const CLEARING_TINT = "rgba(255, 150, 40, 0.18)";
 export const SELECTED_ZONE_TINT = "rgba(255, 255, 255, 0.07)";

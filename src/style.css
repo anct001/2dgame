@@ -139,3 +139,6 @@ button.build small {
   color: var(--muted);
   font-size: 10px;
 }
+.warn {
+  color: #ff8080;
+}

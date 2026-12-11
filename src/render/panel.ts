@@ -2,6 +2,13 @@
 import { is_unlocked } from "../sim/actions";
 import { available_soldiers, clear_duration_ticks, is_frontier } from "../sim/systems/military";
 import {
+  border_contacts,
+  border_length,
+  daily_raid_risk,
+  defense,
+  raid_strength,
+} from "../sim/systems/border";
+import {
   BUILDINGS,
   CONFIG,
   JOBS,
@@ -48,6 +55,24 @@ function resources(s: GameState): string {
       `<tr><td>${dot(color_of(RESOURCE_COLOR, r.id))}${r.name}</td><td class="num">${n0(s.stock[r.id] ?? 0)}</td><td class="muted">/ ${capacity(s, r.id)}</td></tr>`,
   );
   return `<h3>Stock</h3><table>${rows.join("")}</table>`;
+}
+
+function border(s: GameState): string {
+  const c = border_contacts(s);
+  const strongest = Math.max(
+    0,
+    ...[...c.keys()].map((id) => {
+      const z = s.zones.find((x) => x.id === id);
+      return z ? raid_strength(z) : 0;
+    }),
+  );
+  const def_now = defense(s);
+  const warn = def_now < strongest ? ` <span class="warn">⚠ weak</span>` : "";
+  return `<h3>Border</h3><table>
+    <tr><td>Length</td><td class="num">${border_length(c)} tiles</td></tr>
+    <tr><td>Raid risk</td><td class="num">${Math.round(daily_raid_risk(c) * 100)}% / day</td></tr>
+    <tr><td>Defense</td><td class="num">${def_now} vs ${strongest}${warn}</td></tr></table>
+    <div class="muted">Guards (Soldiers at home) and watchtowers add defense.</div>`;
 }
 
 function population(s: GameState): string {
@@ -148,6 +173,7 @@ export function render_panel(s: GameState, view: ViewState, speed: number, msg: 
     msg ? `<div class="msg">${esc(msg)}</div>` : "",
     resources(s),
     population(s),
+    border(s),
     jobs(s),
     build_menu(s, view),
     selection(s, view),

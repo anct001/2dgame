@@ -1,0 +1,49 @@
+{
+  "seasons": {
+    "spring": "climate:spring_season",
+    "summer": "climate:summer",
+    "autumn": "climate:autumn",
+    "winter": "climate:winter"
+  },
+  "codex_seasons": {
+    "spring_season": "spring",
+    "summer": "summer",
+    "autumn": "autumn",
+    "winter": "winter"
+  },
+  "codex_terrain": { "sand": "terrain.sand" },
+  "terrain": {
+    "terrain.bush": "plant:berry_bush",
+    "terrain.meadow": "plant:herb",
+    "terrain.forest": "plant:tree",
+    "terrain.rock": "mineral:boulder",
+    "terrain.ore": "mineral:ore_vein",
+    "terrain.driftwood": "object:driftwood",
+    "terrain.wreck": "object:shipwreck",
+    "terrain.fish": "creature:fish_school"
+  },
+  "jobs": {
+    "job.forager": "plant:berry_bush",
+    "job.herbalist": "plant:herb",
+    "job.woodcutter": "plant:tree",
+    "job.quarrier": "mineral:boulder",
+    "job.miner": "mineral:ore_vein",
+    "job.salvager": "object:shipwreck",
+    "job.fisher": "creature:fish_school"
+  },
+  "resources": {
+    "res.berries": "item:berries",
+    "res.herbs": "item:herb",
+    "res.fish": "item:fish"
+  },
+  "events": {
+    "event.storm": "climate:storm",
+    "event.drought": "climate:drought"
+  },
+  "tool_speed": {
+    "interaction": "i23",
+    "methods": ["chop", "mine"],
+    "items": ["item.stone_axe", "item.stone_pick"]
+  },
+  "wreck_pieces": "object:shipwreck"
+}

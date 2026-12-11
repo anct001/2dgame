@@ -55,6 +55,7 @@ describe("zone clearing", () => {
 
   it("opens the cleared zone for building", () => {
     const s = new_game(44);
+    s.stock["res.wreck_debris"] = 10; // salvaged from the wreck
     const z = easiest_frontier(s);
     const tile = s.tiles.zone.findIndex(
       (zid, i) =>

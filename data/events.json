@@ -1,13 +1,5 @@
 [
   {
-    "id": "event.wreck_salvage",
-    "chance": 0.25,
-    "conditions": { "max_day": 15 },
-    "effects": { "stock": { "res.wreck_debris": [2, 4] } },
-    "text": "The tide washes more wreckage ashore.",
-    "importance": 1
-  },
-  {
     "id": "event.survivor_found",
     "chance": 0.2,
     "conditions": { "min_free_housing": 1, "min_satisfaction": 55 },

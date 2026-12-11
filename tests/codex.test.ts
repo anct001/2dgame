@@ -1,6 +1,10 @@
 // Rules taken from the world codex (seasons, storms, bush fruiting, spoilage).
 import { describe, expect, it } from "vitest";
-import { CONFIG } from "../src/sim/content";
+import codex from "../codex/data/codex.json";
+import { CONFIG, ITEMS, JOBS, TERRAIN, def } from "../src/sim/content";
+import { alive } from "../src/sim/queries";
+import { run } from "../src/sim/sim";
+import { acting_job } from "../src/sim/systems/work";
 import { food_daily } from "../src/sim/food";
 import { new_game } from "../src/sim/sim";
 import { daily_system } from "../src/sim/systems/daily";
@@ -49,5 +53,75 @@ describe("codex rules", () => {
     food_daily(s);
     expect(s.stock["res.berries"]).toBeLessThan(30 * 0.75);
     expect(s.stock["res.herbs"]).toBeCloseTo(9, 0);
+  });
+});
+
+interface Ent {
+  kind: string;
+  id: string;
+  props?: Record<string, unknown>;
+  harvest?: { drops?: { qty: number }[]; uses?: number; ticks?: number }[];
+  growth?: { regrow_days?: number };
+}
+const entity = (key: string): Ent | undefined =>
+  (codex.entities as Ent[]).find((e) => `${e.kind}:${e.id}` === key);
+
+describe("codex overlay", () => {
+  it("game numbers come from the codex file", () => {
+    const bush = entity("plant:berry_bush")!.harvest![0]!;
+    expect(def(TERRAIN, "terrain.bush").amount).toBe(bush.drops![0]!.qty * bush.uses!);
+    expect(def(JOBS, "job.forager").rate).toBeCloseTo(bush.drops![0]!.qty / bush.ticks!);
+    const wreck = entity("object:shipwreck")!.harvest![0]!;
+    expect(def(TERRAIN, "terrain.wreck").amount).toBe(wreck.drops![0]!.qty * wreck.uses!);
+    const fish = entity("creature:fish_school")!;
+    expect(def(TERRAIN, "terrain.fish").regen_per_day).toBeCloseTo(12 / fish.growth!.regrow_days!);
+    expect(CONFIG.time.days_per_season).toBe(entity("climate:summer")!.props!.season_days);
+    expect(def(ITEMS, "item.stone_axe").work_mult).toBe(2);
+  });
+});
+
+describe("landing coast", () => {
+  it("4-8 wreck pieces on the beach near camp and 4-8 fish schools beside the sand", () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const s = new_game(seed);
+      const wreck = count(s, "terrain.wreck");
+      expect(wreck).toBeGreaterThanOrEqual(4);
+      expect(wreck).toBeLessThanOrEqual(8);
+      const fish = count(s, "terrain.fish");
+      expect(fish).toBeGreaterThanOrEqual(4);
+      expect(fish).toBeLessThanOrEqual(8);
+      expect(s.stock["res.wreck_debris"] ?? 0).toBe(0);
+    }
+  });
+
+  it("salvagers strip the wreck, then forage; it never comes back", () => {
+    const s = new_game(11);
+    const v = alive(s).find((x) => x.job_id === "job.salvager")!;
+    expect(acting_job(v, s)?.id).toBe("job.salvager");
+    run(s, DAY * 2);
+    expect(s.stock["res.wreck_debris"] ?? 0).toBeGreaterThan(3);
+    s.tiles.resource.forEach((_, i) => {
+      if (s.tiles.terrain[i] === "terrain.wreck") s.tiles.resource[i] = 0;
+    });
+    expect(acting_job(v, s)?.id).toBe("job.forager");
+  });
+
+  it("fishers need a rod; with one they bring in fish", () => {
+    const s = new_game(12);
+    for (const x of alive(s)) x.job_id = null;
+    const v = alive(s)[0]!;
+    v.job_id = "job.fisher";
+    expect(acting_job(v, s)?.id).toBe("job.forager");
+    s.items.push({
+      id: s.world.next_id++,
+      def_id: "item.fishing_rod",
+      quality: 1,
+      owner_villager_id: v.id,
+      made_tick: 0,
+      durability: 240,
+    });
+    expect(acting_job(v, s)?.id).toBe("job.fisher");
+    run(s, DAY * 2);
+    expect(s.progress.counters["gathered.res.fish"] ?? 0).toBeGreaterThan(5); // some got eaten
   });
 });

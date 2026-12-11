@@ -8,7 +8,7 @@ import type { GameState } from "../sim/types";
 function workshop_note(s: GameState): string {
   const pop = alive(s);
   const has_shop = s.buildings.some((b) => b.def_id === "building.workshop");
-  if (!has_shop) return `<div class="muted">Build a Carpentry to make tools (+25% work speed).</div>`;
+  if (!has_shop) return `<div class="muted">Build a Carpentry to make tools (faster work; fishing needs a rod).</div>`;
   if (!pop.some((v) => v.job_id === "job.carpenter"))
     return `<div class="warn">Carpentry has no carpenter.</div>`;
   const missing = craft_shortfall(s, "building.workshop").map((r) => def(RESOURCES, r).name);

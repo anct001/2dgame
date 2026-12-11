@@ -12,6 +12,7 @@ import stages from "../../data/stages.json";
 import techs from "../../data/techs.json";
 import terrain from "../../data/terrain.json";
 import traits from "../../data/traits.json";
+import { CODEX_PROBLEMS, apply_codex } from "./codex";
 import type {
   BuildingDef,
   CropDef,
@@ -48,6 +49,8 @@ export const MONSTERS = by_id(monsters as unknown as MonsterDef[]);
 export const ITEMS = by_id(items as unknown as ItemDef[]);
 export const STAGES: readonly StageDef[] = stages as unknown as StageDef[];
 
+apply_codex({ config: CONFIG, terrain: TERRAIN, resources: RESOURCES, jobs: JOBS, events: EVENTS, items: ITEMS });
+
 export function def<T>(map: Map<string, T>, id: string): T {
   const d = map.get(id);
   if (!d) throw new Error(`Unknown content id: ${id}`);
@@ -58,6 +61,7 @@ export function def<T>(map: Map<string, T>, id: string): T {
 export function validate_content(): string[] {
   const errors: string[] = [];
   const need = (ok: boolean, msg: string) => ok || errors.push(msg);
+  errors.push(...CODEX_PROBLEMS);
   const res_ok = (r: string) => RESOURCES.has(r);
   const stage_ids = new Set(STAGES.map((s) => s.id));
 
@@ -89,7 +93,7 @@ export function validate_content(): string[] {
     for (const r of Object.keys(it.cost)) need(res_ok(r), `${it.id}: cost uses ${r}`);
     need(BUILDINGS.has(it.workshop), `${it.id}: unknown workshop ${it.workshop}`);
     if (it.kind === "tool") {
-      need((it.durability ?? 0) > 0 && (it.work_mult ?? 0) > 1, `${it.id}: tool needs durability, work_mult`);
+      need((it.durability ?? 0) > 0 && (it.work_mult ?? 0) >= 1, `${it.id}: tool needs durability, work_mult`);
       for (const j of it.jobs ?? []) need(JOBS.has(j), `${it.id}: unknown job ${j}`);
     } else need((it.power ?? 0) > 0, `${it.id}: weapon needs power`);
   }

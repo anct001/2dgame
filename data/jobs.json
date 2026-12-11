@@ -35,6 +35,23 @@
     "rate": 0.0625
   },
   {
+    "id": "job.salvager",
+    "name": "Salvager",
+    "kind": "gather",
+    "resource": "res.wreck_debris",
+    "rate": 0.3,
+    "fallback": "job.forager"
+  },
+  {
+    "id": "job.fisher",
+    "name": "Fisher",
+    "kind": "gather",
+    "resource": "res.fish",
+    "rate": 0.333,
+    "requires_tool": true,
+    "fallback": "job.forager"
+  },
+  {
     "id": "job.builder",
     "name": "Builder",
     "kind": "build",

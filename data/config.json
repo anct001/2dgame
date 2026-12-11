@@ -29,7 +29,7 @@
     "age_years": [18, 50],
     "jobs": [
       "job.forager",
-      "job.forager",
+      "job.salvager",
       "job.woodcutter",
       "job.woodcutter",
       "job.builder",
@@ -42,8 +42,10 @@
     "res.berries": 10,
     "res.grain": 120,
     "res.wood": 6,
-    "res.wreck_debris": 20
+    "res.wreck_debris": 0
   },
+  "wreck": { "pieces": [4, 8] },
+  "fish": { "schools": [4, 8] },
   "reinfest": {
     "grace_days": 15,
     "chance_per_day": 0.04,

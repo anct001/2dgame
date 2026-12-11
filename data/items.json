@@ -96,6 +96,18 @@
     "work_ticks": 4
   },
   {
+    "id": "item.fishing_rod",
+    "name": "Fishing rod",
+    "kind": "tool",
+    "jobs": ["job.fisher"],
+    "tier": 1,
+    "work_mult": 1.0,
+    "durability": 240,
+    "workshop": "building.workshop",
+    "cost": { "res.wood": 2 },
+    "work_ticks": 4
+  },
+  {
     "id": "item.iron_axe",
     "name": "Iron axe",
     "kind": "tool",

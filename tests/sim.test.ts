@@ -116,6 +116,7 @@ describe("actions", () => {
 
   it("rejects locked, unaffordable or blocked placements", () => {
     const s = new_game(22);
+    s.stock["res.wreck_debris"] = 10; // salvaged from the wreck
     const [x, y] = find_spot(s, "building.tent");
     expect(check_placement(s, "building.house", x, y).ok).toBe(false); // locked until village
     s.stock["res.wreck_debris"] = 0;
@@ -129,7 +130,7 @@ describe("actions", () => {
     expect(change_job_count(s, "job.forager", 1).ok).toBe(false); // nobody idle
     expect(change_job_count(s, "job.quarrier", -1).ok).toBe(true);
     expect(change_job_count(s, "job.forager", 1).ok).toBe(true);
-    expect(alive(s).filter((v) => v.job_id === "job.forager")).toHaveLength(3);
+    expect(alive(s).filter((v) => v.job_id === "job.forager")).toHaveLength(2);
   });
 });
 

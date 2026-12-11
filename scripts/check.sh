@@ -48,5 +48,8 @@ if [ -f Cargo.toml ]; then
   step "cargo test" cargo test -q
 fi
 
+# World codex mirror: warn (never fail) when local edits are not yet published to the artifact.
+[ -f scripts/codex_sync.py ] && python3 scripts/codex_sync.py
+
 [ $ran -eq 0 ] && echo "check.sh: no stack detected yet — nothing to verify."
 exit $fail

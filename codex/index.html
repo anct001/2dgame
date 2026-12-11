@@ -1,0 +1,650 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+<meta charset="utf-8">
+<title>Bách khoa vùng đất mới</title>
+<meta name="claude:search" content="Bách khoa dữ liệu thế giới cho một game xây làng fantasy: cây phân loại nằm ngang mở rộng được gồm môi trường, thực vật, sinh vật, khoáng sản và vật phẩm. Bấm từng loài để xem thuộc tính, phân bố và tác động lên nhau; dữ liệu có cấu trúc cho game và agent đọc thẳng, kèm từ điển trường; thêm, sửa, xóa rồi lưu, nhập hoặc xuất file JSON. Giống một codex hay wiki thiết kế game kèm trình soạn dữ liệu.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* VOICE everyday reference tool, a game designer's field guide
+   IDEA a naturalist's codex: a phylogeny tree of everything in the land, each leaf a specimen card
+   PICTURE the horizontal tree itself, kind-coloured leaves, related branches lighting up; on the rules tab a terrain cross-section
+   COLOUR white ground, deep forest band, one colour per kind of thing (earth, leaf, blood, slate, sea, violet)
+   TYPE Be Vietnam Pro 700 + Be Vietnam Pro, JetBrains Mono for ids
+   LAYOUT laptop: band with title and counts, tabs, tree left and sticky card right; phone: tree scrolls sideways, card below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101512);--bg2:light-dark(#f2f4f1,#18201c);--ink:light-dark(#15201b,#e6ece8);--soft:light-dark(#55625b,#a3b1a9);--line:light-dark(#d3dad5,#2d3a33);--band:light-dark(#173b2e,#0c2219);--bandink:#eef5f0;--acc:light-dark(#c8541c,#f08a4b);--sel:light-dark(#173b2e,#9fe0bd);--warn:light-dark(#a15c00,#f2b24c);--bad:light-dark(#b42318,#ff8a80);--ok:light-dark(#22783f,#7dd89a);
+--k-terrain:light-dark(#8a6a3f,#c9a46e);--k-feature:light-dark(#6b5b95,#b2a3dd);--k-climate:light-dark(#2e7fa8,#7cc3e8);--k-object:light-dark(#a8741f,#e2b45c);--k-plant:light-dark(#2f8a4e,#73cf8f);--k-creature:light-dark(#c2452d,#f08a72);--k-mineral:light-dark(#56636e,#aab7c2);--k-item:light-dark(#7a4fa0,#c39be6);--cave:light-dark(#1d2327,#05080a);--pine:light-dark(#1f6b3a,#4fae6d);--apple:light-dark(#5a9a3a,#8fd16a);--mon:light-dark(#0d2a3a,#b7dff0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.sub{margin:6px 0 0;color:#b9d2c4;font-size:14px}
+.counts{display:flex;gap:20px;flex-wrap:wrap}
+.counts div{display:flex;flex-direction:column}
+.counts b{font-size:24px;font-weight:700;line-height:1.1}
+.counts span{font-size:12.5px;color:#b9d2c4}
+@media(max-width:600px){.counts{gap:14px}.counts b{font-size:19px}}
+nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav a{flex:none;color:#cfe2d7;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap;font-weight:500}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a .badge{margin-left:6px}
+.savebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 12px;cursor:pointer;font-size:14px;font-weight:500;min-height:36px}
+.btn:hover{border-color:var(--soft)}
+.btn:focus-visible,.nd:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.bad{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+header .btn{background:transparent;color:var(--bandink);border-color:#4d7563}
+header .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.msg{font-size:13px;color:#cfe2d7}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--bg2);color:var(--soft);vertical-align:2px}
+main{padding-block:20px 48px}
+.view[hidden]{display:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input[type=search]{flex:1 1 220px;max-width:340px;border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:var(--bg);font-size:16px}
+.tools select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg);font-size:14px;min-height:38px}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-bottom:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.split{display:grid;gap:20px}
+@media(min-width:1000px){.split{grid-template-columns:minmax(0,1fr) 390px;align-items:start}}
+.treewrap{overflow:auto;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg);max-height:max(520px,calc(100svh - 230px))}
+.br{display:flex;align-items:flex-start}
+.kids{display:flex;flex-direction:column;gap:6px;position:relative;margin-left:22px;padding-left:22px}
+.kids::before{content:"";position:absolute;left:0;top:17px;bottom:0;border-left:2px solid var(--line)}
+.kids::after{content:"";position:absolute;left:-22px;top:17px;width:22px;border-top:2px solid var(--line)}
+.kids>.br{position:relative}
+.kids>.br::before{content:"";position:absolute;left:-22px;top:17px;width:22px;border-top:2px solid var(--line)}
+.kids>.br:last-child::after{content:"";position:absolute;left:-24px;top:19px;bottom:0;width:6px;background:var(--bg)}
+.br>.nd,.br>.kids{flex:none}
+.nd{height:35px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 11px;cursor:pointer;font-size:14px;position:relative;z-index:1}
+.nd.cat{font-weight:600;background:var(--bg2)}
+.nd.root{background:var(--band);color:var(--bandink);border-color:var(--band)}
+.nd .tw{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font-size:13px;line-height:1;opacity:.7}
+.nd .cnt{font-size:12px;color:var(--soft);font-weight:500}
+.nd.root .cnt{color:#b9d2c4}
+.nd.leaf i{width:10px;height:10px;border-radius:50%;background:var(--kc)}
+.nd.leaf{border-left:4px solid var(--kc)}
+.nd em{font-style:normal;font-size:11px;color:var(--warn);font-weight:600}
+.nd.sel{outline:2.5px solid var(--sel);outline-offset:1px}
+.nd.rel{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc)}
+.nd.dim{opacity:.35}
+.k-terrain{--kc:var(--k-terrain)}.k-feature{--kc:var(--k-feature)}.k-climate{--kc:var(--k-climate)}.k-object{--kc:var(--k-object)}.k-plant{--kc:var(--k-plant)}.k-creature{--kc:var(--k-creature)}.k-mineral{--kc:var(--k-mineral)}.k-item{--kc:var(--k-item)}
+.panel{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--bg)}
+@media(min-width:1000px){.panel{position:sticky;top:12px;max-height:calc(100svh - 24px);overflow:auto}}
+.panel h2{font-size:26px;line-height:1.1;letter-spacing:-.02em;margin:4px 0 6px}
+.kindline{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
+.kindline i{width:12px;height:12px;border-radius:50%;background:var(--kc)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px}
+.path{font-size:13px;color:var(--soft);margin:2px 0 10px}
+.desc{margin:10px 0 14px}
+.panel h3{font-size:13.5px;margin:18px 0 6px;color:var(--soft);font-weight:600}
+dl.kv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:5px 12px;margin:0;font-size:14px}
+dl.kv dt{color:var(--soft)}dl.kv dt small{display:block;font-size:11.5px;opacity:.75}
+.rule{display:block;margin-top:4px;font-size:11.5px;color:var(--soft);background:none;padding:0}dl.kv dd{margin:0;font-weight:500}
+.pips{display:inline-flex;gap:3px;vertical-align:-1px;margin-right:6px}
+.pips span{width:9px;height:9px;border-radius:2px;background:var(--line)}
+.pips span.f{background:var(--ink)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:1px 9px}
+.links{display:flex;flex-direction:column;gap:7px}
+.lk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;font-size:14px;text-align:left;border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:8px 10px;cursor:pointer;width:100%}
+.lk:hover{border-color:var(--acc)}
+.lk b{font-weight:600}.lk small{display:block;color:var(--soft);font-size:12.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:8px;padding:2px 8px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap;cursor:pointer}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--kc,var(--soft))}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.empty{color:var(--soft)}
+.empty p{margin:0 0 10px}
+form.ed{display:grid;gap:10px}
+form.ed label{display:grid;gap:3px;font-size:13px;color:var(--soft);font-weight:500}
+form.ed input,form.ed select,form.ed textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--bg);font-size:16px;color:var(--ink)}
+form.ed textarea{min-height:76px;resize:vertical}
+form.ed .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+form.ed .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
+form.ed fieldset{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px}
+form.ed legend{font-size:13px;font-weight:600;color:var(--soft);padding:0 4px}
+.err{color:var(--bad);font-size:13px;min-height:1em}
+.ilist{display:flex;flex-direction:column;gap:22px}
+.igroup h3{font-size:18px;margin:0 0 8px}
+.irow{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) minmax(0,200px) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0}
+.irow .fx{font-size:14px}.irow .fx small{display:block;color:var(--soft);font-size:12.5px}
+.irow .ar{color:var(--acc);font-weight:700;margin-right:4px}
+.irow .rowacts{display:flex;gap:4px}
+.mini{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:3px 8px;font-size:12.5px;cursor:pointer;min-height:30px}
+@media(max-width:720px){.irow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.irow .fx{grid-column:1/-1;order:3}.irow .rowacts{grid-column:1/-1;order:4}}
+.box{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:22px}
+.fig{position:relative;height:320px;border-radius:14px;overflow:hidden;background:light-dark(#e9f1f4,#13222a);margin-bottom:22px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:light-dark(#e9f1f4,#13222a);stroke-width:4px}
+.steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));counter-reset:s;margin:0 0 22px;padding:0;list-style:none}
+.steps li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 52px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--band);color:var(--bandink);display:grid;place-items:center;font-weight:700;font-size:13px}
+.steps b{display:block;margin-bottom:2px}
+.steps span{font-size:14px;color:var(--soft)}
+.checks{margin:0;padding-left:20px}
+.checks li{margin-bottom:4px}
+h2.sec{font-size:22px;letter-spacing:-.01em;margin:6px 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--soft);font-weight:600;border-bottom:2px solid var(--line);padding:7px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft);font-size:12px}}
+.grid2{display:grid;gap:20px}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.vlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.vlist li{padding:6px 10px;border-radius:8px;background:var(--bg2);border-left:4px solid var(--soft)}
+.vlist li.e{border-color:var(--bad)}.vlist li.w{border-color:var(--warn)}.vlist li.o{border-color:var(--ok)}
+textarea.json{width:100%;min-height:220px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg2);font:12.5px/1.45 'JetBrains Mono',monospace;color:var(--ink)}
+.note{font-size:13px;color:var(--soft)}
+ol.sync{padding-left:20px;margin:0}ol.sync li{margin-bottom:8px}
+code{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--bg2);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+</style>
+
+<header class="pad">
+  <div class="top">
+    <div>
+      <h1>Bách khoa vùng đất mới</h1>
+      <p class="sub">Mọi thứ trong thế giới game, quan hệ và luật phân bố của chúng</p>
+    </div>
+    <div class="counts" id="counts"></div>
+  </div>
+  <div class="top" style="margin-top:14px">
+    <div class="savebar">
+      <button class="btn pri" id="saveBtn" disabled>Lưu thay đổi</button>
+      <button class="btn" id="revertBtn" disabled>Bỏ thay đổi</button>
+      <span class="msg" id="saveMsg">Chưa có thay đổi</span>
+    </div>
+  </div>
+  <nav id="nav">
+    <a href="#cay" data-v="cay">Cây phân loại</a>
+    <a href="#tacdong" data-v="tacdong">Tác động</a>
+    <a href="#quyluat" data-v="quyluat">Quy luật thế giới</a>
+    <a href="#dulieu" data-v="dulieu">Dữ liệu <span class="badge" id="vbadge"></span></a>
+  </nav>
+</header>
+
+<main class="pad">
+  <section class="view" id="v-cay">
+    <div class="tools">
+      <input type="search" id="q" placeholder="Tìm theo tên, id hoặc thẻ">
+      <select id="fLayer" aria-label="Lọc theo lớp"><option value="9">Mọi lớp</option><option value="1">Chỉ lớp 1 (bản v1)</option><option value="2">Lớp 1 đến 2</option><option value="3">Lớp 1 đến 3</option></select>
+      <select id="fDraft" aria-label="Lọc nháp"><option value="all">Cả nháp và đã duyệt</option><option value="ok">Chỉ đã duyệt</option><option value="draft">Chỉ nháp</option></select>
+      <button class="btn" id="expandAll">Mở tất cả</button>
+      <button class="btn" id="collapseAll">Thu gọn</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="split">
+      <div class="treewrap" id="tree"></div>
+      <aside class="panel" id="panel"></aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-tacdong" hidden>
+    <div class="tools">
+      <input type="search" id="iq" placeholder="Tìm tác động">
+      <select id="iKind" aria-label="Lọc theo loại tác động"></select>
+      <button class="btn pri" id="addInter">Thêm tác động</button>
+    </div>
+    <div id="iform"></div>
+    <div class="ilist" id="ilist"></div>
+  </section>
+
+  <section class="view" id="v-quyluat" hidden>
+    <div class="fig" id="xsec" role="img" aria-label="Mặt cắt địa hình từ dãy núi xuống biển, cho thấy nơi quặng, hang, rừng, sông và bãi cát xuất hiện"><svg></svg></div>
+    <h2 class="sec">Quy trình sinh thế giới</h2>
+    <ol class="steps" id="steps"></ol>
+    <div class="box"><h2 class="sec" style="margin-top:0">Kiểm tra sau khi sinh</h2><ul class="checks" id="checks"></ul></div>
+    <h2 class="sec">Luật phân bố từng loài</h2>
+    <div class="scroll"><table class="stack" id="distTable"></table></div>
+  </section>
+
+  <section class="view" id="v-dulieu" hidden>
+    <div class="grid2">
+      <div>
+        <h2 class="sec">Kiểm tra dữ liệu</h2>
+        <ul class="vlist" id="vlist"></ul>
+      </div>
+      <div>
+        <h2 class="sec">Xuất và nhập</h2>
+        <div class="box">
+          <div class="tools"><button class="btn pri" id="exportBtn">Tải codex.json</button><button class="btn" id="showJson">Xem JSON</button></div>
+          <p class="note" id="exportMsg">File này giống hệt <code>data/codex.json</code> trong trang và trong dự án.</p>
+          <textarea class="json" id="jsonOut" readonly hidden aria-label="JSON hiện tại"></textarea>
+        </div>
+        <div class="box">
+          <label class="note" for="fileIn">Nhập từ file JSON hoặc dán vào ô dưới</label>
+          <div class="tools" style="margin-top:6px"><input type="file" id="fileIn" accept=".json,application/json"></div>
+          <textarea class="json" id="jsonIn" placeholder="Dán nội dung codex.json vào đây" aria-label="JSON để nhập"></textarea>
+          <div class="tools" style="margin-top:8px"><button class="btn" id="importBtn">Thay dữ liệu bằng nội dung này</button></div>
+          <p class="err" id="importMsg"></p>
+        </div>
+        <h2 class="sec">Từ điển trường</h2>
+        <p class="note">Mỗi trường có giá trị máy đọc được. Trang sinh câu chữ cho người đọc từ các giá trị này; riêng <code>name</code>, <code>desc</code>, <code>note</code>, <code>cond</code>, <code>effect</code> là chữ viết tay và game bỏ qua.</p>
+        <div class="scroll"><table class="stack" id="fieldDict"></table></div>
+        <div class="box" style="margin-top:14px"><h3 style="margin:0 0 8px;font-size:15px">Danh sách giá trị cố định</h3><div id="enumDict"></div></div>
+        <h2 class="sec">Đồng bộ với dự án</h2>
+        <ol class="sync">
+          <li>Dữ liệu nằm ở file <code>data/codex.json</code> của trang này. Claude đọc và sửa thẳng file đó, rồi trang hiện bản mới.</li>
+          <li>Trong dự án, đặt cùng file ở <code>data/codex.json</code>. Agent sửa dự án thì nhập lại vào đây; sửa ở đây thì bấm Lưu rồi tải về thả vào dự án.</li>
+          <li>Khóa duy nhất của mỗi thực thể là <code>kind:id</code>. Tác động trỏ tới thực thể bằng khóa đó, hoặc tới cả nhóm bằng <code>cat:id_nhóm</code>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const KINDS={terrain:'Địa hình',feature:'Địa mạo',climate:'Khí hậu',object:'Vật thể',plant:'Thực vật',creature:'Sinh vật',mineral:'Khoáng sản',item:'Vật phẩm'};
+const DEFS=['TerrainDef','EntityDef','ItemDef','ToolDef','SeasonDef','WeatherDef','AnimalDef','MonsterDef','SeaMonster'];
+const BLK={props:'Thuộc tính',harvest:'Thu hoạch',growth:'Sinh trưởng',seasons:'Mùa',habitat:'Môi trường sống',spawn:'Phân bố (danh sách luật)'};
+const EN=()=>S?.meta?.enums||{};
+const lab=(g,v)=>EN()[g]?.[v]??v;
+const rg=r=>Array.isArray(r)?(r[0]===r[1]?String(r[0]):r[0]+'–'+r[1]):String(r);
+const nameOf=k=>{if(typeof k!=='string')return String(k);if(k.startsWith('cat:'))return CAT[k.slice(4)]?.name||k;return BY[k]?.name||k};
+const itemName=id=>BY['item:'+id]?.name||id;
+const terrName=id=>BY['terrain:'+id]?.name||id;
+const yes=b=>b?'Có':'Không';
+const dlist=rows=>`<dl class="kv">${rows.map(([l,k,v])=>`<dt>${esc(l)}<small class="mono">${esc(k)}</small></dt><dd>${v}</dd>`).join('')}</dl>`;
+const toolsTxt=t=>t&&t.length?t.map(x=>esc(itemName(x))).join(' hoặc '):'Tay';
+const moistWord=([a,b])=>{const w=x=>x<0.35?'khô':x<=0.65?'vừa':'ẩm';return w(a)===w(b===1?0.99:b)?w(a):w(a)+' đến '+w(b===1?0.99:b)};
+function propRows(p={}){const r=[];for(const[k,v]of Object.entries(p||{})){let l=k,t;
+  switch(k){case'walkable':l='Đi được';t=yes(v);break;case'buildable':l='Xây được';t=yes(v);break;
+  case'move_cost':l='Chi phí di chuyển';t=v==null?'Không đi qua được':esc(v)+' tick mỗi ô';break;
+  case'fertility':l='Màu mỡ ban đầu';t=esc(v)+' trên 1';break;
+  case'dig':l='Đào ra';t=`${esc(itemName(v.item))}${v.ticks?' · '+esc(v.ticks)+' tick':''} · ${toolsTxt(v.tools)}`;break;
+  case'hardness':l='Độ cứng';t=pips(v,'hardness');break;case'danger':l='Mức nguy hiểm';t=pips(v,'danger');break;
+  case'hp':l='Máu';t=esc(v);break;case'damage':l='Sát thương';t=esc(v);break;
+  case'stack':l='Xếp chồng tối đa';t=esc(v);break;case'spoil_ticks':l='Hỏng sau';t=v?esc(v)+' tick':'Không hỏng';break;
+  case'needs_container':l='Cần vật chứa';t=yes(v);break;case'durability':l='Độ bền';t=esc(v)+' lần dùng';break;
+  case'recipe':l='Công thức';t=v.map(x=>esc(x.qty+' '+itemName(x.item))).join(' + ');break;
+  case'season_days':l='Độ dài mùa';t=esc(v)+' ngày';break;case'growth_mult':l='Hệ số sinh trưởng';t='×'+esc(v);break;
+  case'duration_days':l='Kéo dài';t=esc(v)+' ngày';break;
+  case'occurs':l='Khi nào xảy ra';t=(v.seasons||[]).map(s=>esc(lab('season',s))).join(', ')+' · '+esc(v.per_season)+' lần mỗi mùa';break;
+  case'tool_power':l='Sức công cụ';t=esc(v);break;case'slope':l='Độ dốc';t=esc(lab('slope_word',v));break;case'speed':l='Tốc độ';t=esc(lab('speed',v));break;
+  default:t=esc(JSON.stringify(v))}r.push([l,k,t])}return r}
+function harvestRows(hs){if(!hs)return[];const arr=Array.isArray(hs)?hs:[hs];const r=[];
+  arr.forEach((h,i)=>{const pre=arr.length>1?(i+1)+'. ':'';
+  r.push([pre+'Cách thu','method',esc(lab('method',h.method||''))]);
+  if(h.drops)r.push(['Thu mỗi lần','drops',h.drops.map(d=>esc(d.qty+' '+itemName(d.item))).join(', ')]);
+  if(h.uses)r.push(['Số lần thu','uses',esc(h.uses)]);if(h.ticks)r.push(['Tick mỗi lần','ticks',esc(h.ticks)]);
+  if(h.tools)r.push(['Công cụ','tools',toolsTxt(h.tools)+(h.hand_mult?', tay thì chậm ×'+esc(h.hand_mult):'')]);});return r}
+function growthRows(g,s){const r=[];if(g){if(g.days)r.push(['Lớn trong','growth.days',esc(g.days)+' ngày']);if(g.stages)r.push(['Giai đoạn','growth.stages',g.stages.map(esc).join(' → ')]);if(g.regrow_days)r.push(['Mọc lại sau','growth.regrow_days',esc(g.regrow_days)+' ngày'])}
+  const SL={active:'Hoạt động',fruit:'Ra quả',harvest:'Thu hoạch'};if(s)Object.entries(s).forEach(([k,v])=>r.push([SL[k]||k,'seasons.'+k,v.map(x=>esc(lab('season',x))).join(', ')]));return r}
+function habitatRows(h){if(!h)return[];const r=[],B=S.meta?.elevation_bands||{};
+  if(h.on)r.push(['Trên địa hình','on',h.on.map(t=>esc(terrName(t))).join(', ')]);
+  if(h.elevation)r.push(['Độ cao','elevation',h.elevation.map(b=>esc(lab('elevation',b))+(B[b]?` <span class="note">${esc(rg(B[b]))}</span>`:'')).join(', ')]);
+  if(h.moisture)r.push(['Độ ẩm','moisture',esc(rg(h.moisture))+' · '+esc(moistWord(h.moisture))]);
+  if(h.slope)r.push(['Độ dốc','slope',esc(rg(h.slope))]);if(h.water)r.push(['Loại nước','water',esc(lab('water',h.water))]);return r}
+function condText(r){const p=[];
+  if(r.near?.length)p.push('cách '+r.near.map(n=>esc(nameOf(n.to))+(n.within?' ≤ '+n.within+' ô':' (ngay trên hoặc kề)')).join(' hoặc '));
+  if(r.far?.length)p.push('xa '+r.far.map(n=>esc(nameOf(n.to))+' ≥ '+n.min+' ô').join(', '));
+  if(r.host)p.push('bám '+esc(nameOf(r.host.to))+(r.host.edge_only?', chỉ cây ở rìa':'')+(r.host.under_canopy?', dưới tán':'')+(r.host.max_share?', tối đa '+Math.round(r.host.max_share*100)+'% cây chủ':''));
+  if(r.zone_danger)p.push('trong vùng nguy hiểm mức '+esc(rg(r.zone_danger)));
+  return p.join('; ')}
+function spawnRows(r){const o=[];
+  o.push(['Kiểu nhóm','pattern',esc(lab('pattern',r.pattern))]);
+  if(r.group)o.push(['Cỡ nhóm','group',esc(rg(r.group))+' '+esc(r.unit||'')]);
+  if(r.near?.length)o.push(['Gần một trong','near',r.near.map(n=>chipFor(n.to)+` ≤ ${esc(n.within)} ô`).join(' ')]);
+  if(r.far?.length)o.push(['Xa tất cả','far',r.far.map(n=>chipFor(n.to)+` ≥ ${esc(n.min)} ô`).join(' ')]);
+  if(r.host)o.push(['Bám vào','host',chipFor(r.host.to)+(r.host.edge_only?' · chỉ cây ở rìa':'')+(r.host.under_canopy?' · dưới tán':'')+(r.host.max_share?` · tối đa ${Math.round(r.host.max_share*100)}%`:'')]);
+  if(r.zone_danger)o.push(['Vùng nguy hiểm','zone_danger','mức '+esc(rg(r.zone_danger))]);
+  if(r.per_map)o.push(['Mỗi bản đồ','per_map',esc(rg(r.per_map))+' nhóm']);
+  if(r.rarity)o.push(['Độ hiếm','rarity',esc(lab('rarity',r.rarity))]);
+  if(r.outside){const x=r.outside;o.push(['Ngoài vùng chính','outside',[x.rarity&&esc(lab('rarity',x.rarity)),x.group&&'nhóm '+esc(rg(x.group)),x.on&&'trên '+x.on.map(t=>esc(terrName(t))).join(', '),x.elevation&&'độ cao '+x.elevation.map(b=>esc(lab('elevation',b))).join(', '),x.near&&'cách '+x.near.map(n=>esc(nameOf(n.to))+' ≤ '+n.within+' ô').join(' hoặc ')].filter(Boolean).join(' · ')])}
+  if(r.note)o.push(['Ghi chú','note',`<i>${esc(r.note)}</i>`]);return o}
+const $=s=>document.getElementById(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let S=null,ORIG='',dirty=0,art=null,dl=null,readonly=false;
+let sel=null,mode='view',OPEN=new Set(['__root']);
+const uid=e=>e.kind+':'+e.id;
+let BY={},CAT={};
+const index=()=>{BY={};CAT={};S.entities.forEach(e=>BY[uid(e)]=e);S.categories.forEach(c=>CAT[c.id]=c)};
+const kidsOf=p=>S.categories.filter(c=>c.parent===p);
+const entsOf=c=>S.entities.filter(e=>e.cat===c);
+const ancestors=id=>{const a=[];let c=CAT[id];let g=0;while(c&&g++<30){a.unshift(c);c=c.parent?CAT[c.parent]:null}return a};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+function touch(msg){dirty++;$('saveBtn').disabled=readonly;$('revertBtn').disabled=false;$('saveMsg').textContent=(msg?msg+' · ':'')+dirty+' thay đổi chưa lưu';index();renderAll()}
+
+function counts(){
+  const n=S.entities.length,l1=S.entities.filter(e=>e.layer===1).length,dr=S.entities.filter(e=>e.draft).length;
+  $('counts').innerHTML=[[n,'thực thể'],[S.categories.length,'nhóm'],[S.interactions.length,'tác động'],[l1,'thuộc lớp 1'],[dr,'mục nháp']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  $('legend').innerHTML=Object.entries(KINDS).map(([k,v])=>`<span class="k-${k}"><i style="background:var(--kc)"></i>${v}</span>`).join('')+'<span>Viền cam: liên quan tới mục đang chọn</span>';
+}
+
+/* ---------- tree ---------- */
+function matches(e){
+  const q=$('q').value.trim().toLowerCase(),L=+$('fLayer').value,D=$('fDraft').value;
+  if(e.layer>L)return false;if(D==='ok'&&e.draft)return false;if(D==='draft'&&!e.draft)return false;
+  if(!q)return true;return (e.name+' '+e.id+' '+(e.tags||[]).map(t=>t+' '+lab('tag',t)).join(' ')+' '+e.kind).toLowerCase().includes(q);
+}
+function related(){
+  const r=new Set();if(!sel||!sel.startsWith('u:'))return r;const u=sel.slice(2),e=BY[u];if(!e)return r;
+  const mine=new Set([u,...ancestors(e.cat).map(c=>'cat:'+c.id)]);
+  S.interactions.forEach(i=>{if(mine.has(i.src))r.add(i.dst);if(mine.has(i.dst))r.add(i.src)});r.delete(u);return r;
+}
+function subtreeCount(cid,filt){let n=entsOf(cid).filter(filt).length;kidsOf(cid).forEach(k=>n+=subtreeCount(k.id,filt));return n}
+function drawTree(){
+  const q=$('q').value.trim(),filtering=q||$('fLayer').value!=='9'||$('fDraft').value!=='all';
+  const rel=related(),open=new Set(OPEN);
+  rel.forEach(k=>{if(k.startsWith('cat:'))ancestors(k.slice(4)).forEach(c=>open.add(c.id));else if(BY[k])ancestors(BY[k].cat).forEach(c=>open.add(c.id))});
+  if(sel&&sel.startsWith('u:')&&BY[sel.slice(2)])ancestors(BY[sel.slice(2)].cat).forEach(c=>open.add(c.id));
+  if(sel&&sel.startsWith('c:'))ancestors(sel.slice(2)).slice(0,-1).forEach(c=>open.add(c.id));
+  if(q)S.entities.filter(matches).forEach(e=>ancestors(e.cat).forEach(c=>open.add(c.id)));
+  const leaf=e=>{const u=uid(e);return `<div class="br"><button class="nd leaf k-${esc(e.kind)}${sel==='u:'+u?' sel':''}${rel.has(u)?' rel':''}" data-u="${esc(u)}"><i></i>${esc(e.name)}${e.draft?'<em>nháp</em>':''}</button></div>`};
+  const node=c=>{
+    const n=subtreeCount(c.id,matches);if(filtering&&!n)return '';
+    const isO=open.has(c.id),k='cat:'+c.id;
+    let inner='';if(isO){inner=kidsOf(c.id).map(node).join('')+entsOf(c.id).filter(matches).map(leaf).join('');}
+    return `<div class="br"><button class="nd cat${sel==='c:'+c.id?' sel':''}${rel.has(k)?' rel':''}" data-c="${esc(c.id)}" aria-expanded="${isO}"><span class="tw">${isO?'−':'+'}</span>${esc(c.name)}<span class="cnt">${n}</span></button>${inner?`<div class="kids">${inner}</div>`:''}</div>`;
+  };
+  const tops=kidsOf(null).map(node).join('');
+  const rO=open.has('__root');
+  $('tree').innerHTML=`<div class="br"><button class="nd root" data-c="__root" aria-expanded="${rO}"><span class="tw">${rO?'−':'+'}</span>Vùng đất mới<span class="cnt">${S.entities.filter(matches).length}</span></button>${rO&&tops?`<div class="kids">${tops}</div>`:''}</div>`+(filtering&&!S.entities.some(matches)?'<p class="empty" style="margin-top:14px">Không có thực thể nào khớp bộ lọc.</p>':'');
+}
+$('tree').addEventListener('click',ev=>{
+  const b=ev.target.closest('.nd');if(!b)return;
+  if(b.dataset.u){sel='u:'+b.dataset.u;mode='view';drawTree();drawPanel();if(innerWidth<1000)$('panel').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const c=b.dataset.c;if(OPEN.has(c))OPEN.delete(c);else OPEN.add(c);
+  if(c!=='__root'){sel='c:'+c;mode='view';drawPanel()}
+  drawTree();
+});
+['q','fLayer','fDraft'].forEach(id=>$(id).addEventListener('input',drawTree));
+$('expandAll').onclick=()=>{OPEN=new Set(['__root',...S.categories.map(c=>c.id)]);drawTree()};
+$('collapseAll').onclick=()=>{OPEN=new Set(['__root']);drawTree()};
+
+/* ---------- panel ---------- */
+const chipFor=k=>{
+  if(k.startsWith('cat:')){const c=CAT[k.slice(4)];return `<span class="chip" data-go="c:${esc(k.slice(4))}"><i></i>${c?esc(c.name):esc(k)} (nhóm)</span>`}
+  const e=BY[k];if(!e)return `<span class="chip" style="color:var(--bad)">${esc(k)} ?</span>`;
+  return `<span class="chip k-${esc(e.kind)}" data-go="u:${esc(k)}"><i></i>${esc(e.name)}</span>`;
+};
+const pips=(v,k)=>{const sc=S?.meta?.scales?.[k];if(sc&&sc.length===2&&sc[1]==null)return '<b>'+esc(v)+'</b>';const m=sc?.[1]||5;const n=Math.max(0,Math.min(m,+v||0));let s='<span class="pips">';for(let i=1;i<=m;i++)s+=`<span class="${i<=n?'f':''}"></span>`;return s+'</span>'+n+'/'+m};
+function kv(obj,labels){const en=Object.entries(obj||{}).filter(([,v])=>v!==''&&v!=null&&!(Array.isArray(v)&&!v.length));if(!en.length)return '';
+  return `<dl class="kv">${en.map(([k,v])=>`<dt>${esc(labels[k]||k)}</dt><dd>${k==='hardness'||k==='danger'?pips(v,k):Array.isArray(v)?v.map(t=>BY['terrain:'+t]?esc(BY['terrain:'+t].name):esc(t)).join(', '):esc(v)}</dd>`).join('')}</dl>`}
+function linkRow(i,out){const other=out?i.dst:i.src;return `<button class="lk" data-go="${other.startsWith('cat:')?'c:'+esc(other.slice(4)):'u:'+esc(other)}"><span>${chipFor(other)}</span><span><b>${esc(i.effect)}</b><small>${esc(i.kind)} · ${esc(i.cond)}</small></span></button>`}
+function drawPanel(){
+  const P=$('panel');
+  if(mode==='editE')return P.innerHTML=entityForm();
+  if(mode==='editC')return P.innerHTML=catForm();
+  if(!sel){P.innerHTML=`<div class="empty"><h2 style="color:var(--ink)">Chọn một mục</h2><p>Bấm vào nhóm để mở nhánh, bấm vào lá để xem thẻ chi tiết.</p><p>Thẻ chi tiết cho biết thuộc tính, môi trường sống, luật phân bố, và nó tác động lên hoặc bị tác động bởi những gì. Các mục liên quan sáng lên trên cây.</p><p>Mục có chữ <b style="color:var(--warn)">nháp</b> là gợi ý chờ bạn duyệt.</p></div>`;return}
+  if(sel.startsWith('c:')){
+    const c=CAT[sel.slice(2)];if(!c){sel=null;return drawPanel()}
+    const subs=kidsOf(c.id),ents=entsOf(c.id);
+    const ins=S.interactions.filter(i=>i.dst==='cat:'+c.id),outs=S.interactions.filter(i=>i.src==='cat:'+c.id);
+    P.innerHTML=`<div class="kindline">Nhóm</div><h2>${esc(c.name)}</h2><div class="path mono">cat:${esc(c.id)}${c.parent?' · trong '+esc(CAT[c.parent]?.name||c.parent):''}</div><p class="desc">${esc(c.desc)}</p>
+    <h3>Gồm</h3><div class="tags">${subs.map(s=>`<span class="chip" data-go="c:${esc(s.id)}">${esc(s.name)}</span>`).join('')}${ents.map(e=>chipFor(uid(e))).join('')||(!subs.length?'<span class="note">Chưa có gì</span>':'')}</div>
+    ${ins.length?`<h3>Bị tác động bởi</h3><div class="links">${ins.map(i=>linkRow(i,false)).join('')}</div>`:''}
+    ${outs.length?`<h3>Tác động lên</h3><div class="links">${outs.map(i=>linkRow(i,true)).join('')}</div>`:''}
+    <div class="acts"><button class="btn pri" data-a="newE">Thêm thực thể</button><button class="btn" data-a="newC">Thêm nhóm con</button><button class="btn" data-a="editC">Sửa nhóm</button><button class="btn bad" data-a="delC">Xóa nhóm</button></div><p class="err" id="pErr"></p>`;
+    return;
+  }
+  const u=sel.slice(2),e=BY[u];if(!e){sel=null;return drawPanel()}
+  const path=ancestors(e.cat).map(c=>esc(c.name)).join(' › ');
+  const outs=S.interactions.filter(i=>i.src===u),ins=S.interactions.filter(i=>i.dst===u);
+  const catIns=S.interactions.filter(i=>i.dst.startsWith('cat:')&&ancestors(e.cat).some(c=>'cat:'+c.id===i.dst));
+  const sec=(t,rows)=>rows.length?`<h3>${t}</h3>${dlist(rows)}`:'';
+  P.innerHTML=`<div class="kindline k-${esc(e.kind)}"><i></i>${esc(KINDS[e.kind]||e.kind)} · lớp ${esc(e.layer)}${e.def?' · '+esc(e.def):''}${e.draft?' · <b style="color:var(--warn)">nháp</b>':''}</div>
+  <h2>${esc(e.name)}</h2><div class="path"><span class="mono">${esc(u)}</span> · ${path}</div>
+  <p class="desc">${esc(e.desc)}</p>
+  ${e.tags?.length?`<div class="tags">${e.tags.map(t=>`<span title="${esc(t)}">${esc(lab('tag',t))}</span>`).join('')}</div>`:''}
+  ${sec('Thuộc tính',propRows(e.props))}
+  ${sec('Thu hoạch',harvestRows(e.harvest))}
+  ${sec('Sinh trưởng và mùa',growthRows(e.growth,e.seasons))}
+  ${sec('Môi trường sống',habitatRows(e.habitat))}
+  ${(e.spawn||[]).map((r,i,a)=>sec('Phân bố'+(a.length>1?' · cách '+(i+1):''),spawnRows(r))).join('')}
+  ${e.note?`<p class="note"><i>${esc(e.note)}</i></p>`:''}
+  ${outs.length?`<h3>Tác động lên</h3><div class="links">${outs.map(i=>linkRow(i,true)).join('')}</div>`:''}
+  ${ins.length||catIns.length?`<h3>Bị tác động bởi</h3><div class="links">${ins.concat(catIns).map(i=>linkRow(i,false)).join('')}</div>`:''}
+  <div class="acts"><button class="btn pri" data-a="editE">Sửa</button><button class="btn" data-a="dupE">Nhân bản</button><button class="btn bad" data-a="delE">Xóa</button></div><p class="err" id="pErr"></p>`;
+}
+let armed=null;
+function arm(btn,key,label,fn){if(armed===key){armed=null;fn();return}armed=key;btn.textContent=label;setTimeout(()=>{if(armed===key){armed=null;drawPanel()}},4000)}
+$('panel').addEventListener('click',ev=>{
+  const g=ev.target.closest('[data-go]');if(g){sel=g.dataset.go;mode='view';drawTree();drawPanel();return}
+  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='editE'||a==='editC'){mode=a;drawPanel();return}
+  if(a==='newE'){mode='editE';draftNew={kind:'plant',id:'',name:'',cat:sel.slice(2),layer:1,draft:true,def:'EntityDef',tags:[],desc:'',props:{},habitat:{},spawn:[]};drawPanel();return}
+  if(a==='newC'){mode='editC';draftCat={id:'',name:'',parent:sel.slice(2),desc:''};drawPanel();return}
+  if(a==='dupE'){const e=BY[sel.slice(2)];draftNew=JSON.parse(JSON.stringify(e));draftNew.id=e.id+'_2';draftNew.draft=true;mode='editE';drawPanel();return}
+  if(a==='delE'){const u=sel.slice(2),n=S.interactions.filter(i=>i.src===u||i.dst===u).length;
+    arm(b,'delE'+u,n?`Xóa cả ${n} tác động liên quan? Bấm lại`:'Bấm lại để xóa',()=>{S.entities=S.entities.filter(e=>uid(e)!==u);S.interactions=S.interactions.filter(i=>i.src!==u&&i.dst!==u);sel=null;touch('Đã xóa '+u)});return}
+  if(a==='delC'){const c=sel.slice(2);if(kidsOf(c).length||entsOf(c).length){$('pErr').textContent='Nhóm còn nhóm con hoặc thực thể, hãy chuyển hoặc xóa chúng trước.';return}
+    arm(b,'delC'+c,'Bấm lại để xóa nhóm',()=>{S.categories=S.categories.filter(x=>x.id!==c);S.interactions=S.interactions.filter(i=>i.src!=='cat:'+c&&i.dst!=='cat:'+c);sel=null;touch('Đã xóa nhóm')});return}
+  if(a==='cancel'){mode='view';draftNew=null;draftCat=null;drawPanel()}
+});
+let draftNew=null,draftCat=null;
+const catOpts=v=>S.categories.map(c=>`<option value="${esc(c.id)}"${c.id===v?' selected':''}>${ancestors(c.id).map(x=>esc(x.name)).join(' › ')}</option>`).join('');
+const objToLines=o=>Object.entries(o||{}).map(([k,v])=>k+': '+(Array.isArray(v)?v.join(', '):v)).join('\n');
+function linesToObj(t,arrKeys=[]){const o={};t.split('\n').forEach(l=>{const i=l.indexOf(':');if(i<1)return;const k=l.slice(0,i).trim(),v=l.slice(i+1).trim();if(!k)return;if(arrKeys.includes(k))o[k]=v.split(',').map(s=>s.trim()).filter(Boolean);else o[k]=v!==''&&!isNaN(+v)?+v:v});return o}
+function entityForm(){
+  const e=draftNew||BY[sel.slice(2)];const isNew=!!draftNew&&!(draftNew&&BY[uid(draftNew)]&&sel==='u:'+uid(draftNew));
+  return `<form class="ed" id="eForm"><h2>${draftNew?'Thực thể mới':'Sửa '+esc(e.name)}</h2>
+  <div class="row2"><label>Tên<input id="f_name" value="${esc(e.name)}" required></label><label>id<input id="f_id" class="mono" value="${esc(e.id)}" required pattern="[a-z0-9_]+"></label></div>
+  <div class="row2"><label>Loại<select id="f_kind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}"${k===e.kind?' selected':''}>${v}</option>`).join('')}</select></label><label>Lớp<select id="f_layer">${[1,2,3,4,5,6].map(n=>`<option${n===+e.layer?' selected':''}>${n}</option>`).join('')}</select></label></div>
+  <label>Nhóm<select id="f_cat">${catOpts(e.cat)}</select></label>
+  <div class="row2"><label>Định nghĩa trong đặc tả<select id="f_def"><option value="">Không</option>${DEFS.map(d=>`<option${d===e.def?' selected':''}>${d}</option>`).join('')}</select></label><label class="chk" style="align-self:end"><input type="checkbox" id="f_draft"${e.draft?' checked':''}> Nháp</label></div>
+  <label>Thẻ, cách nhau bằng dấu phẩy<input id="f_tags" value="${esc((e.tags||[]).join(', '))}"></label>
+  <label>Mô tả<textarea id="f_desc">${esc(e.desc)}</textarea></label>
+  <p class="note" style="margin:0">Các khối dưới viết bằng JSON để game và agent đọc thẳng. Xem Từ điển trường ở mục Dữ liệu. Để trống khối nào thì bỏ khối đó.</p>
+  ${['props','harvest','growth','seasons','habitat','spawn'].map(k=>`<label>${esc(BLK[k])} <code>${k}</code><textarea id="f_${k}" class="mono" rows="${k==='spawn'?8:4}">${e[k]!=null?esc(JSON.stringify(e[k],null,1)):''}</textarea></label>`).join('')}
+  <label>Ghi chú cho người đọc <code>note</code><textarea id="f_note">${esc(e.note||'')}</textarea></label>
+  <p class="err" id="fErr"></p>
+  <div class="acts" style="margin-top:0"><button class="btn pri" type="submit">Lưu vào bản nháp</button><button class="btn" type="button" data-a="cancel">Hủy</button></div></form>`;
+}
+function catForm(){const c=draftCat||CAT[sel.slice(2)];
+  return `<form class="ed" id="cForm"><h2>${draftCat?'Nhóm mới':'Sửa nhóm'}</h2>
+  <div class="row2"><label>Tên<input id="c_name" value="${esc(c.name)}" required></label><label>id<input id="c_id" class="mono" value="${esc(c.id)}" required pattern="[a-z0-9_]+"></label></div>
+  <label>Thuộc nhóm<select id="c_parent"><option value="">Gốc</option>${catOpts(c.parent)}</select></label>
+  <label>Mô tả<textarea id="c_desc">${esc(c.desc)}</textarea></label><p class="err" id="fErr"></p>
+  <div class="acts" style="margin-top:0"><button class="btn pri" type="submit">Lưu vào bản nháp</button><button class="btn" type="button" data-a="cancel">Hủy</button></div></form>`}
+$('panel').addEventListener('submit',ev=>{
+  ev.preventDefault();const f=ev.target;
+  if(f.id==='eForm'){
+    const old=draftNew?null:BY[sel.slice(2)];const oldU=old?uid(old):null;
+    const J={};for(const k of ['props','harvest','growth','seasons','habitat','spawn']){const t=$('f_'+k).value.trim();if(!t)continue;try{J[k]=JSON.parse(t)}catch(er){$('fErr').textContent=k+' chưa đúng JSON: '+er.message;return}}
+    if(J.spawn&&!Array.isArray(J.spawn)){$('fErr').textContent='spawn phải là danh sách luật [ ... ]';return}
+    const n={kind:$('f_kind').value,id:$('f_id').value.trim(),name:$('f_name').value.trim(),cat:$('f_cat').value,layer:+$('f_layer').value,draft:$('f_draft').checked,def:$('f_def').value||null,tags:$('f_tags').value.split(',').map(s=>s.trim()).filter(Boolean),desc:$('f_desc').value.trim(),...J};
+    if($('f_note').value.trim())n.note=$('f_note').value.trim();
+    const nu=uid(n);
+    if(!/^[a-z0-9_]+$/.test(n.id)){$('fErr').textContent='id chỉ gồm chữ thường không dấu, số và gạch dưới.';return}
+    if(nu!==oldU&&BY[nu]){$('fErr').textContent='Đã có '+nu+'.';return}
+    if(old){Object.keys(old).forEach(k=>delete old[k]);Object.assign(old,n);if(oldU!==nu)S.interactions.forEach(i=>{if(i.src===oldU)i.src=nu;if(i.dst===oldU)i.dst=nu})}
+    else S.entities.push(n);
+    draftNew=null;mode='view';sel='u:'+nu;touch(old?'Đã sửa '+n.name:'Đã thêm '+n.name);return;
+  }
+  if(f.id==='cForm'){
+    const old=draftCat?null:CAT[sel.slice(2)];const n={id:$('c_id').value.trim(),name:$('c_name').value.trim(),parent:$('c_parent').value||null,desc:$('c_desc').value.trim()};
+    if(!/^[a-z0-9_]+$/.test(n.id)){$('fErr').textContent='id chỉ gồm chữ thường không dấu, số và gạch dưới.';return}
+    if((!old||old.id!==n.id)&&CAT[n.id]){$('fErr').textContent='Đã có nhóm '+n.id+'.';return}
+    if(old&&n.parent&&ancestors(n.parent).some(c=>c.id===old.id)){$('fErr').textContent='Không thể đặt nhóm vào chính nhánh con của nó.';return}
+    if(old){const oid=old.id;Object.assign(old,n);if(oid!==n.id){S.categories.forEach(c=>{if(c.parent===oid)c.parent=n.id});S.entities.forEach(e=>{if(e.cat===oid)e.cat=n.id});S.interactions.forEach(i=>{if(i.src==='cat:'+oid)i.src='cat:'+n.id;if(i.dst==='cat:'+oid)i.dst='cat:'+n.id})}}
+    else S.categories.push(n);
+    if(n.parent)OPEN.add(n.parent);OPEN.add(n.id);draftCat=null;mode='view';sel='c:'+n.id;touch(old?'Đã sửa nhóm':'Đã thêm nhóm '+n.name);
+  }
+});
+
+/* ---------- interactions ---------- */
+let iEdit=null;
+const allTargets=()=>S.categories.map(c=>['cat:'+c.id,'Nhóm: '+c.name]).concat(S.entities.map(e=>[uid(e),(KINDS[e.kind]||e.kind)+': '+e.name]));
+function drawInter(){
+  const kinds=[...new Set(S.interactions.map(i=>i.kind))];
+  const cur=$('iKind').value;$('iKind').innerHTML='<option value="">Mọi loại</option>'+kinds.map(k=>`<option${k===cur?' selected':''}>${esc(k)}</option>`).join('');
+  const q=$('iq').value.trim().toLowerCase(),K=$('iKind').value;
+  const name=k=>k.startsWith('cat:')?(CAT[k.slice(4)]?.name||k):(BY[k]?.name||k);
+  const list=S.interactions.filter(i=>(!K||i.kind===K)&&(!q||(i.effect+' '+i.cond+' '+name(i.src)+' '+name(i.dst)).toLowerCase().includes(q)));
+  const groups={};list.forEach(i=>(groups[i.kind]=groups[i.kind]||[]).push(i));
+  $('ilist').innerHTML=Object.keys(groups).length?Object.entries(groups).map(([k,arr])=>`<div class="igroup"><h3>${esc(k)} <span class="badge">${arr.length}</span></h3>${arr.map(i=>`<div class="irow"><div>${chipFor(i.src)}</div><div class="fx"><span class="ar">→</span>${esc(i.effect)}<small>Khi: ${esc(i.cond)}</small><code class="rule">${esc(JSON.stringify(i.when||{}))} → ${esc(JSON.stringify(i.do||[]))}</code></div><div>${chipFor(i.dst)}</div><div class="rowacts"><button class="mini" data-ie="${esc(i.id)}">Sửa</button><button class="mini" data-id2="${esc(i.id)}">Xóa</button></div></div>`).join('')}</div>`).join(''):'<p class="empty">Không có tác động nào khớp.</p>';
+  drawIForm();
+}
+function drawIForm(){
+  if(!iEdit){$('iform').innerHTML='';return}
+  const i=iEdit,opts=v=>allTargets().map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
+  $('iform').innerHTML=`<form class="ed box" id="iFormEl"><div class="row2"><label>Nguồn<select id="i_src">${opts(i.src)}</select></label><label>Đích<select id="i_dst">${opts(i.dst)}</select></label></div>
+  <div class="row2"><label>Loại tác động<input id="i_kind" list="iKinds" value="${esc(i.kind)}" required></label><label>Điều kiện, cho người đọc<input id="i_cond" value="${esc(i.cond)}"></label></div>
+  <datalist id="iKinds">${[...new Set(S.interactions.map(x=>x.kind))].map(k=>`<option value="${esc(k)}">`).join('')}</datalist>
+  <label>Hiệu ứng, cho người đọc<input id="i_eff" value="${esc(i.effect)}" required></label>
+  <div class="row2"><label>when, cho game (JSON)<textarea id="i_when" class="mono">${esc(JSON.stringify(i.when||{},null,1))}</textarea></label><label>do, cho game (JSON)<textarea id="i_do" class="mono">${esc(JSON.stringify(i.do||[],null,1))}</textarea></label></div><p class="err" id="iErr"></p>
+  <div class="tools" style="margin:0"><button class="btn pri" type="submit">${i.id?'Lưu tác động':'Thêm tác động'}</button><button class="btn" type="button" id="iCancel">Hủy</button></div></form>`;
+  $('iCancel').onclick=()=>{iEdit=null;drawIForm()};
+}
+$('addInter').onclick=()=>{const t=allTargets();iEdit={id:'',kind:'Sinh thái',src:t[0][0],dst:t[0][0],cond:'',effect:''};drawIForm();$('iform').scrollIntoView({block:'nearest'})};
+$('iform').addEventListener('submit',ev=>{ev.preventDefault();
+  let w,d;try{w=JSON.parse($('i_when').value||'{}');d=JSON.parse($('i_do').value||'[]');if(!Array.isArray(d))throw new Error('do phải là danh sách')}catch(er){$('iErr').textContent='Luật máy chưa đúng JSON: '+er.message;return}
+  const n={kind:$('i_kind').value.trim(),src:$('i_src').value,dst:$('i_dst').value,cond:$('i_cond').value.trim(),effect:$('i_eff').value.trim(),when:w,do:d};
+  if(n.src===n.dst){$('iErr').textContent='Nguồn và đích phải khác nhau.';return}
+  if(iEdit.id){Object.assign(S.interactions.find(x=>x.id===iEdit.id),n);iEdit=null;touch('Đã sửa tác động')}
+  else{let k=S.interactions.length+1,id;do{id='i'+String(k++).padStart(2,'0')}while(S.interactions.some(x=>x.id===id));S.interactions.push({id,...n});iEdit=null;touch('Đã thêm tác động')}
+});
+let iArmed=null;
+$('ilist').addEventListener('click',ev=>{
+  const g=ev.target.closest('[data-go]');if(g){sel=g.dataset.go;mode='view';location.hash='#cay';return}
+  const e=ev.target.closest('[data-ie]');if(e){iEdit={...S.interactions.find(x=>x.id===e.dataset.ie)};drawIForm();$('iform').scrollIntoView({block:'nearest'});return}
+  const d=ev.target.closest('[data-id2]');if(d){const id=d.dataset.id2;if(iArmed===id){iArmed=null;S.interactions=S.interactions.filter(x=>x.id!==id);touch('Đã xóa tác động')}else{iArmed=id;d.textContent='Bấm lại';setTimeout(()=>{if(iArmed===id){iArmed=null;drawInter()}},4000)}}
+});
+['iq','iKind'].forEach(id=>$(id).addEventListener('input',drawInter));
+
+/* ---------- rules ---------- */
+function drawRules(){
+  const W=S.worldgen||{steps:[],checks:[]};
+  $('steps').innerHTML=W.steps.map(s=>`<li><b>${esc(s.name)}</b><span>${esc(s.desc)}</span></li>`).join('');
+  $('checks').innerHTML=W.checks.map(c=>`<li>${esc(c)}</li>`).join('');
+  const rows=[];S.entities.forEach(e=>(e.spawn||[]).forEach((r,i)=>rows.push([e,r,i])));
+  $('distTable').innerHTML=`<thead><tr><th>Thực thể</th><th>Kiểu</th><th>Cỡ nhóm</th><th>Điều kiện</th><th>Độ hiếm</th></tr></thead><tbody>${rows.map(([e,r,i])=>`<tr><td data-l="Thực thể"><span class="chip k-${esc(e.kind)}" data-go="u:${esc(uid(e))}"><i></i>${esc(e.name)}${i?' ('+(i+1)+')':''}</span></td><td data-l="Kiểu">${esc(lab('pattern',r.pattern))}</td><td data-l="Cỡ nhóm">${r.group?esc(rg(r.group)+' '+(r.unit||'')):'–'}</td><td data-l="Điều kiện">${condText(r)||'<span class="note">Theo môi trường sống</span>'}</td><td data-l="Độ hiếm">${esc(lab('rarity',r.rarity||''))}</td></tr>`).join('')}</tbody>`;
+  drawXsec();
+}
+$('distTable').addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if(g){sel=g.dataset.go;mode='view';location.hash='#cay'}});
+function drawXsec(){
+  const box=$('xsec'),svg=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W)return;
+  const sea=H*0.7,X=f=>f*W;
+  const prof=[[0,.16],[.06,.1],[.11,.2],[.16,.07],[.22,.24],[.3,.42],[.38,.5],[.46,.54],[.58,.56],[.62,.6],[.635,.66],[.655,.66],[.67,.6],[.76,.6],[.82,.66],[.86,.72],[.92,.8],[1,.84]];
+  const pts=prof.map(([x,y])=>`${X(x).toFixed(1)},${(y*H).toFixed(1)}`).join(' ');
+  const yAt=f=>{for(let i=1;i<prof.length;i++)if(f<=prof[i][0]){const[a,b]=prof[i-1],[c,d]=prof[i];return H*(b+(d-b)*(f-a)/(c-a))}return H*.84};
+  let s=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--k-climate)" stop-opacity=".18"/><stop offset="1" stop-color="var(--k-climate)" stop-opacity="0"/></linearGradient></defs>`;
+  s+=`<rect width="${W}" height="${H}" fill="url(#sk)"/>`;
+  s+=`<rect x="${X(.8)}" y="${sea}" width="${W}" height="${H-sea}" fill="var(--k-climate)" opacity=".55"/><rect x="${X(.9)}" y="${sea+H*.06}" width="${W}" height="${H}" fill="var(--k-climate)" opacity=".5"/>`;
+  s+=`<polygon points="0,${H} ${pts} ${W},${H}" fill="var(--k-mineral)" opacity=".9"/>`;
+  s+=`<polygon points="${X(.3)},${yAt(.3)+2} ${prof.filter(p=>p[0]>.3&&p[0]<.79).map(([x,y])=>`${X(x)},${y*H+2}`).join(' ')} ${X(.79)},${yAt(.79)+2} ${X(.79)},${yAt(.79)+12} ${X(.3)},${yAt(.3)+14}" fill="var(--k-plant)"/>`;
+  s+=`<polygon points="${X(.78)},${yAt(.78)+1} ${X(.82)},${yAt(.82)} ${X(.86)},${yAt(.86)} ${X(.86)},${yAt(.86)+10} ${X(.78)},${yAt(.78)+10}" fill="#d9c48a"/>`;
+  s+=`<rect x="${X(.632)}" y="${yAt(.645)-6}" width="${X(.04)}" height="10" fill="var(--k-climate)"/>`;
+  const cx=X(.2),cy=yAt(.2)+H*.12;s+=`<path d="M${cx-18},${cy+14} q18,-34 36,0 z" style="fill:var(--cave)"/>`;
+  for(let i=0;i<4;i++)s+=`<polygon points="${cx-8+i*6},${cy+12} ${cx-5+i*6},${cy+2} ${cx-2+i*6},${cy+12}" fill="var(--k-item)"/>`;
+  [[.3,.16],[.33,.2],[.36,.17],[.25,.3]].forEach(([fx,dy])=>s+=`<circle cx="${X(fx)}" cy="${yAt(fx)+H*dy}" r="4.5" fill="var(--k-object)"/>`);
+  s+=`<circle cx="${X(.165)}" cy="${yAt(.165)+6}" r="4" fill="var(--k-climate)"/>`;
+  const tree=(fx,sz,col)=>{const x=X(fx),y=yAt(fx);return `<rect x="${x-1.5}" y="${y-sz*.5}" width="3" height="${sz*.5}" fill="var(--k-terrain)"/><circle cx="${x}" cy="${y-sz*.75}" r="${sz*.42}" fill="${col}"/>`};
+  for(let i=0;i<11;i++)s+=tree(.42+i*.014,16+((i*7)%5)*2,'var(--k-plant)');
+  for(let i=0;i<5;i++){const x=X(.27+i*.018),y=yAt(.27+i*.018);s+=`<polygon points="${x},${y-24} ${x-7},${y} ${x+7},${y}" style="fill:var(--pine)"/>`}
+  for(let i=0;i<4;i++)s+=tree(.69+i*.016,14,'var(--apple)')+`<circle cx="${X(.69+i*.016)+3}" cy="${yAt(.69+i*.016)-12}" r="2" fill="var(--k-creature)"/>`;
+  const mx=X(.97),my=sea+H*.13;s+=`<path d="M${mx-40},${my} q10,-22 22,0 q10,-26 22,0 q8,-14 16,0" fill="none" style="stroke:var(--mon)" stroke-width="5" stroke-linecap="round"/>`;
+  const labs=[[.12,-14,'Dãy núi, suối nguồn'],[.2,H*.12+34,'Hang: sắt, vàng, tinh thể'],[.31,H*.24+18,'Chân núi: đồng, than'],[.29,-30,'Rừng thông'],[.48,-34,'Rừng sồi lớn'],[.645,-14,'Sông'],[.72,-30,'Lùm táo gần sông'],[.83,-12,'Bãi cát'],[.93,H*.06+24,'Biển sâu, thủy quái']];
+  const narrow=W<620;
+  labs.forEach(([fx,dy,t],i)=>{if(narrow&&[1,3,6].includes(i))return;const x=Math.min(Math.max(X(fx),8),W-8),y=Math.min(H-8,yAt(fx)+dy);s+=`<text x="${x}" y="${y}" text-anchor="${fx>.88?'end':fx<.08?'start':'middle'}">${esc(t)}</text>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+const xro=new ResizeObserver(()=>{if(!$('v-quyluat').hidden&&S)drawXsec()});xro.observe($('xsec'));
+
+/* ---------- validation & data ---------- */
+function validate(){
+  const out=[],seen=new Set(),E=EN();
+  const ok=k=>typeof k==='string'&&(k.startsWith('cat:')?!!CAT[k.slice(4)]:!!BY[k]);
+  const item=id=>!!BY['item:'+id];const missing={};const miss=(id,who)=>{if(!item(id))(missing[id]=missing[id]||new Set()).add(who)};
+  const rng=(r,lo,hi)=>Array.isArray(r)&&r.length===2&&r.every(x=>typeof x==='number')&&r[0]<=r[1]&&(lo==null||r[0]>=lo)&&(hi==null||r[1]<=hi);
+  S.entities.forEach(e=>{const u=uid(e);if(seen.has(u))out.push(['e','Trùng khóa '+u]);seen.add(u);if(!CAT[e.cat])out.push(['e',u+' trỏ tới nhóm không tồn tại: '+e.cat]);if(!KINDS[e.kind])out.push(['w',u+' có loại lạ: '+e.kind]);
+    const p=e.props||{},h=e.habitat||{};
+    if(p.fertility!=null&&!(p.fertility>=0&&p.fertility<=1))out.push(['e',u+': fertility phải từ 0 đến 1']);
+    if(p.dig?.item)miss(p.dig.item,e.name);(p.dig?.tools||[]).forEach(t=>miss(t,e.name));(p.recipe||[]).forEach(r=>miss(r.item,e.name));
+    const HV=e.harvest==null?[]:Array.isArray(e.harvest)?e.harvest:(out.push(['e',u+': harvest phải là danh sách']),[e.harvest]);
+    HV.forEach(h=>{(h.drops||[]).forEach(d=>miss(d.item,e.name));(h.tools||[]).forEach(t=>miss(t,e.name));
+      if(!E.method?.[h.method])out.push(['e',u+': cách thu lạ "'+h.method+'"']);
+      const hd=p.hardness;if(hd!=null&&['chop','cut','mine'].includes(h.method)){const pw=Math.max(...(h.tools||[]).map(t=>BY['item:'+t]?.props?.tool_power??0),(!h.tools?.length||h.hand_mult)?(S.meta?.hand_power??0):0);if(pw<hd)out.push(['e',u+': độ cứng '+hd+' nhưng công cụ mạnh nhất chỉ có sức '+pw])}});
+    (e.tags||[]).forEach(t=>{if(!E.tag?.[t])out.push(['w',u+': thẻ chưa có trong danh sách "'+t+'"'])});
+    (h.on||[]).forEach(t=>{if(!BY['terrain:'+t])out.push(['e',u+': habitat.on có địa hình lạ "'+t+'"'])});
+    (h.elevation||[]).forEach(b=>{if(!E.elevation?.[b])out.push(['e',u+': dải độ cao lạ "'+b+'"'])});
+    if(h.moisture&&!rng(h.moisture,0,1))out.push(['e',u+': moisture phải là [min, max] trong 0 đến 1']);
+    if(h.slope&&!rng(h.slope,0,1))out.push(['e',u+': slope phải là [min, max] trong 0 đến 1']);
+    Object.values(e.seasons||{}).flat().forEach(s=>{if(!E.season?.[s])out.push(['e',u+': mùa lạ "'+s+'"'])});
+    (e.spawn||[]).forEach((r,i)=>{const w=u+' luật '+(i+1);
+      if(!E.pattern?.[r.pattern])out.push(['e',w+': pattern lạ "'+r.pattern+'"']);
+      if(r.rarity&&!E.rarity?.[r.rarity])out.push(['e',w+': rarity lạ "'+r.rarity+'"']);
+      if(r.group&&!rng(r.group,1))out.push(['e',w+': group phải là [min, max] với min ≥ 1']);
+      if(r.per_map&&!rng(r.per_map,0))out.push(['e',w+': per_map phải là [min, max]']);
+      [...(r.near||[]),...(r.far||[]),...(r.outside?.near||[])].forEach(n=>{if(!ok(n.to))out.push(['e',w+': trỏ tới "'+n.to+'" không tồn tại'])});
+      if(r.host&&!ok(r.host.to))out.push(['e',w+': cây chủ "'+r.host.to+'" không tồn tại']);});
+  });
+  S.categories.forEach(c=>{if(c.parent&&!CAT[c.parent])out.push(['e','Nhóm '+c.id+' có nhóm cha không tồn tại: '+c.parent])});
+  const refs=(o,acc=[])=>{if(typeof o==='string'){if(/^(terrain|feature|climate|object|plant|creature|mineral|item|cat):/.test(o))acc.push(o)}else if(o&&typeof o==='object')Object.values(o).forEach(v=>refs(v,acc));return acc};
+  S.interactions.forEach(i=>{if(!ok(i.src))out.push(['e','Tác động '+i.id+': nguồn không tồn tại '+i.src]);if(!ok(i.dst))out.push(['e','Tác động '+i.id+': đích không tồn tại '+i.dst]);
+    if(!i.when||!Array.isArray(i.do))out.push(['w','Tác động '+i.id+' chưa có luật máy (when, do)']);
+    refs([i.when,i.do]).forEach(k=>{if(!ok(k))out.push(['e','Tác động '+i.id+': luật máy trỏ tới '+k+' không tồn tại'])});
+    if(i.when?.season&&!E.season?.[i.when.season])out.push(['e','Tác động '+i.id+': mùa lạ '+i.when.season]);});
+  Object.entries(missing).forEach(([k,v])=>out.push(['w','Vật phẩm "'+k+'" được nhắc tới ('+[...v].join(', ')+') nhưng chưa định nghĩa']));
+  const orphan=S.entities.filter(e=>!S.interactions.some(i=>i.src===uid(e)||i.dst===uid(e))).length;
+  out.push(['o',orphan+' thực thể chưa có tác động nào, đó là gợi ý chỗ cần bổ sung']);
+  return out;
+}
+function drawData(){
+  const v=validate(),ne=v.filter(x=>x[0]==='e').length,nw=v.filter(x=>x[0]==='w').length;
+  $('vbadge').textContent=ne?ne+' lỗi':nw?nw+' lưu ý':'ổn';
+  $('vlist').innerHTML=(ne?'':`<li class="o">Không có lỗi tham chiếu.</li>`)+v.map(([t,m])=>`<li class="${t}">${esc(m)}</li>`).join('');
+  const F=S.meta?.fields||[];$('fieldDict').innerHTML=`<thead><tr><th>Trường</th><th>Kiểu giá trị</th><th>Ý nghĩa</th></tr></thead><tbody>${F.map(([k,t,d])=>`<tr><td data-l="Trường"><code>${esc(k)}</code></td><td data-l="Kiểu">${esc(t)}</td><td data-l="Ý nghĩa">${esc(d)}</td></tr>`).join('')}</tbody>`;
+  const E=EN();$('enumDict').innerHTML=(S.meta?.rules||[]).map(x=>`<p class="note" style="margin:0 0 6px"><b>Luật:</b> ${esc(x)}</p>`).join('')+Object.entries(E).map(([g,o])=>`<p class="note" style="margin:0 0 6px"><code>${esc(g)}</code> ${Object.entries(o).map(([k,v])=>`<code>${esc(k)}</code> ${esc(v)}`).join(' · ')}</p>`).join('');
+  if(!$('jsonOut').hidden)$('jsonOut').value=json();
+}
+const json=()=>JSON.stringify(S,null,2);
+$('showJson').onclick=()=>{const t=$('jsonOut');t.hidden=!t.hidden;$('showJson').textContent=t.hidden?'Xem JSON':'Ẩn JSON';if(!t.hidden){t.value=json();t.select()}};
+$('exportBtn').onclick=async()=>{
+  if(!dl){$('exportMsg').textContent='Không tải file được ở đây. Bấm Xem JSON rồi chép nội dung.';return}
+  try{await dl.save({filename:'codex.json',data:json()});$('exportMsg').textContent='Đã gửi file codex.json.'}catch(e){$('exportMsg').textContent=e?.code==='declined'?'Đã hủy tải.':'Không tải được: '+(e?.message||'lỗi')}
+};
+$('fileIn').onchange=async()=>{const f=$('fileIn').files[0];if(f)$('jsonIn').value=await f.text()};
+let impArmed=false;
+$('importBtn').onclick=()=>{
+  let d;try{d=JSON.parse($('jsonIn').value)}catch(e){$('importMsg').textContent='JSON không hợp lệ: '+e.message;return}
+  if(!d||!Array.isArray(d.entities)||!Array.isArray(d.categories)||!Array.isArray(d.interactions)){$('importMsg').textContent='Thiếu entities, categories hoặc interactions.';return}
+  if(!impArmed){impArmed=true;$('importBtn').textContent='Bấm lại để thay toàn bộ dữ liệu';$('importMsg').textContent='';setTimeout(()=>{impArmed=false;$('importBtn').textContent='Thay dữ liệu bằng nội dung này'},5000);return}
+  impArmed=false;$('importBtn').textContent='Thay dữ liệu bằng nội dung này';d.worldgen=d.worldgen||{steps:[],checks:[]};d.meta=d.meta||{};S=d;sel=null;mode='view';$('jsonIn').value='';$('importMsg').textContent='';touch('Đã nhập dữ liệu');
+};
+
+/* ---------- save ---------- */
+$('saveBtn').onclick=async()=>{
+  if(!art){$('saveMsg').textContent='Không lưu được ở đây. Hãy tải codex.json ở mục Dữ liệu.';return}
+  $('saveBtn').disabled=true;$('saveMsg').textContent='Đang lưu…';S.meta=S.meta||{};S.meta.updated=today();
+  try{await art.publish({'data/codex.json':json()});dirty=0;ORIG=json();$('revertBtn').disabled=true;$('saveMsg').textContent='Đã lưu lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
+  catch(e){const c=e?.code;
+    if(c==='not_writer'||c==='not_granted'||c==='consent_required'){readonly=true;$('saveMsg').textContent='Bạn chỉ có quyền xem. Hãy tải JSON để giữ thay đổi.'}
+    else if(c==='conflict')$('saveMsg').textContent='Có bản mới hơn vừa được lưu, trang sẽ tải lại.';
+    else if(c==='capability_disabled'||c==='capability_removed'||c==='not_declared'){readonly=true;$('saveMsg').textContent='Không lưu được ở chế độ này. Hãy tải JSON.'}
+    else{$('saveMsg').textContent='Lưu chưa được: '+(e?.message||'lỗi');$('saveBtn').disabled=false}}
+};
+$('revertBtn').onclick=()=>{S=JSON.parse(ORIG);dirty=0;sel=null;mode='view';index();$('saveBtn').disabled=true;$('revertBtn').disabled=true;$('saveMsg').textContent='Đã bỏ các thay đổi chưa lưu';renderAll()};
+
+/* ---------- routing ---------- */
+function route(){
+  const v=['cay','tacdong','quyluat','dulieu'].includes(location.hash.slice(1))?location.hash.slice(1):'cay';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  if(S)renderAll();
+}
+function renderAll(){counts();drawData();const v=location.hash.slice(1)||'cay';if(v==='tacdong')drawInter();else if(v==='quyluat')drawRules();else if(v==='dulieu');else{drawTree();drawPanel()}}
+addEventListener('hashchange',route);
+
+(async()=>{
+  route();
+  $('tree').innerHTML='<p class="empty">Đang tải dữ liệu…</p>';
+  try{const r=await fetch('data/codex.json',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);S=await r.json()}
+  catch(e){$('tree').innerHTML='<p class="err">Không đọc được data/codex.json ('+esc(e.message)+'). Có thể nhập file ở mục Dữ liệu.</p>';S={meta:{},categories:[],entities:[],interactions:[],worldgen:{steps:[],checks:[]}}}
+  S.worldgen=S.worldgen||{steps:[],checks:[]};ORIG=json();index();OPEN=new Set(['__root',...kidsOf(null).map(c=>c.id)]);renderAll();
+  try{if(window.claude?.use){art=await claude.use('artifact');dl=await claude.use('downloads')}}catch(e){}
+  if(!art)$('saveMsg').textContent='Chế độ chỉ xem: thay đổi giữ trong trang, tải JSON để mang đi';
+})();
+}
+</script>
+
+</body></html>

@@ -19,6 +19,17 @@ Keep this file short: it is loaded into every session. Details live in `docs/`.
   - `tests/` automated tests · `scripts/` dev tooling · `docs/` design + state notes
 - Session memory: `docs/STATE.md` — current goal, done, next, decisions. Read it first; update it before ending a task.
 
+## World codex sync (`codex/` ⇄ artifact)
+- `codex/` mirrors the artifact "Bách khoa vùng đất mới" byte for byte (`index.html`, `data/codex.json`;
+  slug and last synced version in `codex/sync.json`). The game reads `codex/data/codex.json` at load
+  (`src/sim/codex.ts`, ids linked in `data/codex_links.json`), so codex numbers win over `data/`.
+- Before world-content work: `get_artifact` → if its version ≠ `codex/sync.json` version, pull both files
+  (`read_file` paths) into `codex/`, run `scripts/check.sh`, `scripts/codex_sync.py record <version>`, commit.
+- After editing `codex/` in the repo: `publish_files` both files to the artifact (shared_live "public"),
+  then `scripts/codex_sync.py record <new version>` and commit. `scripts/codex_sync.py` shows local drift.
+- Both sides changed: merge per entity key (`kind:id`); ask the user only when the same field differs.
+- Never reformat `codex/` (prettier-ignored); keep byte equality with the artifact.
+
 ## Workflow
 1. **Understand → plan → change → verify.** For changes touching >2 files, write a 3–7 step plan first.
 2. **Smallest change that works.** No drive-by refactors, renames, or reformatting of untouched code.

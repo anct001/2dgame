@@ -66,6 +66,8 @@ export interface JobDef {
   inputs?: ResMap;
   outputs?: ResMap;
   /** Job done instead while this job's workplace is missing or full (farmers forage). */
+  /** Gather only with a tool of this job equipped (codex: fishing needs a rod or net). */
+  requires_tool?: boolean;
   fallback?: string;
   /** Applied to every villager per living worker of this job (e.g. soldiers on guard). */
   global_bonus?: ResMap;

@@ -1,4 +1,5 @@
 // New-game generation: coastline map, zones, wreck camp, founders.
+import { place_fish, place_wreck } from "./world_coast";
 import { BUILDINGS, CONFIG, MONSTERS, NAMES, NEEDS, TERRAIN, TRAITS, def } from "./content";
 import { chance, next_float, next_int, pick } from "./rng";
 import { footprint, idx, log_event, new_id } from "./queries";
@@ -240,6 +241,8 @@ export function new_game(seed: number): GameState {
   for (const [x, y] of footprint(cx, cy, def(BUILDINGS, camp.def_id).size))
     s.tiles.building[idx(s, x, y)] = camp.id;
 
+  place_wreck(s, cx, cy);
+  place_fish(s, cx, cy);
   for (const [r, amount] of Object.entries(CONFIG.start_stock)) s.stock[r] = amount;
   for (const job of CONFIG.founders.jobs.slice(0, CONFIG.founders.count))
     s.villagers.push(make_villager(s, cx, cy, job));

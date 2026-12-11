@@ -5,6 +5,16 @@
     "buildable": false
   },
   {
+    "id": "terrain.fish",
+    "walkable": true,
+    "buildable": false,
+    "resource": "res.fish",
+    "amount": 12,
+    "regen_per_day": 4,
+    "regen_seasons": ["spring", "summer", "autumn", "winter"],
+    "depleted_to": null
+  },
+  {
     "id": "terrain.sand",
     "walkable": true,
     "buildable": true
@@ -15,6 +25,14 @@
     "buildable": false,
     "resource": "res.wood",
     "amount": 2,
+    "depleted_to": "terrain.sand"
+  },
+  {
+    "id": "terrain.wreck",
+    "walkable": true,
+    "buildable": false,
+    "resource": "res.wreck_debris",
+    "amount": 12,
     "depleted_to": "terrain.sand"
   },
   {

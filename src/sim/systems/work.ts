@@ -17,7 +17,7 @@ import { calendar, is_work_hour } from "../time";
 import type { GameState, JobDef, Task, Villager } from "../types";
 import { farm_work, field_task } from "../farming";
 import { do_craft, next_craft } from "./armory";
-import { use_tool } from "./tools";
+import { tool_of, use_tool } from "./tools";
 import { count } from "../tech_effects";
 import { squad_ids } from "./military";
 
@@ -168,13 +168,25 @@ function work_target(s: GameState, task: Task): [number, number] {
   return tiles[0] ?? [b.x, b.y];
 }
 
+/** A gather job can work: it has the tool it needs and some reachable-zone tile still holds its resource. */
+function can_gather(s: GameState, v: Villager, job: JobDef): boolean {
+  if (job.requires_tool && !tool_of(s, v.id)) return false;
+  const t = s.tiles;
+  for (let i = 0; i < t.terrain.length; i++)
+    if ((t.resource[i] ?? 0) >= 1 && TERRAIN.get(t.terrain[i] as string)?.resource === job.resource && zone_cleared(s, i))
+      return true;
+  return false;
+}
+
 /**
- * The job a villager actually does now: a workplace job without a workplace falls back, and so
+ * The job a villager actually does now: a gather job with nothing left to gather (or no tool it
+ * requires) falls back, a workplace job without a workplace falls back, and so
  * does a farmer whose field needs no hands at the moment (crop growing, already tended).
  */
 export function acting_job(v: Villager, s: GameState): JobDef | null {
   if (!v.job_id) return null;
   const job = def(JOBS, v.job_id);
+  if (job.kind === "gather" && job.fallback) return can_gather(s, v, job) ? job : def(JOBS, job.fallback);
   if (!job.workplace || !job.fallback) return job;
   const back = def(JOBS, job.fallback);
   if (v.workplace_id === null) return back;

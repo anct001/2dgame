@@ -17,6 +17,12 @@ fi
 
 echo "top-level: $(ls -1 | grep -vE '^(node_modules|build|dist|export)$' | head -20 | tr '\n' ' ')"
 
+if [ -f scripts/codex_sync.py ]; then
+  echo
+  echo "## World codex: $(python3 scripts/codex_sync.py 2>/dev/null)"
+  echo "Before world-content work: compare codex/sync.json version with the artifact (get_artifact); see AGENTS.md."
+fi
+
 if [ -f docs/STATE.md ]; then
   echo
   echo "## docs/STATE.md"

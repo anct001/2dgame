@@ -32,6 +32,14 @@
     "food_group": "protein"
   },
   {
+    "id": "res.fish",
+    "name": "Fish",
+    "edible": true,
+    "nutrition": 1.0,
+    "spoil_per_day": 0.5,
+    "food_group": "protein"
+  },
+  {
     "id": "res.wood",
     "name": "Wood"
   },

@@ -17,10 +17,10 @@ import { calendar, is_work_hour } from "../time";
 import type { GameState, JobDef, Task, Villager } from "../types";
 import { farm_work, field_task } from "../farming";
 import { do_craft, next_craft } from "./armory";
-import { tool_of, use_tool } from "./tools";
+import { has_tool_for, tool_of, use_tool } from "./tools";
 import { count } from "../tech_effects";
 import { squad_ids } from "./military";
-import { famine_exempt } from "../famine";
+import { famine_seeker } from "../famine";
 
 function gain_xp(v: Villager, job_id: string): void {
   const sk = (v.skills[job_id] ??= { level: 0, xp: 0 });
@@ -193,7 +193,7 @@ const forging = (s: GameState, v: Villager): boolean =>
 
 /** A gather job can work: it has the tool it needs and some reachable-zone tile still holds its resource. */
 function can_gather(s: GameState, v: Villager, job: JobDef): boolean {
-  if (job.requires_tool && !tool_of(s, v.id)) return false;
+  if (job.requires_tool && !has_tool_for(s, v, job.id)) return false;
   const power = gather_power(s, v);
   for (let i = 0; i < s.tiles.terrain.length; i++)
     if (gatherable(s, i, job.resource, power)) return true;
@@ -208,9 +208,12 @@ function can_gather(s: GameState, v: Villager, job: JobDef): boolean {
 export function acting_job(v: Villager, s: GameState): JobDef | null {
   if (!v.job_id) return null;
   const job = def(JOBS, v.job_id);
-  // Famine: survival first, but a smith mid-piece finishes it (the materials are already spent).
-  if (s.world.famine && !famine_exempt(job.id) && !forging(s, v))
-    return def(JOBS, CONFIG.famine.fallback_job);
+  // Famine: survival first (fishing if a rod is to hand, else foraging), but a smith mid-piece finishes
+  // it (the materials are already spent).
+  if (famine_seeker(s, job.id) && !forging(s, v)) {
+    const fish = def(JOBS, CONFIG.famine.fish_job);
+    return can_gather(s, v, fish) ? fish : def(JOBS, CONFIG.famine.fallback_job);
+  }
   if (job.kind === "gather" && job.fallback)
     return can_gather(s, v, job) ? job : def(JOBS, job.fallback);
   if (!job.workplace || !job.fallback) return job;

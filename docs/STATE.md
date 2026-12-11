@@ -200,13 +200,21 @@
   second farm, beans rotted for lack of storage and winter 2 started at 181 meals for 12. Foraging does not help
   in winter/early spring (empty bushes); fish do — the scripted player builds no rods. 116 tests.
 
+- Famine fishing (`famine_seeker` in `famine.ts`, `tools.ts`, `config.famine.fish_job/reserve_rods_per_school`):
+  in a famine, food seekers (non-exempt workers and foragers) fish when they hold a rod and a school has fish,
+  else forage. Spare rods go to seekers with empty hands after real fishers (a held job tool is never taken);
+  borrowed rods return when the famine ends. Workshops keep one rod per fish school on the map even with no
+  fisher (in a famine the carpenter forages too). Fixed: `can_gather` accepted any tool for `requires_tool`.
+  Seed 7 trace: with 2 rods, 2 fishers caught ~6/day vs schools regrowing 16/day (rods were the bottleneck).
+  Probe 32 seeds × 180 days: 13 deaths on 1 seed (wipe-out) → 5 on 1 seed, no wipe-outs. 118 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
   hunting later; fields stay 3×3 buildings. P1–P4 done; next phase: **P5** (housing tiers, upgrade in place).
 
-- Famine fallback could pick fishing (works all year) when a rod and a fish school are free; hunting later.
+- Hunting (codex draft animals) as another all-year food.
 - Codex items not applied yet (need new systems — ask the user which first): moving fish schools; per-tile harvest uses; draft entities
   (oak/pine, deer/wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).

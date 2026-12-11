@@ -168,6 +168,8 @@
     "enter_days": 5,
     "leave_days": 10,
     "fallback_job": "job.forager",
+    "fish_job": "job.fisher",
+    "reserve_rods_per_school": 1,
     "exempt_jobs": ["job.farmer", "job.forager", "job.fisher", "job.herbalist", "job.soldier", "job.woodcutter"]
   },
   "water": {

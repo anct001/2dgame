@@ -4,6 +4,7 @@ import { famine_daily, food_days, winter_meals_needed } from "../src/sim/famine"
 import { EDIBLES, meals_per_villager_day } from "../src/sim/food";
 import { alive } from "../src/sim/queries";
 import { new_game } from "../src/sim/sim";
+import { tool_of, tools_system } from "../src/sim/systems/tools";
 import { acting_job } from "../src/sim/systems/work";
 import type { GameState } from "../src/sim/types";
 
@@ -62,3 +63,45 @@ describe("famine instinct", () => {
     expect(winter_meals_needed(s)).toBe(0);
   });
 });
+
+function give(s: GameState, def_id: string, owner: number | null = null): void {
+  const durability = 240;
+  s.items.push({ id: s.world.next_id++, def_id, quality: 1, owner_villager_id: owner, made_tick: 0, durability });
+}
+
+describe("famine fishing", () => {
+  it("food seekers borrow a spare rod and fish; it goes back when the famine ends", () => {
+    const s = new_game(3);
+    const [a] = alive(s);
+    for (const v of alive(s)) v.job_id = null;
+    a!.job_id = "job.scholar";
+    give(s, "item.fishing_rod");
+    s.world.famine = true;
+    tools_system(s);
+    expect(tool_of(s, a!.id)?.def_id).toBe("item.fishing_rod");
+    expect(acting_job(a!, s)?.id).toBe(CONFIG.famine.fish_job);
+    s.world.famine = false;
+    tools_system(s);
+    expect(tool_of(s, a!.id)).toBeUndefined();
+    expect(acting_job(a!, s)?.id).not.toBe(CONFIG.famine.fish_job);
+  });
+
+  it("a real fisher gets the only rod first; a miner keeps the pick and forages", () => {
+    const s = new_game(3);
+    const [a, b, c] = alive(s);
+    for (const v of alive(s)) v.job_id = null;
+    a!.job_id = "job.builder";
+    b!.job_id = "job.fisher";
+    c!.job_id = "job.miner";
+    give(s, "item.fishing_rod");
+    give(s, "item.stone_pick", c!.id);
+    s.world.famine = true;
+    tools_system(s);
+    expect(tool_of(s, b!.id)?.def_id).toBe("item.fishing_rod");
+    expect(tool_of(s, a!.id)).toBeUndefined();
+    expect(acting_job(a!, s)?.id).toBe(CONFIG.famine.fallback_job);
+    expect(tool_of(s, c!.id)?.def_id).toBe("item.stone_pick");
+    expect(acting_job(c!, s)?.id).toBe(CONFIG.famine.fallback_job);
+  });
+});
+

@@ -135,6 +135,10 @@ describe("tool crafting", () => {
     const v = only_job(s, "job.woodcutter");
     give(s, "item.stone_axe", v.id);
     give(s, "item.stone_axe");
+    // The map has fish: rods for lean times are wanted even with no fisher, until the reserve is full.
+    expect(tool_candidates(s).map((d) => d.id)).toEqual(["item.fishing_rod", "item.iron_axe"]);
+    const schools = s.tiles.terrain.filter((t) => t === "terrain.fish").length;
+    for (let k = 0; k < schools * CONFIG.famine.reserve_rods_per_school; k++) give(s, "item.fishing_rod");
     const wanted = tool_candidates(s).map((d) => d.id);
     expect(wanted).toEqual(["item.iron_axe"]);
     give(s, "item.iron_axe");

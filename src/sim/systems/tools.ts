@@ -4,6 +4,7 @@
 import { CONFIG, ITEMS, def } from "../content";
 import { alive, log_event } from "../queries";
 import { has_tech } from "../tech_effects";
+import { famine_seeker } from "../famine";
 import type { GameState, Item, ItemDef, Villager } from "../types";
 
 const TL = CONFIG.tools;
@@ -15,6 +16,16 @@ const mult = (it: Item) => def(ITEMS, it.def_id).work_mult ?? 1;
 const level = (v: Villager) => v.skills[v.job_id ?? ""]?.level ?? 0;
 /** Tools that serve the same jobs (an axe family, a pick family...). */
 const family = (d: ItemDef) => (d.jobs ?? []).join(",");
+
+/** Whether the villager holds a tool made for `job_id`. */
+export function has_tool_for(s: GameState, v: Villager, job_id: string): boolean {
+  const it = tool_of(s, v.id);
+  return !!it && fits(def(ITEMS, it.def_id), job_id);
+}
+
+/** In a famine, food seekers may borrow a fishing rod (fish come all year, bushes don't). */
+const borrow_job = (s: GameState, v: Villager) =>
+  famine_seeker(s, v.job_id) ? CONFIG.famine.fish_job : null;
 
 export function tool_of(s: GameState, villager_id: number): Item | undefined {
   return s.items.find((it) => it.owner_villager_id === villager_id && is_tool(it));
@@ -51,7 +62,8 @@ export function tools_system(s: GameState): void {
   for (const it of s.items) {
     if (!is_tool(it)) continue;
     const v = it.owner_villager_id === null ? undefined : pop.get(it.owner_villager_id);
-    if (v && fits(def(ITEMS, it.def_id), v.job_id)) continue;
+    const d = def(ITEMS, it.def_id);
+    if (v && (fits(d, v.job_id) || fits(d, borrow_job(s, v)))) continue;
     it.owner_villager_id = null;
     free.push(it);
   }
@@ -59,9 +71,15 @@ export function tools_system(s: GameState): void {
   const workers = [...pop.values()]
     .filter((v) => v.job_id)
     .sort((a, b) => level(b) - level(a) || a.id - b.id);
+  hand_out(s, workers, free, (v) => v.job_id);
+  // Borrowers last, so a real fisher never waits for a rod; one slot, so only empty hands borrow.
+  hand_out(s, workers.filter((v) => !tool_of(s, v.id)), free, (v) => borrow_job(s, v));
+}
+
+function hand_out(s: GameState, workers: Villager[], free: Item[], job: (v: Villager) => string | null): void {
   for (const v of workers) {
     const best = free
-      .filter((it) => fits(def(ITEMS, it.def_id), v.job_id))
+      .filter((it) => fits(def(ITEMS, it.def_id), job(v)))
       .sort((a, b) => mult(b) - mult(a) || (b.durability ?? 0) - (a.durability ?? 0))[0];
     if (!best) continue;
     const cur = tool_of(s, v.id);
@@ -103,6 +121,13 @@ export function tool_status(s: GameState): ToolFamilyStatus[] {
   return [...seen.values()];
 }
 
+/** Rods kept for lean times, one per fish school (in a famine the carpenter forages too). */
+function famine_reserve(s: GameState, d: ItemDef): number {
+  if (!fits(d, CONFIG.famine.fish_job)) return 0;
+  const schools = s.tiles.terrain.reduce((n, t) => n + (t === "terrain.fish" ? 1 : 0), 0);
+  return Math.max(0, schools * CONFIG.famine.reserve_rods_per_school - TL.spare_per_family);
+}
+
 /**
  * Tools worth making, best tier first within each need: a family short of tools (one per
  * worker plus a spare) wants any tier; otherwise only a higher tier than some worker holds.
@@ -113,7 +138,7 @@ export function tool_candidates(s: GameState): ItemDef[] {
   const upgrade: ItemDef[] = [];
   for (const d of TOOLS) {
     if (d.unlock_tech && !has_tech(s, d.unlock_tech)) continue;
-    const workers = pop.filter((v) => fits(d, v.job_id)).length;
+    const workers = Math.max(pop.filter((v) => fits(d, v.job_id)).length, famine_reserve(s, d));
     if (!workers) continue;
     const mine = s.items.filter((it) => is_tool(it) && family(def(ITEMS, it.def_id)) === family(d));
     const as_good = mine.filter((it) => (def(ITEMS, it.def_id).tier ?? 0) >= (d.tier ?? 0)).length;

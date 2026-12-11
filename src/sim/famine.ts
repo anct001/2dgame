@@ -27,6 +27,10 @@ export function winter_meals_needed(s: GameState): number {
 /** Whether `job_id` keeps its work during a famine. */
 export const famine_exempt = (job_id: string): boolean => F.exempt_jobs.includes(job_id);
 
+/** Villagers who look for food in a famine: non-food workers, and foragers (fish beat empty bushes). */
+export const famine_seeker = (s: GameState, job_id: string | null): boolean =>
+  s.world.famine && !!job_id && (!famine_exempt(job_id) || job_id === F.fallback_job);
+
 export function famine_daily(s: GameState): void {
   const { season, day_of_season } = calendar(s.world.tick);
   const need = winter_meals_needed(s);

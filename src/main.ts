@@ -6,6 +6,7 @@ import {
   place_building,
   repair_all,
   repair_building,
+  set_field_plan,
 } from "./sim/actions";
 import { CONFIG } from "./sim/content";
 import { deserialize, serialize } from "./sim/save";
@@ -119,6 +120,10 @@ function handle_action(action: string, arg: string, delta: number): void {
   } else if (action === "repair_all") {
     const n = repair_all(state);
     flash(n ? `Repaired ${n} building(s).` : "Not enough resources.");
+  } else if (action === "field_plan") {
+    const [id, plan] = arg.split(":");
+    const r = set_field_plan(state, Number(id), plan ?? "auto");
+    if (!r.ok) flash(r.reason);
   } else if (action === "repair") {
     const r = repair_building(state, Number(arg));
     flash(r.ok ? "Repaired." : r.reason);

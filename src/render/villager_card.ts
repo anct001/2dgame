@@ -29,7 +29,7 @@ function building_name(s: GameState, id: number | null): string {
 function job_line(s: GameState, v: Villager): string {
   if (v.death_tick !== null) return "deceased";
   const job = v.job_id ? def(JOBS, v.job_id) : null;
-  const acting = acting_job(v);
+  const acting = acting_job(v, s);
   const doing = acting && job && acting.id !== job.id ? ` (as ${acting.name.toLowerCase()})` : "";
   const task = s.tasks.find((t) => t.villager_id === v.id)?.kind ?? "—";
   return `${job ? job.name : "Idle"}${doing} · ${task}`;

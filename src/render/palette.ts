@@ -41,6 +41,8 @@ export const BUILDING_COLOR: Record<string, string> = {
 export const RESOURCE_COLOR: Record<string, string> = {
   "res.berries": JOB_COLOR["job.forager"] ?? "#fff",
   "res.grain": JOB_COLOR["job.farmer"] ?? "#fff",
+  "res.vegetables": "#7fcf6a",
+  "res.legumes": "#c9a46b",
   "res.wood": JOB_COLOR["job.woodcutter"] ?? "#fff",
   "res.stone": JOB_COLOR["job.quarrier"] ?? "#fff",
   "res.herbs": JOB_COLOR["job.herbalist"] ?? "#fff",

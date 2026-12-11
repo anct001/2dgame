@@ -1,6 +1,6 @@
 # Thiết kế chi tiết: Lương thực, Trồng trọt, Nhà ở, Nhà chứa, Chế tạo công cụ, Công nghệ
 
-> Số liệu bên dưới có trước bộ dữ liệu thế giới (`data/codex.json`, mùa 15 ngày). Chỗ nào khác nhau thì `data/` và codex được ưu tiên; xem `docs/STATE.md`.
+> Số liệu bên dưới có trước bộ dữ liệu thế giới (`codex/data/codex.json`, mùa 15 ngày). Chỗ nào khác nhau thì `data/` và codex được ưu tiên; xem `docs/STATE.md`.
 
 Trạng thái: **đề xuất, chờ duyệt**. Số liệu dưới đây là điểm xuất phát để cân bằng, tất cả sẽ nằm trong `data/*.json`.
 Tooltip khi rê chuột lên NPC (mục 9) **đã làm xong**.

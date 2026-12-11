@@ -121,7 +121,7 @@
   soldiers instead caused raids to collapse seed 5. Fishing/hunting/domestication/milling/baking/smoking techs
   wait for P6–P7. 92 tests.
 
-- World codex (user's "Bách khoa vùng đất mới" artifact) copied to `data/codex.json`; it **wins on conflict**.
+- World codex (user's "Bách khoa vùng đất mới" artifact) mirrored in `codex/`; it **wins on conflict**.
   Only approved (non-draft) entities and the interactions ("Tác động") that map onto existing systems were
   applied. Season = 15 days (year 60); crop growth spring ×1.5 / summer 1 / autumn 0.7 / winter 0 for every
   plant (hardy barley no longer grows in winter); berry bush 12 (3×4 picks), regrows only in summer, refilled
@@ -134,6 +134,20 @@
   Probe 8 seeds × 180 days with an early granary: 0 starvation, pop 12; without a granary the wheat rots and
   seeds starve in winter 1 (the rot log says "build storage"). 96 tests.
 
+- Codex sync: `codex/` = byte copy of the artifact (page + `data/codex.json`), `codex/sync.json` = slug, last
+  synced version, file hashes; `scripts/codex_sync.py` (status / record) runs in check.sh and the session
+  snapshot. Workflow in AGENTS.md "World codex sync". The game reads codex numbers at load
+  (`src/sim/codex.ts` + `data/codex_links.json`): seasons, terrain amounts/regrowth/refill, gather rates,
+  i23 tool speed, spoilage, storm/drought — edit the codex and the game follows. Linked draft entries
+  (the six climate entries) are used anyway and listed in `CODEX_DRAFTS` until approved on the page.
+- Codex items 3+4: 4–8 shipwreck pieces (12 debris each, never return) on the sand nearest camp; start
+  debris 0, `event.wreck_salvage` removed; new Salvager job (0.3/h, one founder instead of a forager) falls
+  back to foraging once the wreck is gone. 4–8 fish schools on water next to sand (walkable shallows, 12
+  fish, +4/day all year); Fisher job (0.333/h) needs a Fishing rod (Carpentry, 2 wood, 240 h) and forages
+  without one. Fish: protein, spoils 1/2 per day (root cellar ×0.25). Gather jobs with `fallback` fall back
+  when nothing is left or a `requires_tool` job has no tool. Probe 8 seeds × 180 days: 0 starvation; fishers
+  bring in 320–410 fish. Schools don't swim yet (codex: radius 6). 100 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
@@ -142,8 +156,8 @@
 
 - Codex items not applied yet (need new systems — ask the user which first): elevation/rivers/mountains/caves
   world gen and fresh water (i08 drought dries streams, i15 near fresh water growth ×1.25, irrigation then
-  becomes fresh-water based); hardness vs tool_power gating (hand_power 2: no stone/ore without a pick); shipwreck
-  pieces on the beach instead of start debris; fish schools + fishing; per-tile harvest uses; draft entities
+  becomes fresh-water based); hardness vs tool_power gating (hand_power 2: no stone/ore without a pick) — next;
+  moving fish schools; per-tile harvest uses; draft entities
   (oak/pine, deer/wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Forests never regrow (fine within 120 days).
@@ -152,8 +166,8 @@
 
 ## Decisions
 
-- `data/codex.json` (world codex) is the authority for world content; game data follows it on conflict.
-  Draft codex entries are suggestions, not followed until approved.
+- `codex/data/codex.json` (world codex) is the authority for world content; the game reads it at load.
+  Draft codex entries are suggestions; used only when linked in `data/codex_links.json` (reported).
 - Agent docs in English. Sim/render separated; content data-driven; seeded RNG; tick-based time.
 - Pathfinding = BFS recomputed per step (no cached paths) so save/load stays deterministic.
 - Zone clearing is deterministic (no dice): enough soldiers => success; price = idle workers + health.

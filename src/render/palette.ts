@@ -30,6 +30,8 @@ export const BUILDING_COLOR: Record<string, string> = {
   "building.tent": "#c2b280",
   "building.campfire": "#ff7b39",
   "building.storage": "#a0785a",
+  "building.granary": "#e3c75b",
+  "building.root_cellar": "#8d6e63",
   "building.farm": "#e3c75b",
   "building.smithy": "#ff5d3a",
   "building.house": "#e6d3b3",
@@ -37,7 +39,8 @@ export const BUILDING_COLOR: Record<string, string> = {
 };
 
 export const RESOURCE_COLOR: Record<string, string> = {
-  "res.food": JOB_COLOR["job.forager"] ?? "#fff",
+  "res.berries": JOB_COLOR["job.forager"] ?? "#fff",
+  "res.grain": JOB_COLOR["job.farmer"] ?? "#fff",
   "res.wood": JOB_COLOR["job.woodcutter"] ?? "#fff",
   "res.stone": JOB_COLOR["job.quarrier"] ?? "#fff",
   "res.herbs": JOB_COLOR["job.herbalist"] ?? "#fff",

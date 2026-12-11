@@ -9,6 +9,13 @@ import {
   full_resources,
   unworked_resources,
 } from "../sim/queries";
+import {
+  diet_groups,
+  diet_joy,
+  meals_in_store,
+  meals_per_villager_day,
+  spoiling_meals_per_day,
+} from "../sim/food";
 import { firewood_per_day, fuel_stock, winter_need } from "../sim/systems/firewood";
 import { needs_repair, repair_cost, repair_queue } from "../sim/repairs";
 import { calendar } from "../sim/time";
@@ -49,7 +56,18 @@ function resources(s: GameState): string {
         : "";
     return `<tr><td>${dot(color_of(RESOURCE_COLOR, r.id))}${r.name}${warn}</td><td class="num">${n0(s.stock[r.id] ?? 0)}</td><td class="muted">/ ${capacity(s, r.id)}</td></tr>`;
   });
-  return `<h3>Stock</h3><table>${rows.join("")}</table>${firewood_line(s)}`;
+  return `<h3>Stock</h3><table>${rows.join("")}</table>${food_line(s)}${firewood_line(s)}`;
+}
+
+function food_line(s: GameState): string {
+  const meals = meals_in_store(s);
+  const days = meals / Math.max(1e-9, meals_per_villager_day() * alive(s).length);
+  const spoil = spoiling_meals_per_day(s);
+  const groups = diet_groups(s).size;
+  const joy = diet_joy(s);
+  const diet = `diet ${groups} group(s)${joy ? ` (joy ${joy > 0 ? "+" : ""}${joy})` : ""}`;
+  const cls = days < 5 ? "warn" : "muted";
+  return `<div class="${cls}">Food: ${n0(meals)} meals (~${n0(days)} days) · spoiling ${n1(spoil)}/day · ${diet}</div>`;
 }
 
 function firewood_line(s: GameState): string {

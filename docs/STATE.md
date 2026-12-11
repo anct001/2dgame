@@ -160,15 +160,30 @@
   projects (stone now waits for a pickaxe, so a granary started together with smithy/study hall came after
   the wheat and seeds starved). 104 tests.
 
+- Codex world gen (`src/sim/world_map.ts` pipeline, `data/worldgen.json` ours, rules from the codex): elevation
+  (`world_height.ts`: rises west→east, ridges counted from codex mountain per_map, clusters < codex min 40
+  sunk; codex elevation bands) → water (`world_water.ts`: sea flooded from the edge, priority-flood drainage,
+  lakes in hollows with a wadeable rim, springs on high ground near mountains, rivers down to sea/lake) →
+  land (`world_land.ts`: moisture from water distance + height; sand/cliff/bedrock/grass/soil by codex widths
+  and slopes) → spawn (`world_spawn.ts`: every codex spawn rule in the links `spawn` list — habitat, near,
+  pattern, rarity) → landing + codex checks (`world_checks.ts`: rivers reach water, sand by the sea,
+  mountain groups, caves by mountain/cliff, wood/fresh water/food and no monsters within 20 of the landing).
+  A failing map is re-rolled (max 12, best kept); seeds 1–20 pass all checks. terrain.water split into sea and
+  fresh; `start_zone_radius` 13→20 (codex landing check); save v7 (old water → shallow sea). Fresh water
+  interactions (`water_cycle.ts`): i15 fields within 4 of a stream grow ×1.25; i08 after 3 drought days
+  streams > 6 tiles from a spring dry to mud, and fill again when the drought ends (no rain in the game yet).
+  Irrigation now counts only fresh water. Probe 8 seeds × 180 days: same as the old map (2 deaths on 1 seed
+  both before and after). 109 tests.
+  Deviations: rivers are shallow and wadeable so they don't cut the map; codex `move_cost` is ignored (BFS);
+  drafts used anyway: hill, cliff, cave, spring, oak, pine, copper, climate.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
   hunting later; fields stay 3×3 buildings. P1–P4 done; next phase: **P5** (housing tiers, upgrade in place).
 
-- Codex items not applied yet (need new systems — ask the user which first): elevation/rivers/mountains/caves
-  world gen and fresh water (i08 drought dries streams, i15 near fresh water growth ×1.25, irrigation then
-  becomes fresh-water based);
+- Codex items not applied yet (need new systems — ask the user which first): codex move_cost on paths;
   moving fish schools; per-tile harvest uses; draft entities
   (oak/pine, deer/wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).

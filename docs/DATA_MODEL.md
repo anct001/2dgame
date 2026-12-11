@@ -20,7 +20,8 @@
 
 | Bảng | Khóa | Trường chính | Lớp |
 |---|---|---|---|
-| `terrain_def` | `terrain.*` | `walkable`, `buildable`, `base_resource`, `base_amount`, `regen_seasons`, `refill` | 1 |
+| `terrain_def` | `terrain.*` (biển sâu/nông, nước ngọt sâu/nông, mạch nước, cát, đất, cỏ, sét, bùn, đá gốc, núi, vách, hang + ô tài nguyên) | `walkable`, `buildable`, `base_resource`, `base_amount`, `regen_seasons`, `refill`, `hardness` | 1 |
+| `worldgen` | `data/worldgen.json` | Tham số sinh bản đồ của riêng game (độ dốc tây→đông, dải núi, hồ, độ ẩm, độ phủ theo độ hiếm). Ngưỡng độ cao, độ rộng cát, luật mọc và kiểm tra lấy từ codex | 1 |
 | `resource_def` | `res.*` (wood, stone, berries, grain, herbs, ore, wreck_debris) | `edible`, `nutrition`, `spoil_per_day`, `food_group` | 1 |
 | `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock`, `defense` (phòng thủ biên giới, ví dụ tháp canh), `spoil_mult{res:x}` (kho bảo quản, ví dụ kho lúa), `rat_proof`, `field` (ruộng có vòng đời cây trồng), `unlock_tech` | 1 |
 | `tech_def` | `tech.*` (`data/techs.json`) | `kind` (technique / research), `requires[]`, `counters{key:n}`, `points`, `text`, `effects` (crop_fertility, event_chance, drought_immune, near_water_yield, spoil_mult_all, building_storage, building_spoil, tool_durability) | P4 |
@@ -42,7 +43,7 @@
 
 | Bảng | Khóa | Trường | Ghi chú |
 |---|---|---|---|
-| `WORLD` | singleton | `save_version, seed, rng_state, tick, stage, width, height, next_id, fired_once[]` | `stage`: survival / village / town / city. `day/season/year/hour` suy ra từ `tick` (`src/sim/time.ts`). `fired_once`: sự kiện chỉ xảy ra một lần |
+| `WORLD` | singleton | `save_version, seed, rng_state, tick, stage, width, height, next_id, fired_once[], drought_days, drought_run, dried[]` | `dried`: ô suối nông đã cạn thành bùn do hạn (codex i08), có nước lại khi hết hạn. `stage`: survival / village / town / city. `day/season/year/hour` suy ra từ `tick` (`src/sim/time.ts`). `fired_once`: sự kiện chỉ xảy ra một lần |
 | `TILE` | `(x, y)` | `terrain_id, zone_id, building_id?, resource_amount` | Lưu thành mảng phẳng, chỉ số `y*width+x` |
 | `ZONE` | `id` | `danger, monster_def_id?, monster_strength, status, cleared_tick?, clear_progress, squad[], cx, cy` | `status`: hidden / discovered / clearing / cleared (vùng đã dọn mà không có công trình có thể bị quái tái chiếm: quay về discovered, danger +1). Ô thuộc vùng chưa dọn thì không xây được. Dọn vùng: cử ≥ `monster_strength` lính (`squad` = id dân), tiến độ `clear_progress` 0–1 trong `danger × days_per_danger` ngày |
 | `STOCK` | `resource_id` | `amount` | Sức chứa suy ra từ `storage` của các kho đang hoạt động |

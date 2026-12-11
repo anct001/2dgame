@@ -1,13 +1,7 @@
 // Panel sections for the military side: border, zone orders, armory and heroes.
 import { CONFIG, ITEMS, MONSTERS, RESOURCES, def } from "../sim/content";
 import { alive, is_soldier } from "../sim/queries";
-import {
-  craft_shortfall,
-  item_power,
-  power_of,
-  total_power,
-  weapon_of,
-} from "../sim/systems/armory";
+import { craft_shortfall, total_power, weapon_of } from "../sim/systems/armory";
 import {
   border_contacts,
   border_length,
@@ -15,7 +9,6 @@ import {
   defense,
   raid_strength,
 } from "../sim/systems/border";
-import { hero_title } from "../sim/systems/heroes";
 import {
   available_soldiers,
   clear_duration_ticks,
@@ -23,7 +16,7 @@ import {
   is_frontier,
 } from "../sim/systems/military";
 import { settled_zones } from "../sim/systems/reinfest";
-import type { GameState, Villager, Zone } from "../sim/types";
+import type { GameState, Zone } from "../sim/types";
 import { bar, esc, n1 } from "./html";
 
 /** Cleared zones with no building: monsters can move back in. */
@@ -112,16 +105,4 @@ export function zone_info(s: GameState, zone_id: number): string {
   return `${head}<div class="muted">Needs ${z.monster_strength} power (${n1(free)} free from ${n} soldiers) · ~${days} day(s) · −${hp} health each</div>
     <button data-action="clear" data-arg="${z.id}" ${ok ? "" : "disabled"}>Send soldiers</button>
     ${why ? `<div class="muted">${why}</div>` : ""}`;
-}
-
-/** Extra lines for a selected villager: hero title, weapon, power, renown. */
-export function villager_military(s: GameState, v: Villager): string {
-  const title = hero_title(s, v.id);
-  const w = weapon_of(s, v.id);
-  const parts: string[] = [];
-  if (title) parts.push(`★ ${esc(title)}`);
-  if (w) parts.push(`Weapon: ${def(ITEMS, w.def_id).name} (${n1(item_power(w))})`);
-  if (is_soldier(v)) parts.push(`Power ${n1(power_of(s, v))}`);
-  if (v.renown > 0) parts.push(`Renown ${n1(v.renown)}/${CONFIG.heroes.renown_to_hero}`);
-  return parts.length ? `<div class="muted">${parts.join(" · ")}</div>` : "";
 }

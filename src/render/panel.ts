@@ -1,23 +1,23 @@
 // Side panel + event log as HTML strings. Buttons carry data-action; main.ts handles them.
 import { is_unlocked } from "../sim/actions";
-import { BUILDINGS, JOBS, NEEDS, RESOURCES, STAGES, TRAITS, def } from "../sim/content";
+import { BUILDINGS, JOBS, NEEDS, RESOURCES, STAGES, def } from "../sim/content";
 import {
   alive,
   avg_satisfaction,
   can_afford,
   capacity,
-  satisfaction,
   full_resources,
   unworked_resources,
 } from "../sim/queries";
 import { firewood_per_day, fuel_stock, winter_need } from "../sim/systems/firewood";
 import { needs_repair, repair_cost, repair_queue } from "../sim/repairs";
-import { age_years, calendar } from "../sim/time";
+import { calendar } from "../sim/time";
 import type { GameState, ResMap, Villager } from "../sim/types";
 import { BUILDING_COLOR, JOB_COLOR, RESOURCE_COLOR, color_of } from "./palette";
 import type { ViewState } from "./map_view";
 import { bar, dot, esc, n0, n1 } from "./html";
-import { armory_section, border_section, villager_military, zone_info } from "./panel_military";
+import { armory_section, border_section, zone_info } from "./panel_military";
+import { villager_card } from "./villager_card";
 
 export const SPEEDS = [0, 1, 2, 5, 20] as const;
 
@@ -122,23 +122,7 @@ function build_menu(s: GameState, view: ViewState): string {
 
 function selection(s: GameState, view: ViewState): string {
   const v = s.villagers.find((x) => x.id === view.selected_villager);
-  if (v) {
-    const needs = [...NEEDS.values()]
-      .map((n) => `<tr><td>${n.name}</td><td>${bar(v.needs[n.id] ?? 0)}</td></tr>`)
-      .join("");
-    const traits = v.traits.map((t) => def(TRAITS, t).name).join(", ");
-    const skills = Object.entries(v.skills)
-      .map(([j, sk]) => `${def(JOBS, j).name} ${sk.level}`)
-      .join(", ");
-    const task = s.tasks.find((t) => t.villager_id === v.id)?.kind ?? "—";
-    const status =
-      v.death_tick !== null
-        ? "deceased"
-        : `${v.job_id ? def(JOBS, v.job_id).name : "Idle"} · ${task}`;
-    return `<h3>${esc(v.name)}</h3><div class="muted">${v.sex === "f" ? "♀" : "♂"} ${age_years(v.birth_tick, s.world.tick)}y · ${v.origin} · ${status}</div>
-      <table><tr><td>Health</td><td>${bar(v.health)}</td></tr><tr><td>Satisfied</td><td>${bar(satisfaction(v))}</td></tr>${needs}</table>
-      <div class="muted">Traits: ${traits || "—"}<br>Skills: ${skills || "—"}</div>${villager_military(s, v)}`;
-  }
+  if (v) return villager_card(s, v);
   const b = s.buildings.find((x) => x.id === view.selected_building);
   if (b) {
     const d = def(BUILDINGS, b.def_id);

@@ -142,3 +142,19 @@ button.build small {
 .warn {
   color: #ff8080;
 }
+
+#tooltip {
+  position: fixed;
+  z-index: 10;
+  width: 260px;
+  padding: 6px 8px;
+  background: rgba(10, 12, 16, 0.95);
+  border: 1px solid var(--accent);
+  pointer-events: none;
+}
+#tooltip h3 {
+  margin-top: 0;
+}
+.hero {
+  color: #ffd24a;
+}

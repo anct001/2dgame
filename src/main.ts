@@ -8,11 +8,11 @@ import {
   repair_building,
 } from "./sim/actions";
 import { CONFIG } from "./sim/content";
-import { alive } from "./sim/queries";
 import { deserialize, serialize } from "./sim/save";
 import { new_game, step } from "./sim/sim";
 import type { GameState } from "./sim/types";
 import { TILE, draw, tile_at, type ViewState } from "./render/map_view";
+import { villager_card, villager_near } from "./render/villager_card";
 import { SPEEDS, render_log, render_panel } from "./render/panel";
 import "./style.css";
 
@@ -24,6 +24,27 @@ const PANEL_REFRESH_MS = 200;
 const canvas = document.querySelector<HTMLCanvasElement>("#map")!;
 const panel = document.querySelector<HTMLElement>("#panel")!;
 const log_el = document.querySelector<HTMLElement>("#log")!;
+const tooltip = document.querySelector<HTMLElement>("#tooltip")!;
+let mouse: { x: number; y: number } | null = null;
+
+/** Show the hovered villager's card next to the cursor (hidden while placing buildings). */
+function update_tooltip(): void {
+  const v = view.hover && !view.build_def ? villager_near(state, ...view.hover) : undefined;
+  if (!v || !mouse) {
+    tooltip.hidden = true;
+    return;
+  }
+  tooltip.innerHTML = villager_card(state, v);
+  tooltip.hidden = false;
+  const pad = 14;
+  const x =
+    mouse.x + pad + tooltip.offsetWidth > innerWidth
+      ? mouse.x - pad - tooltip.offsetWidth
+      : mouse.x + pad;
+  const y = Math.min(mouse.y + pad, innerHeight - tooltip.offsetHeight - 4);
+  tooltip.style.left = `${Math.max(4, x)}px`;
+  tooltip.style.top = `${Math.max(4, y)}px`;
+}
 const ctx = canvas.getContext("2d")!;
 
 let state: GameState = load_or_new();
@@ -80,6 +101,7 @@ function tick_frame(now: number): void {
   if (now - last_panel > PANEL_REFRESH_MS) {
     panel.innerHTML = render_panel(state, view, speed, message);
     log_el.innerHTML = render_log(state);
+    update_tooltip();
     last_panel = now;
   }
   requestAnimationFrame(tick_frame);
@@ -124,9 +146,15 @@ panel.addEventListener("pointerdown", (ev) => {
 
 canvas.addEventListener("mousemove", (ev) => {
   view.hover = tile_at(canvas, ev);
+  mouse = { x: ev.clientX, y: ev.clientY };
   if (view.build_def) view.hover_ok = check_placement(state, view.build_def, ...view.hover).ok;
+  update_tooltip();
 });
-canvas.addEventListener("mouseleave", () => (view.hover = null));
+canvas.addEventListener("mouseleave", () => {
+  view.hover = null;
+  mouse = null;
+  update_tooltip();
+});
 canvas.addEventListener("contextmenu", (ev) => {
   ev.preventDefault();
   view.build_def = null;
@@ -140,11 +168,8 @@ canvas.addEventListener("click", (ev) => {
     if (r.ok && !ev.shiftKey) view.build_def = null; // shift-click to place several
     return;
   }
-  const near = alive(state)
-    .map((v) => ({ v, d: Math.hypot(v.x - x, v.y - y) }))
-    .filter((o) => o.d <= 1.5)
-    .sort((a, b) => a.d - b.d)[0];
-  view.selected_villager = near?.v.id ?? null;
+  const near = villager_near(state, x, y);
+  view.selected_villager = near?.id ?? null;
   const bid = state.tiles.building[y * state.world.width + x] ?? null;
   view.selected_building = near ? null : bid;
   view.selected_zone =

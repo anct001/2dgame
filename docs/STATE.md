@@ -25,9 +25,16 @@
   clearing and border defense. Renown from clears (lead takes most) / repelled raids → titled Hero (+power,
   village joy). Armory panel, villager weapon/power/renown, gold ring for heroes. Save v3. 43 tests.
 
+- Balance pass (wood + heroes): probes showed wood is never short with ≥1 woodcutter (caps by ~day 45); the
+  "wood ran dry" case was zero woodcutters. Added hints instead of new numbers: ⚠ on stock nobody gathers when
+  < 25% cap, "Smith waiting for: X" in Armory. Heroes: raid renown now scales with danger and goes mostly to the
+  strongest guard; ties go to the more renowned (glory concentrates). First hero day 35–61 on 8/8 seeds,
+  1–3 heroes by day 90 (was 0 on most seeds). 46 tests.
+
 ## Next
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
-- Playtest Layer 2: wood ran dry by day 45 on seed 2 (smithy + spears compete with building); heroes rare (0–3 by day 60).
+- Late-game wood surplus (caps at 210 with nothing to spend on); forests never regrow (fine within 90 days).
+- Raids damage buildings that stay broken until the player repairs: consider an auto-repair hint.
 - Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.
 - Tooltips / villager list; mobile layout.
 

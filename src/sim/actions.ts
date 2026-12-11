@@ -11,6 +11,7 @@ import {
   pay,
   zone_cleared,
 } from "./queries";
+import { needs_repair, repair_cost, repair_queue } from "./repairs";
 import { free_power, is_frontier, pick_squad } from "./systems/military";
 import type { GameState } from "./types";
 
@@ -84,15 +85,20 @@ export function change_job_count(s: GameState, job_id: string | null, delta: 1 |
 
 export function repair_building(s: GameState, building_id: number): ActionResult {
   const b = s.buildings.find((x) => x.id === building_id);
-  if (!b || b.status !== "damaged") return fail("Nothing to repair.");
-  const cost = Object.fromEntries(
-    Object.entries(def(BUILDINGS, b.def_id).cost).map(([r, n]) => [r, Math.ceil(n / 3)]),
-  );
+  if (!b || !needs_repair(b)) return fail("Nothing to repair.");
+  const cost = repair_cost(b);
   if (!can_afford(s, cost)) return fail("Not enough resources.");
   pay(s, cost);
   b.status = "active";
   b.condition = 1;
   return { ok: true };
+}
+
+/** Repair every building the stock can pay for, ruined ones first. Returns how many. */
+export function repair_all(s: GameState): number {
+  let n = 0;
+  for (const b of repair_queue(s)) if (repair_building(s, b.id).ok) n++;
+  return n;
 }
 
 /** Send the healthiest free soldiers, enough to match the zone's strength. */

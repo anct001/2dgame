@@ -4,6 +4,7 @@
 import { BUILDINGS, CONFIG, MONSTERS, def } from "../content";
 import { chance, pick } from "../rng";
 import { alive, is_working_building, log_event, walkable } from "../queries";
+import { damage_building } from "../repairs";
 import { calendar } from "../time";
 import type { GameState, Zone } from "../types";
 import { rank_fighters, total_power } from "./armory";
@@ -104,10 +105,7 @@ export function resolve_raid(s: GameState, z: Zone, at: number): void {
   const target = s.buildings
     .filter((b) => is_working_building(b) && b.built_tick !== 0)
     .sort((a, b) => dist(a.x, a.y) - dist(b.x, b.y) || a.id - b.id)[0];
-  if (target) {
-    target.condition = Math.max(0, target.condition - d.building_damage * deficit);
-    if (target.condition < 0.5) target.status = "damaged";
-  }
+  if (target) damage_building(s, target, d.building_damage * deficit);
   const hurt = victim ? ` ${victim.name} is wounded.` : "";
   const lost = food >= 1 ? ` ${Math.floor(food)} food stolen.` : "";
   log_event(

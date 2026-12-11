@@ -13,6 +13,7 @@ import { calendar } from "../time";
 import { make_villager } from "../world_gen";
 import { border_system } from "./border";
 import type { EventDef, GameState } from "../types";
+import { damage_building } from "../repairs";
 
 function conditions_met(s: GameState, e: EventDef): boolean {
   const c = e.conditions;
@@ -42,9 +43,7 @@ function apply_effects(s: GameState, e: EventDef): number | null {
   }
   const standing = s.buildings.filter((b) => is_working_building(b) && b.built_tick !== 0);
   if (fx.building_damage && standing.length) {
-    const b = pick(s.world, standing);
-    b.condition = Math.max(0, b.condition - fx.building_damage);
-    if (b.condition < 0.5) b.status = "damaged";
+    damage_building(s, pick(s.world, standing), fx.building_damage);
   }
   const camp = s.buildings[0];
   for (let k = 0; k < (fx.add_villager ?? 0) && camp; k++)

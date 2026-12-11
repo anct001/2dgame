@@ -158,9 +158,10 @@ function draw_buildings(ctx: CanvasRenderingContext2D, s: GameState, view: ViewS
     const py = b.y * TILE + 1;
     const size = d.size * TILE - 2;
     const col = color_of(BUILDING_COLOR, b.def_id);
-    ctx.globalAlpha = b.status === "constructing" ? 0.55 : 1;
-    ctx.setLineDash(b.status === "constructing" ? [3, 3] : []);
-    ctx.strokeStyle = b.status === "damaged" ? MONSTER_COLOR : col;
+    const ruined = b.status === "ruined";
+    ctx.globalAlpha = b.status === "constructing" ? 0.55 : ruined ? 0.4 : 1;
+    ctx.setLineDash(b.status === "constructing" ? [3, 3] : ruined ? [2, 2] : []);
+    ctx.strokeStyle = b.status === "damaged" || ruined ? MONSTER_COLOR : col;
     ctx.lineWidth = b.id === view.selected_building ? 2.5 : 1.5;
     ctx.strokeRect(px, py, size, size);
     ctx.fillStyle = col;

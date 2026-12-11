@@ -9,6 +9,7 @@ import {
   satisfaction,
   unworked_resources,
 } from "../sim/queries";
+import { needs_repair, repair_cost, repair_queue } from "../sim/repairs";
 import { age_years, calendar } from "../sim/time";
 import type { GameState, ResMap } from "../sim/types";
 import { BUILDING_COLOR, JOB_COLOR, RESOURCE_COLOR, color_of } from "./palette";
@@ -44,6 +45,20 @@ function resources(s: GameState): string {
     return `<tr><td>${dot(color_of(RESOURCE_COLOR, r.id))}${r.name}${warn}</td><td class="num">${n0(s.stock[r.id] ?? 0)}</td><td class="muted">/ ${capacity(s, r.id)}</td></tr>`;
   });
   return `<h3>Stock</h3><table>${rows.join("")}</table>`;
+}
+
+function repairs(s: GameState): string {
+  const queue = repair_queue(s);
+  if (!queue.length) return "";
+  const rows = queue.map((b) => {
+    const cost = repair_cost(b);
+    const ruined = b.status === "ruined";
+    return `<tr><td>${def(BUILDINGS, b.def_id).name}</td><td class="${ruined ? "warn" : "muted"}">${ruined ? "ruined · not working" : "damaged"}</td>
+      <td><button data-action="repair" data-arg="${b.id}" ${can_afford(s, cost) ? "" : "disabled"} title="${cost_text(cost)}">Repair <small>${esc(cost_text(cost))}</small></button></td></tr>`;
+  });
+  const all =
+    queue.length > 1 ? `<button data-action="repair_all">Repair all affordable</button>` : "";
+  return `<h3 class="warn">Repairs · ${queue.length}</h3><table>${rows.join("")}</table>${all}`;
 }
 
 function population(s: GameState): string {
@@ -102,10 +117,9 @@ function selection(s: GameState, view: ViewState): string {
   const b = s.buildings.find((x) => x.id === view.selected_building);
   if (b) {
     const d = def(BUILDINGS, b.def_id);
-    const extra =
-      b.status === "damaged"
-        ? `<button data-action="repair" data-arg="${b.id}">Repair</button>`
-        : "";
+    const extra = needs_repair(b)
+      ? `<button data-action="repair" data-arg="${b.id}">Repair <small>${esc(cost_text(repair_cost(b)))}</small></button>`
+      : "";
     const progress = b.status === "constructing" ? ` ${Math.round(b.build_progress * 100)}%` : "";
     return `<h3>${d.name}</h3><div class="muted">${b.status}${progress} · condition ${Math.round(b.condition * 100)}%</div>${extra}`;
   }
@@ -118,6 +132,7 @@ export function render_panel(s: GameState, view: ViewState, speed: number, msg: 
   return [
     header(s, speed),
     msg ? `<div class="msg">${esc(msg)}</div>` : "",
+    repairs(s),
     resources(s),
     population(s),
     border_section(s),

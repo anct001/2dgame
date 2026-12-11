@@ -43,6 +43,11 @@
     "res.wood": 6,
     "res.wreck_debris": 20
   },
+  "repair": {
+    "damaged_below": 0.5,
+    "cost_fraction_damaged": 0.33,
+    "cost_fraction_ruined": 0.66
+  },
   "stock_warning": {
     "low_fraction": 0.25
   },

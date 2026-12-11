@@ -4,6 +4,7 @@ import {
   check_placement,
   clear_zone,
   place_building,
+  repair_all,
   repair_building,
 } from "./sim/actions";
 import { CONFIG } from "./sim/content";
@@ -93,6 +94,9 @@ function handle_action(action: string, arg: string, delta: number): void {
   } else if (action === "clear") {
     const r = clear_zone(state, Number(arg));
     flash(r.ok ? "" : r.reason);
+  } else if (action === "repair_all") {
+    const n = repair_all(state);
+    flash(n ? `Repaired ${n} building(s).` : "Not enough resources.");
   } else if (action === "repair") {
     const r = repair_building(state, Number(arg));
     flash(r.ok ? "Repaired." : r.reason);

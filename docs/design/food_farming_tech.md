@@ -245,7 +245,7 @@ Save lên **v4**, kèm migration: nông trại cũ thành ruộng trồng lúa m
 |---|---|---|
 | P1 ✅ | Nhiều loại thực phẩm, hư hỏng, nhà chứa lúa, hầm củ | Không ai chết đói khi chơi cơ bản; mùa đông đầu kho xuống dưới 30% |
 | P2 ✅ | Ruộng có vòng đời, bảng cây trồng, độ màu mỡ, sự kiện thời tiết | 1 ruộng nuôi được khoảng 12 người; có kế hoạch luân canh |
-| P3 | Ô công cụ, xưởng mộc, bậc công cụ, độ bền | Có công cụ thì năng suất +25–50%; xưởng luôn có việc |
+| P3 ✅ | Ô công cụ, xưởng mộc, bậc công cụ, độ bền | Có công cụ thì năng suất +25–50%; xưởng luôn có việc |
 | P4 | Kỹ thuật học bằng làm và cây công nghệ, nhà học, tri thức | Kỹ thuật đầu tiên trước ngày 15; công nghệ bậc 1 trước ngày 60 |
 | P5 | Bậc nhà ở, nâng cấp tại chỗ | Nhà đá giảm củi đốt khoảng 40% |
 | P6 | Đánh cá, săn bắn, chăn nuôi | Ăn đa dạng đạt 3 nhóm vào khoảng ngày 40 |
@@ -257,6 +257,13 @@ Save lên **v4**, kèm migration: nông trại cũ thành ruộng trồng lúa m
 - Chế độ Auto: chọn cây kịp chín trước mùa đông, tránh lặp cây vụ trước, gieo đậu khi độ màu mỡ < 85%, gieo cây nhanh nhất khi kho còn dưới 8 ngày ăn.
 - Tàu đắm có sẵn 60 lúa vì vụ đầu đến khoảng ngày 16–26 (trước đây nông trại ra lúa đều mỗi ngày).
 - Tỉ lệ hạn hán 3%/ngày, sâu bệnh 2%/ngày (mùa hạ/xuân), thấp hơn bản nháp để làng 1 ruộng không sụp.
+
+### Ghi chú khi làm P3
+- Làm bậc 1 (gỗ/đá, xưởng mộc) và bậc 2 (sắt, lò rèn). Thép (bậc 3, cần than + Luyện thép) và giáp để sang P4/P6.
+- Thêm giỏ cho người hái lượm (không có trong bản nháp) vì nông dân rảnh tay đi hái lượm.
+- Bộ nông cụ vừa làm nhanh việc ruộng vừa tăng sản lượng gặt theo hệ số công cụ.
+- Xưởng không dùng 15 gỗ cuối cùng (để dành củi và sửa nhà). Sửa nhà trả gỗ thay mảnh vỡ tàu.
+- Chạy thử: xưởng mộc chỉ bận 6–23% giờ làm với 7 người dùng công cụ, vì lò rèn sớm thay bằng đồ sắt. Chưa đạt "xưởng luôn có việc"; sẽ đạt khi làng đông hơn hoặc thêm đồ mới (cung, lưới, giáp da).
 
 ## 9. Tooltip NPC (đã làm)
 Rê chuột lên một chấm dân thì hiện thẻ gồm: tên, danh hiệu anh hùng, giới tính, tuổi, nguồn gốc, nghề, nghề đang làm tạm (nếu có), việc hiện tại, máu, độ hài lòng, các nhu cầu, vũ khí (sức mạnh, chất lượng), sức mạnh, danh vọng, nhà ở, chỗ làm, tính cách, kỹ năng.

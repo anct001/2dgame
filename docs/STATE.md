@@ -91,11 +91,25 @@
   play (1 field, 2 farmers, rest soldiers): 0 starvation, pop 12, winter-1 low 38–209 meals. Flax deferred (no
   fibre use yet). 76 tests.
 
+- Food P3, tools (`src/sim/systems/tools.ts`, tools in `data/items.json`, `config.tools`): one tool slot per
+  villager. Tier 1 (stone/wood, ×1.25, 150 work hours) from the new Carpentry (`building.workshop`, Carpenter job);
+  tier 2 (iron, ×1.5, 300 h) from the Smithy after weapons. Families: axe, pick (quarrier+miner), hoe & sickle
+  (farmer: faster field work and a bigger harvest), hammer & saw (builder), basket (forager), flint knife
+  (herbalist). Tools wear 1/hour of matching work and break at 0 (log only when no spare). Auto-equip: best
+  free tool to the most skilled matching worker. Workshops make missing tools (one per worker + 1 spare), then
+  upgrades; tools never spend the last 15 wood (`tools.reserve`). Panel "Tools" (equipped/workers, spares,
+  worn, carpentry waiting for); villager card shows the tool. Weapon code now filters to weapons.
+  Fix found by the probe: repairs paid in wreck debris could never be paid once debris burned as firewood, so a
+  ruined farm stayed ruined forever; repair costs now swap debris for wood (`repair.substitute`). Probe 8 seeds ×
+  120 days, with/without Carpentry: 0 starvation, pop 12; 6–7 of 7 tool users equipped by day 80 (iron mostly,
+  smith makes ~10 iron tools); carpenter busy only 6–23% of work hours. Steel/coal (tier 3) and armour deferred.
+  83 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
-  hunting later; fields stay 3×3 buildings. P1–P2 done; next phase: **P3** (tool slots, workshop, tool tiers, durability).
+  hunting later; fields stay 3×3 buildings. P1–P3 done; next phase: **P4** (techniques by doing, research + knowledge, study hall).
 
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Forests never regrow (fine within 120 days).

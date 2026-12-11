@@ -30,7 +30,7 @@
 | `event_def` | `event.*` | `weight`, `conditions`, `effects`, `log_text` | 1 |
 | `monster_def` | `monster.*` | `power`, `attack_rate`, `loot`, `hero_title` (danh hiệu khi diệt) | 1 (tối giản) |
 | `tech_def` | `tech.*` | `requires`, `cost`, `unlocks[]` | 2+ |
-| `item_def` | `item.*` | `kind` (weapon), `cost`, `work_ticks`, `power` | 2 (thợ rèn) |
+| `item_def` | `item.*` | `kind` (weapon / tool), `cost`, `work_ticks`, `workshop` (lò rèn / xưởng mộc), `power` (vũ khí), `jobs[]`, `work_mult`, `durability`, `tier` (công cụ) | 2 (thợ rèn), P3 (công cụ) |
 | `law_def` | `law.*` | `effects`, `attitude{faction/job:±}`, `enforcers_needed`, `min_stage` | Luật |
 | `faction_def` | `faction.*` | `goals`, `rivals[]`, `unlock` | Phe phái |
 | `government_def` | `gov.*` | `decision_speed`, `modifiers` | Phe phái |
@@ -58,7 +58,7 @@
 
 | Bảng | Khóa | Trường | Ghi chú |
 |---|---|---|---|
-| `ITEM` | `id` | `def_id, quality, owner_villager_id?, made_tick` | Vũ khí. `owner_villager_id = null` là đang nằm trong kho. Sức mạnh = `item_def.power × quality`; `quality = 1 + cấp kỹ năng thợ rèn × 0.1` |
+| `ITEM` | `id` | `def_id, quality, owner_villager_id?, made_tick, durability?` | Vũ khí hoặc công cụ (mỗi dân tối đa 1 món mỗi loại). Công cụ: `durability` = giờ làm còn lại (= `item_def.durability × quality`), mòn 1/giờ làm đúng nghề, về 0 thì vỡ. Vũ khí: `owner_villager_id = null` là đang nằm trong kho. Sức mạnh = `item_def.power × quality`; `quality = 1 + cấp kỹ năng thợ rèn × 0.1` |
 | `HERO` | `villager_id` | `title, since_tick` | Dân có `renown ≥ renown_to_hero` thành anh hùng: +sức mạnh, +joy cho cả làng. Vũ khí vẫn lấy qua `ITEM.owner_villager_id` |
 
 Sức mạnh một lính = `base_soldier_power + sức mạnh vũ khí + thưởng anh hùng`. Dọn vùng cần tổng sức mạnh ≥ `monster_strength`; phòng thủ biên giới = sức mạnh lính ở nhà × `defense_per_power` + tháp canh.
@@ -278,7 +278,8 @@ erDiagram
 | 3. Phân việc | `VILLAGER`, `BUILDING`, `job_def`, `STOCK` | `TASK`, `VILLAGER.job_id/workplace_id` |
 | 4. Thực hiện việc | `TASK`, `TILE`, `VILLAGER_SKILL` | `STOCK`, `TILE.resource_amount`, `BUILDING.build_progress`, `VILLAGER.x/y` |
 | 3b. Kho vũ khí | `ITEM`, `VILLAGER.job_id`, `HERO` | `ITEM.owner_villager_id` (lính nhận vũ khí tốt nhất, anh hùng trước) |
-| 4a. Rèn (trong bước 4) | `TASK.item_def_id`, `STOCK`, `item_def` | `STOCK` (trả khi bắt đầu), `ITEM` (khi xong) |
+| 3c. Công cụ | `ITEM` (tool), `VILLAGER.job_id`, `VILLAGER_SKILL` | `ITEM.owner_villager_id` (công cụ tốt nhất cho người giỏi nhất đúng nghề; đổi nghề thì trả lại) |
+| 4a. Chế tạo (trong bước 4) | `TASK.item_def_id`, `STOCK`, `item_def.workshop` | `STOCK` (trả khi bắt đầu; công cụ không lấn phần gỗ dự trữ), `ITEM` (khi xong). Lò rèn: vũ khí trước rồi công cụ sắt; xưởng mộc: công cụ gỗ/đá |
 | 4b. Quân sự (dọn vùng) | `ZONE` (clearing), `VILLAGER` | `VILLAGER.x/y/health`, `ZONE.clear_progress/status/squad`, `VILLAGER.renown`, `HERO` |
 | 5. Tiêu thụ | `STOCK`, `VILLAGER` | `STOCK` (ăn uống, `resource_def.perishable_days`) |
 | 5b. Ruộng (mỗi ngày) | `FIELD`, `crop_def`, mùa, `WORLD.drought_days` | `FIELD.growth/stage/ripe_amount/fertility` |

@@ -14,58 +14,92 @@
       "res.herbs": 20,
       "res.wreck_debris": 100
     },
-    "resident_bonus": { "need.shelter": 60 }
+    "resident_bonus": {
+      "need.shelter": 60
+    }
   },
   {
     "id": "building.tent",
     "name": "Tent",
     "size": 1,
-    "cost": { "res.wreck_debris": 3 },
+    "cost": {
+      "res.wreck_debris": 3
+    },
     "build_days": 0.5,
     "housing": 2,
-    "resident_bonus": { "need.shelter": 60 }
+    "resident_bonus": {
+      "need.shelter": 60
+    }
   },
   {
     "id": "building.campfire",
     "name": "Campfire",
     "size": 1,
-    "cost": { "res.wood": 6 },
+    "cost": {
+      "res.wood": 6
+    },
     "build_days": 0.25,
-    "global_bonus": { "need.joy": 20, "need.safety": 5 }
+    "global_bonus": {
+      "need.joy": 20,
+      "need.safety": 5
+    }
   },
   {
     "id": "building.storage",
     "name": "Storehouse",
     "size": 2,
-    "cost": { "res.wood": 20 },
+    "cost": {
+      "res.wood": 20
+    },
     "build_days": 2,
-    "storage": { "res.food": 150, "res.wood": 150, "res.stone": 150, "res.herbs": 40 }
+    "storage": {
+      "res.food": 150,
+      "res.wood": 150,
+      "res.stone": 150,
+      "res.herbs": 40
+    }
   },
   {
     "id": "building.farm",
     "name": "Farm",
     "size": 3,
-    "cost": { "res.wood": 15, "res.wreck_debris": 2 },
+    "cost": {
+      "res.wood": 15,
+      "res.wreck_debris": 2
+    },
     "build_days": 2,
-    "job_slots": { "job.farmer": 3 }
+    "job_slots": {
+      "job.farmer": 3
+    }
   },
   {
     "id": "building.house",
     "name": "House",
     "size": 2,
-    "cost": { "res.wood": 25, "res.stone": 10 },
+    "cost": {
+      "res.wood": 25,
+      "res.stone": 10
+    },
     "build_days": 3,
     "unlock_stage": "village",
     "housing": 5,
-    "resident_bonus": { "need.shelter": 80 }
+    "resident_bonus": {
+      "need.shelter": 80
+    }
   },
   {
     "id": "building.watchtower",
     "name": "Watchtower",
     "size": 1,
-    "cost": { "res.wood": 15, "res.stone": 10 },
+    "cost": {
+      "res.wood": 15,
+      "res.stone": 10
+    },
     "build_days": 2,
     "unlock_stage": "village",
-    "global_bonus": { "need.safety": 20 }
+    "global_bonus": {
+      "need.safety": 20
+    },
+    "defense": 3
   }
 ]

@@ -11,6 +11,7 @@ import {
 } from "../queries";
 import { calendar } from "../time";
 import { make_villager } from "../world_gen";
+import { border_system } from "./border";
 import type { EventDef, GameState } from "../types";
 
 function conditions_met(s: GameState, e: EventDef): boolean {
@@ -87,5 +88,6 @@ export function daily_system(s: GameState): void {
   if (calendar(s.world.tick).hour !== 0 || s.world.tick === 0) return;
   regrow_system(s);
   events_system(s);
+  border_system(s);
   stage_system(s);
 }

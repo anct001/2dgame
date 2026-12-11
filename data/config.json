@@ -68,5 +68,18 @@
     "days_per_danger": 1,
     "health_cost_per_danger": 15,
     "guard_bonus_cap": 30
+  },
+  "border": {
+    "grace_days": 5,
+    "raid_rate_per_tile": 0.005,
+    "max_raid_chance": 0.4,
+    "strength_per_danger": 2,
+    "defense_per_soldier": 2,
+    "per_deficit": {
+      "safety": 6,
+      "injury": 10,
+      "food_stolen": 4,
+      "building_damage": 0.1
+    }
   }
 }

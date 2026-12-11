@@ -32,6 +32,8 @@ export interface BuildingDef {
   job_slots?: Record<string, number>;
   resident_bonus?: ResMap;
   global_bonus?: ResMap;
+  /** Border defense added while active (e.g. watchtower). */
+  defense?: number;
 }
 
 export type JobKind = "gather" | "build" | "produce" | "guard";

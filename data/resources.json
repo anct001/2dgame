@@ -4,7 +4,7 @@
     "name": "Berries",
     "edible": true,
     "nutrition": 1.0,
-    "spoil_per_day": 0.06,
+    "spoil_per_day": 0.333,
     "food_group": "fruit"
   },
   {
@@ -45,7 +45,8 @@
   },
   {
     "id": "res.herbs",
-    "name": "Herbs"
+    "name": "Herbs",
+    "spoil_per_day": 0.1
   },
   {
     "id": "res.coal",

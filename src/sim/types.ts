@@ -11,6 +11,10 @@ export interface TerrainDef {
   resource?: string;
   amount?: number;
   regen_per_day?: number;
+  /** Seasons in which the resource regrows (default: all but winter). */
+  regen_seasons?: string[];
+  /** Refilled to `amount` on this day of this season (e.g. bushes fruit mid-summer). */
+  refill?: { season: string; day_of_season: number };
   depleted_to?: string | null;
 }
 
@@ -99,6 +103,8 @@ export interface EventDef {
     once_per_year?: boolean;
     /** Only while at least one field has a crop growing. */
     growing_fields?: boolean;
+    /** Expected occurrences per season; ≥1 means exactly once on a random day. Replaces `chance`. */
+    per_season?: number;
   };
   effects: {
     stock?: Record<string, [number, number]>;
@@ -112,6 +118,8 @@ export interface EventDef {
     field_yield?: { mult: number; scope: "one" | "all"; spare_frost_safe?: boolean };
     /** Crops grow slower for this many days. */
     drought_days?: number;
+    /** Turn `count` random tiles of terrain `on` into terrain `id` (storms leave driftwood). */
+    spawn_terrain?: { id: string; on: string; count: [number, number] };
   };
   text: string;
   importance: number;

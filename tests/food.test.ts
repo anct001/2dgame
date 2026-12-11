@@ -70,6 +70,7 @@ describe("diet", () => {
     s.stock["res.grain"] = 0;
     for (let d = 0; d < CONFIG.food.monotony_days; d++) food_daily(s);
     expect(diet_joy(s)).toBe(CONFIG.food.monotony_joy);
+    s.stock["res.berries"] = 50;
     s.stock["res.grain"] = 50;
     food_daily(s);
     expect(s.world.monotony_days).toBe(0);

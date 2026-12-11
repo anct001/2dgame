@@ -17,10 +17,14 @@
   },
   {
     "id": "event.storm",
-    "chance": 0.07,
-    "conditions": { "seasons": ["autumn", "winter"] },
-    "effects": { "building_damage": 0.25, "need_all": { "need.safety": -15 } },
-    "text": "A storm lashes the coast.",
+    "chance": 1,
+    "conditions": { "seasons": ["autumn"], "per_season": 1 },
+    "effects": {
+      "building_damage": 0.25,
+      "need_all": { "need.safety": -15 },
+      "spawn_terrain": { "id": "terrain.driftwood", "on": "terrain.sand", "count": [3, 8] }
+    },
+    "text": "A storm lashes the coast and leaves driftwood on the beach.",
     "importance": 2
   },
   {
@@ -73,8 +77,8 @@
   },
   {
     "id": "event.drought",
-    "chance": 0.03,
-    "conditions": { "seasons": ["summer"], "growing_fields": true },
+    "chance": 1,
+    "conditions": { "seasons": ["summer"], "per_season": 0.2 },
     "effects": { "drought_days": 5 },
     "text": "A dry spell sets in. Crops grow at half speed.",
     "importance": 2

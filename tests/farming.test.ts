@@ -33,11 +33,12 @@ function active_field(s: GameState, def_id = "building.farm"): Building {
 }
 
 describe("crop choice", () => {
-  it("auto sows wheat in early spring, barley in autumn, nothing in winter", () => {
+  it("auto sows wheat in early spring, turnip in early autumn, nothing late in autumn", () => {
     const f = new_field();
     expect(choose_crop(f, 0)).toBe("crop.wheat");
-    expect(choose_crop(f, 22)).toBe("crop.barley"); // turnip cannot ripen before winter
+    expect(choose_crop(f, 30)).toBe("crop.turnip"); // only the quickest crop ripens before winter
     expect(choose_crop(f, 32)).toBeNull();
+    expect(choose_crop(f, 50)).toBeNull();
   });
 
   it("rotates in beans on tired soil and avoids repeating the last crop", () => {
@@ -56,9 +57,10 @@ describe("crop choice", () => {
     expect(choose_crop(f, 22)).toBeNull();
   });
 
-  it("winter stops tender crops but not hardy ones", () => {
-    expect(days_to_ripe(crop("crop.cabbage"), 25)).toBeNull();
-    expect(days_to_ripe(crop("crop.barley"), 25)).not.toBeNull();
+  it("winter stops every crop, hardy ones too (codex: winter growth 0)", () => {
+    expect(days_to_ripe(crop("crop.cabbage"), 30)).toBeNull();
+    expect(days_to_ripe(crop("crop.barley"), 30)).toBeNull();
+    expect(days_to_ripe(crop("crop.turnip"), 30)).not.toBeNull();
   });
 });
 

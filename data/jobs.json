@@ -4,14 +4,14 @@
     "name": "Forager",
     "kind": "gather",
     "resource": "res.berries",
-    "rate": 0.5
+    "rate": 1.5
   },
   {
     "id": "job.woodcutter",
     "name": "Woodcutter",
     "kind": "gather",
     "resource": "res.wood",
-    "rate": 0.3
+    "rate": 0.3125
   },
   {
     "id": "job.quarrier",
@@ -25,14 +25,14 @@
     "name": "Herbalist",
     "kind": "gather",
     "resource": "res.herbs",
-    "rate": 0.1
+    "rate": 0.333
   },
   {
     "id": "job.miner",
     "name": "Miner",
     "kind": "gather",
     "resource": "res.ore",
-    "rate": 0.15
+    "rate": 0.0625
   },
   {
     "id": "job.builder",

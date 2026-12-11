@@ -14,7 +14,7 @@
   },
   "time": {
     "ticks_per_day": 24,
-    "days_per_season": 10,
+    "days_per_season": 15,
     "seasons": ["spring", "summer", "autumn", "winter"],
     "work_hours": [6, 20]
   },
@@ -39,8 +39,8 @@
     ]
   },
   "start_stock": {
-    "res.berries": 40,
-    "res.grain": 60,
+    "res.berries": 10,
+    "res.grain": 120,
     "res.wood": 6,
     "res.wreck_debris": 20
   },
@@ -132,8 +132,8 @@
     "labor_days": { "plow": 2, "sow": 1, "harvest": 2 },
     "tend_hours": 4,
     "tend_bonus": 0.1,
-    "season_growth": { "spring": 1.0, "summer": 1.2, "autumn": 0.8, "winter": 0 },
-    "hardy_winter_growth": 0.5,
+    "season_growth": { "spring": 1.5, "summer": 1.0, "autumn": 0.7, "winter": 0 },
+    "hardy_winter_growth": 0,
     "ripe_rot_per_day": 0.1,
     "ripe_max_days": 5,
     "fertility": {

@@ -104,6 +104,10 @@ export function food_daily(s: GameState): void {
     s.stock[r.id] = have - gone;
     lost += gone * nutrition(r);
   }
+  for (const r of RESOURCES.values()) {
+    if (r.edible || !r.spoil_per_day) continue;
+    s.stock[r.id] = (s.stock[r.id] ?? 0) * (1 - spoil_rate(s, r.id));
+  }
   if (lost >= F.spoil_log_min) log_event(s, `${Math.round(lost)} meals of food spoiled.`, 1);
   s.world.monotony_days = diet_groups(s).size <= 1 ? s.world.monotony_days + 1 : 0;
 }

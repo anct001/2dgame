@@ -35,7 +35,7 @@ describe("tools", () => {
     const s = new_game(81);
     const v = only_job(s, "job.woodcutter");
     const axe = give(s, "item.stone_axe", v.id);
-    expect(use_tool(s, v, "job.woodcutter")).toBe(1.25);
+    expect(use_tool(s, v, "job.woodcutter")).toBe(2);
     expect(axe.durability).toBe(149);
     expect(use_tool(s, v, "job.forager")).toBe(1);
     expect(axe.durability).toBe(149);
@@ -66,7 +66,7 @@ describe("tools", () => {
     expect(tool_of(s, v.id)).toBeUndefined();
   });
 
-  it("make a woodcutter gather about 25% more wood", () => {
+  it("make a woodcutter gather about twice the wood (codex: axe halves chop time)", () => {
     const gathered = (with_axe: boolean) => {
       const s = new_game(84);
       const v = only_job(s, "job.woodcutter");
@@ -76,8 +76,8 @@ describe("tools", () => {
       return s.stock["res.wood"] ?? 0;
     };
     const ratio = gathered(true) / gathered(false);
-    expect(ratio).toBeGreaterThan(1.15);
-    expect(ratio).toBeLessThan(1.35);
+    expect(ratio).toBeGreaterThan(1.7);
+    expect(ratio).toBeLessThan(2.1);
   });
 });
 

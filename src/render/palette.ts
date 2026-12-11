@@ -4,6 +4,7 @@
 export const TERRAIN_COLOR: Record<string, string> = {
   "terrain.water": "#12304f",
   "terrain.sand": "#8a7a52",
+  "terrain.driftwood": "#a8814a",
   "terrain.grass": "#2c4a2a",
   "terrain.bush": "#b0425a",
   "terrain.forest": "#2f8a3c",

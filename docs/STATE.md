@@ -121,12 +121,30 @@
   soldiers instead caused raids to collapse seed 5. Fishing/hunting/domestication/milling/baking/smoking techs
   wait for P6–P7. 92 tests.
 
+- World codex (user's "Bách khoa vùng đất mới" artifact) copied to `data/codex.json`; it **wins on conflict**.
+  Only approved (non-draft) entities and the interactions ("Tác động") that map onto existing systems were
+  applied. Season = 15 days (year 60); crop growth spring ×1.5 / summer 1 / autumn 0.7 / winter 0 for every
+  plant (hardy barley no longer grows in winter); berry bush 12 (3×4 picks), regrows only in summer, refilled
+  mid-summer; herb meadow 2, +0.2/day spring–autumn; tree 20 wood, boulder (rock) 20 stone, ore vein 20.
+  Gather rates from codex ticks: forager 1.5/h, herbalist 0.333; axe halves chop time (i23) so hand woodcutter
+  0.3125 and tier-1 axe/pick ×2 (iron 2.4, steel 2.9); quarrier/miner hand = half codex pick rate (0.2, 0.0625).
+  Spoilage from `spoil_ticks` as mean life: berries 1/3 per day, herbs 0.1 per day. Storm: exactly once each
+  autumn (`per_season: 1`), leaves 3–8 driftwood (2 wood) on sand; drought `per_season: 0.2` in summer.
+  Our own numbers retuned to survive the longer winter: start stock berries 10 / grain 120, crop yields ×1.5.
+  Probe 8 seeds × 180 days with an early granary: 0 starvation, pop 12; without a granary the wheat rots and
+  seeds starve in winter 1 (the rot log says "build storage"). 96 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
   hunting later; fields stay 3×3 buildings. P1–P4 done; next phase: **P5** (housing tiers, upgrade in place).
 
+- Codex items not applied yet (need new systems — ask the user which first): elevation/rivers/mountains/caves
+  world gen and fresh water (i08 drought dries streams, i15 near fresh water growth ×1.25, irrigation then
+  becomes fresh-water based); hardness vs tool_power gating (hand_power 2: no stone/ore without a pick); shipwreck
+  pieces on the beach instead of start debris; fish schools + fishing; per-tile harvest uses; draft entities
+  (oak/pine, deer/wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Forests never regrow (fine within 120 days).
 - Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.
@@ -134,6 +152,8 @@
 
 ## Decisions
 
+- `data/codex.json` (world codex) is the authority for world content; game data follows it on conflict.
+  Draft codex entries are suggestions, not followed until approved.
 - Agent docs in English. Sim/render separated; content data-driven; seeded RNG; tick-based time.
 - Pathfinding = BFS recomputed per step (no cached paths) so save/load stays deterministic.
 - Zone clearing is deterministic (no dice): enough soldiers => success; price = idle workers + health.

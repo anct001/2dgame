@@ -20,7 +20,7 @@
 
 | Bảng | Khóa | Trường chính | Lớp |
 |---|---|---|---|
-| `terrain_def` | `terrain.*` | `walkable`, `buildable`, `base_resource`, `base_amount` | 1 |
+| `terrain_def` | `terrain.*` | `walkable`, `buildable`, `base_resource`, `base_amount`, `regen_seasons`, `refill` | 1 |
 | `resource_def` | `res.*` (wood, stone, berries, grain, herbs, ore, wreck_debris) | `edible`, `nutrition`, `spoil_per_day`, `food_group` | 1 |
 | `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock`, `defense` (phòng thủ biên giới, ví dụ tháp canh), `spoil_mult{res:x}` (kho bảo quản, ví dụ kho lúa), `rat_proof`, `field` (ruộng có vòng đời cây trồng), `unlock_tech` | 1 |
 | `tech_def` | `tech.*` (`data/techs.json`) | `kind` (technique / research), `requires[]`, `counters{key:n}`, `points`, `text`, `effects` (crop_fertility, event_chance, drought_immune, near_water_yield, spoil_mult_all, building_storage, building_spoil, tool_durability) | P4 |
@@ -28,7 +28,7 @@
 | `job_def` | `job.*` | `workplace` (building_def), `fallback` (nghề làm tạm khi không có chỗ làm, ví dụ nông dân → hái lượm), `inputs{res:qty}`, `outputs{res:qty}`, `skill_curve` | 1 |
 | `need_def` | `need.*` (food, shelter, safety, joy) | `decay_per_day`, `critical`, `weight` | 1 |
 | `trait_def` | `trait.*` | `modifiers{stat:delta}`, `heritable_chance` | 1 |
-| `event_def` | `event.*` | `weight`, `conditions`, `effects`, `log_text` | 1 |
+| `event_def` | `event.*` | `weight`, `conditions` (`per_season`), `effects` (`spawn_terrain`), `log_text` | 1 |
 | `monster_def` | `monster.*` | `power`, `attack_rate`, `loot`, `hero_title` (danh hiệu khi diệt) | 1 (tối giản) |
 | `tech_def` | `tech.*` | `requires`, `cost`, `unlocks[]` | 2+ |
 | `item_def` | `item.*` | `kind` (weapon / tool), `cost`, `work_ticks`, `workshop` (lò rèn / xưởng mộc), `power` (vũ khí), `jobs[]`, `work_mult`, `durability`, `tier` (công cụ) | 2 (thợ rèn), P3 (công cụ) |

@@ -34,7 +34,7 @@
       "job.woodcutter",
       "job.builder",
       "job.builder",
-      "job.quarrier",
+      "job.toolmaker",
       "job.herbalist"
     ]
   },
@@ -151,6 +151,7 @@
     "auto_order": ["crop.wheat", "crop.turnip", "crop.beans", "crop.cabbage", "crop.barley"]
   },
   "tools": {
+    "hand_power": 2,
     "spare_per_family": 1,
     "quality_per_level": 0.1,
     "wearing_out": 0.2,

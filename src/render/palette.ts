@@ -26,6 +26,7 @@ export const JOB_COLOR: Record<string, string> = {
   "job.miner": "#e0954a",
   "job.smith": "#ff5d3a",
   "job.carpenter": "#b98b5e",
+  "job.toolmaker": "#8c6a4a",
   "job.scholar": "#8fb8ff",
   "job.charcoal_burner": "#555b66",
   "job.salvager": "#a07850",

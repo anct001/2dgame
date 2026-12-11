@@ -66,9 +66,9 @@ describe("simulation", () => {
 
   it("gathers resources over a day", () => {
     const s = new_game(5);
-    const wood = s.stock["res.wood"] ?? 0;
     run(s, DAY);
-    expect(s.stock["res.wood"] ?? 0).toBeGreaterThan(wood);
+    expect(s.progress.counters["gathered.res.berries"] ?? 0).toBeGreaterThan(0);
+    expect(s.progress.counters["gathered.res.wreck_debris"] ?? 0).toBeGreaterThan(0);
   });
 
   it("never exceeds storage capacity", () => {
@@ -128,7 +128,7 @@ describe("actions", () => {
   it("moves villagers between jobs", () => {
     const s = new_game(23);
     expect(change_job_count(s, "job.forager", 1).ok).toBe(false); // nobody idle
-    expect(change_job_count(s, "job.quarrier", -1).ok).toBe(true);
+    expect(change_job_count(s, "job.herbalist", -1).ok).toBe(true);
     expect(change_job_count(s, "job.forager", 1).ok).toBe(true);
     expect(alive(s).filter((v) => v.job_id === "job.forager")).toHaveLength(2);
   });

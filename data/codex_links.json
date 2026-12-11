@@ -45,5 +45,11 @@
     "methods": ["chop", "mine"],
     "items": ["item.stone_axe", "item.stone_pick"]
   },
-  "wreck_pieces": "object:shipwreck"
+  "wreck_pieces": "object:shipwreck",
+  "tool_power": {
+    "item.stone_axe": "item:axe",
+    "item.stone_pick": "item:pickaxe",
+    "item.iron_pick": "item:pickaxe_iron"
+  },
+  "hardness_methods": ["chop", "cut", "mine"]
 }

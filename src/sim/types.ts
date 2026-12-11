@@ -13,6 +13,8 @@ export interface TerrainDef {
   regen_per_day?: number;
   /** Seasons in which the resource regrows (default: all but winter). */
   regen_seasons?: string[];
+  /** Tool power needed to gather here (codex hardness for chop/cut/mine); hands have `tools.hand_power`. */
+  hardness?: number;
   /** Refilled to `amount` on this day of this season (e.g. bushes fruit mid-summer). */
   refill?: { season: string; day_of_season: number };
   depleted_to?: string | null;
@@ -144,6 +146,10 @@ export interface ItemDef {
   work_mult?: number;
   durability?: number;
   tier?: number;
+  /** Tools: strength against hardness (codex tool_power). */
+  tool_power?: number;
+  /** Made from wreck scrap before any wood comes in, so it ignores the tools' wood reserve. */
+  first_tool?: boolean;
 }
 
 export interface MonsterDef {

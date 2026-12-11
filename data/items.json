@@ -25,26 +25,30 @@
   },
   {
     "id": "item.stone_axe",
-    "name": "Stone axe",
+    "name": "Axe",
     "kind": "tool",
     "jobs": ["job.woodcutter"],
     "tier": 1,
     "work_mult": 2.0,
     "durability": 150,
-    "workshop": "building.workshop",
-    "cost": { "res.wood": 2, "res.stone": 2 },
+    "workshop": "building.wreck_camp",
+    "cost": { "res.wood": 1, "res.wreck_debris": 1 },
+    "first_tool": true,
+    "tool_power": 4,
     "work_ticks": 6
   },
   {
     "id": "item.stone_pick",
-    "name": "Stone pick",
+    "name": "Pickaxe",
     "kind": "tool",
     "jobs": ["job.quarrier", "job.miner"],
     "tier": 1,
     "work_mult": 2.0,
     "durability": 150,
-    "workshop": "building.workshop",
-    "cost": { "res.wood": 2, "res.stone": 2 },
+    "workshop": "building.wreck_camp",
+    "cost": { "res.wood": 1, "res.wreck_debris": 2 },
+    "first_tool": true,
+    "tool_power": 6,
     "work_ticks": 6
   },
   {
@@ -117,6 +121,7 @@
     "durability": 300,
     "workshop": "building.smithy",
     "cost": { "res.wood": 1, "res.ore": 2 },
+    "tool_power": 6,
     "work_ticks": 12
   },
   {
@@ -129,6 +134,7 @@
     "durability": 300,
     "workshop": "building.smithy",
     "cost": { "res.wood": 1, "res.ore": 2 },
+    "tool_power": 9,
     "work_ticks": 12
   },
   {
@@ -166,6 +172,7 @@
     "workshop": "building.smithy",
     "unlock_tech": "tech.steel",
     "cost": { "res.wood": 1, "res.ore": 2, "res.coal": 2 },
+    "tool_power": 8,
     "work_ticks": 16
   },
   {
@@ -179,6 +186,7 @@
     "workshop": "building.smithy",
     "unlock_tech": "tech.steel",
     "cost": { "res.wood": 1, "res.ore": 2, "res.coal": 2 },
+    "tool_power": 10,
     "work_ticks": 16
   },
   {

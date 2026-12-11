@@ -12,6 +12,7 @@ interface Drop {
 }
 interface Harvest {
   method: string;
+  tools?: string[];
   drops?: Drop[];
   uses?: number;
   ticks?: number;
@@ -56,6 +57,7 @@ export interface Content {
     time: { ticks_per_day: number; days_per_season: number };
     farming: { season_growth: Record<string, number>; hardy_winter_growth: number };
     wreck: { pieces: number[] };
+    tools: { hand_power: number };
   };
   terrain: Map<string, TerrainDef>;
   resources: Map<string, ResourceDef>;
@@ -158,12 +160,41 @@ function apply_events(c: Content): void {
   }
 }
 
+const power_of = (codex_item: string): number | undefined => {
+  const p = entity(`item:${codex_item}`)?.props?.tool_power;
+  return typeof p === "number" ? p : undefined;
+};
+
+/** Codex rule: chop/cut/mine needs tool_power ≥ hardness; with no hardness, the weakest listed tool. */
+function required_power(e: Entity): number {
+  const h = harvest(e);
+  if (!h || !links.hardness_methods.includes(h.method)) return 0;
+  if (typeof e.props?.hardness === "number") return e.props.hardness;
+  const powers = (h.tools ?? []).map(power_of).filter((p): p is number => p !== undefined);
+  return powers.length ? Math.min(...powers) : 0;
+}
+
+function apply_hardness(c: Content): void {
+  if (typeof codex.meta.hand_power === "number") c.config.tools.hand_power = codex.meta.hand_power;
+  for (const [game, key] of Object.entries(links.terrain)) {
+    const t = c.terrain.get(game);
+    const e = entity(key);
+    if (t && e) t.hardness = required_power(e);
+  }
+  for (const [game, key] of Object.entries(links.tool_power)) {
+    const it = c.items.get(game);
+    const p = power_of(key.replace(/^item:/, ""));
+    if (it && p !== undefined) it.tool_power = p;
+  }
+}
+
 export function apply_codex(c: Content): void {
   apply_seasons(c);
   apply_terrain(c);
   apply_jobs_tools(c);
   apply_resources(c);
   apply_events(c);
+  apply_hardness(c);
   const group = entity(links.wreck_pieces)?.spawn?.[0]?.group;
   if (group) c.config.wreck.pieces = [...group];
 }

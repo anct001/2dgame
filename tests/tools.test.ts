@@ -5,6 +5,7 @@ import { damage_building, repair_cost } from "../src/sim/repairs";
 import { new_game, run } from "../src/sim/sim";
 import { next_craft } from "../src/sim/systems/armory";
 import { tool_candidates, tool_of, tools_system, use_tool } from "../src/sim/systems/tools";
+import { acting_job } from "../src/sim/systems/work";
 import type { GameState, Villager } from "../src/sim/types";
 
 const DAY = CONFIG.time.ticks_per_day;
@@ -47,7 +48,7 @@ describe("tools", () => {
     give(s, "item.stone_axe", v.id).durability = 1;
     use_tool(s, v, "job.woodcutter");
     expect(tool_of(s, v.id)).toBeUndefined();
-    expect(s.log.at(-1)?.text).toMatch(/stone axe broke; no spare left/);
+    expect(s.log.at(-1)?.text).toMatch(/axe broke; no spare left/);
   });
 
   it("go to matching workers, better ones replace worse, job changers hand them back", () => {
@@ -66,28 +67,56 @@ describe("tools", () => {
     expect(tool_of(s, v.id)).toBeUndefined();
   });
 
-  it("make a woodcutter gather about twice the wood (codex: axe halves chop time)", () => {
+  it("trees need an axe (codex: hardness 3 > hand power 2); with one, the codex chop rate", () => {
     const gathered = (with_axe: boolean) => {
       const s = new_game(84);
       const v = only_job(s, "job.woodcutter");
       if (with_axe) give(s, "item.stone_axe", v.id);
       s.stock["res.wood"] = 0;
       run(s, DAY * 3);
-      return s.stock["res.wood"] ?? 0;
+      return s.progress.counters["gathered.res.wood"] ?? 0;
     };
-    const ratio = gathered(true) / gathered(false);
-    expect(ratio).toBeGreaterThan(1.7);
-    expect(ratio).toBeLessThan(2.1);
+    expect(gathered(false)).toBe(0);
+    expect(gathered(true)).toBeGreaterThan(10);
+  });
+
+  it("without the tool the job falls back to foraging; driftwood needs no axe", () => {
+    const s = new_game(87);
+    const v = only_job(s, "job.woodcutter");
+    expect(acting_job(v, s)?.id).toBe("job.forager");
+    const sand = s.tiles.terrain.findIndex((x, i) => x === "terrain.sand" && s.tiles.zone[i] === 0);
+    s.tiles.terrain[sand] = "terrain.driftwood";
+    s.tiles.resource[sand] = 2;
+    expect(acting_job(v, s)?.id).toBe("job.woodcutter");
   });
 });
 
 describe("tool crafting", () => {
-  it("the carpentry makes missing tools, but not from the wood reserve", () => {
+  it("the wreck camp makes the first axe from scrap, even below the wood reserve", () => {
     const s = new_game(85);
     only_job(s, "job.woodcutter");
-    s.stock["res.stone"] = 20;
+    s.stock["res.wood"] = 1;
+    s.stock["res.wreck_debris"] = 1;
+    expect(next_craft(s, "building.wreck_camp")?.id).toBe("item.stone_axe");
+    s.stock["res.wreck_debris"] = 0;
+    expect(next_craft(s, "building.wreck_camp")).toBeNull();
+  });
+
+  it("a toolmaker who spends the last scrap still finishes the axe (regression)", () => {
+    const s = new_game(89);
+    for (const v of alive(s)) if (v.job_id !== "job.toolmaker") v.job_id = "job.woodcutter";
+    s.stock["res.wood"] = 1;
+    s.stock["res.wreck_debris"] = 1;
+    s.tiles.terrain.forEach((x, i) => x === "terrain.wreck" && (s.tiles.resource[i] = 0));
+    run(s, DAY);
+    expect(s.items.filter((it) => it.def_id === "item.stone_axe")).toHaveLength(1);
+  });
+
+  it("the carpentry makes other missing tools, but not from the wood reserve", () => {
+    const s = new_game(88);
+    only_job(s, "job.forager");
     s.stock["res.wood"] = 2 + CONFIG.tools.reserve["res.wood"];
-    expect(next_craft(s, "building.workshop")?.id).toBe("item.stone_axe");
+    expect(next_craft(s, "building.workshop")?.id).toBe("item.basket");
     s.stock["res.wood"] = CONFIG.tools.reserve["res.wood"];
     expect(next_craft(s, "building.workshop")).toBeNull();
   });

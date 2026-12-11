@@ -1,5 +1,5 @@
 // Task assignment and execution: gather, build, produce, farm, craft, research, rest.
-import { BUILDINGS, CONFIG, JOBS, RESOURCES, TERRAIN, def } from "../content";
+import { BUILDINGS, CONFIG, ITEMS, JOBS, RESOURCES, TERRAIN, def } from "../content";
 import { search, step_toward } from "../pathfind";
 import {
   add_stock,
@@ -42,6 +42,25 @@ function make_task(v: Villager, kind: Task["kind"], x: number, y: number, b: num
   };
 }
 
+/** Strength a villager brings against hardness: their tool's power, or bare hands. */
+function gather_power(s: GameState, v: Villager): number {
+  const it = tool_of(s, v.id);
+  const p = it ? def(ITEMS, it.def_id).tool_power : undefined;
+  return Math.max(CONFIG.tools.hand_power, p ?? 0);
+}
+
+/** Tile `i` holds `res`, is in a cleared zone and is soft enough for `power`. */
+function gatherable(s: GameState, i: number, res: string | undefined, power: number): boolean {
+  const t = TERRAIN.get(s.tiles.terrain[i] as string);
+  return (
+    !!t &&
+    t.resource === res &&
+    (s.tiles.resource[i] ?? 0) >= 1 &&
+    (t.hardness ?? 0) <= power &&
+    zone_cleared(s, i)
+  );
+}
+
 function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   if (!is_work_hour(s.world.tick) || !job) {
     const home = s.buildings.find((b) => b.id === v.home_id);
@@ -51,11 +70,8 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   }
   const w = s.world.width;
   if (job.kind === "gather" && job.resource) {
-    const res = job.resource;
-    const r = search(s, v.x, v.y, (i) => {
-      const t = def(TERRAIN, s.tiles.terrain[i] as string);
-      return t.resource === res && (s.tiles.resource[i] ?? 0) >= 1 && zone_cleared(s, i);
-    });
+    const power = gather_power(s, v);
+    const r = search(s, v.x, v.y, (i) => gatherable(s, i, job.resource, power));
     return r ? make_task(v, "gather", r.goal % w, Math.floor(r.goal / w), null) : null;
   }
   if (job.kind === "build") {
@@ -141,7 +157,9 @@ function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
   if (task.kind === "produce") {
     const b = s.buildings.find((x) => x.id === task.target_building_id);
     if (!b || !is_working_building(b) || v.workplace_id !== b.id) return true;
-    const inputs = Object.fromEntries(Object.entries(job.inputs ?? {}).map(([r, n]) => [r, n * mult]));
+    const inputs = Object.fromEntries(
+      Object.entries(job.inputs ?? {}).map(([r, n]) => [r, n * mult]),
+    );
     if (!can_afford(s, inputs)) return true;
     pay(s, inputs);
     for (const [r, n] of Object.entries(job.outputs ?? {}))
@@ -168,31 +186,36 @@ function work_target(s: GameState, task: Task): [number, number] {
   return tiles[0] ?? [b.x, b.y];
 }
 
+/** Mid-piece: materials are already paid, so the craftsman must not wander off to the fallback job. */
+const forging = (s: GameState, v: Villager): boolean =>
+  s.tasks.some((t) => t.villager_id === v.id && t.kind === "craft" && t.item_def_id !== null);
+
 /** A gather job can work: it has the tool it needs and some reachable-zone tile still holds its resource. */
 function can_gather(s: GameState, v: Villager, job: JobDef): boolean {
   if (job.requires_tool && !tool_of(s, v.id)) return false;
-  const t = s.tiles;
-  for (let i = 0; i < t.terrain.length; i++)
-    if ((t.resource[i] ?? 0) >= 1 && TERRAIN.get(t.terrain[i] as string)?.resource === job.resource && zone_cleared(s, i))
-      return true;
+  const power = gather_power(s, v);
+  for (let i = 0; i < s.tiles.terrain.length; i++)
+    if (gatherable(s, i, job.resource, power)) return true;
   return false;
 }
 
 /**
  * The job a villager actually does now: a gather job with nothing left to gather (or no tool it
- * requires) falls back, a workplace job without a workplace falls back, and so
+ * requires) falls back, so does a craftsman with a fallback and nothing to make, a workplace job without a workplace falls back, and so
  * does a farmer whose field needs no hands at the moment (crop growing, already tended).
  */
 export function acting_job(v: Villager, s: GameState): JobDef | null {
   if (!v.job_id) return null;
   const job = def(JOBS, v.job_id);
-  if (job.kind === "gather" && job.fallback) return can_gather(s, v, job) ? job : def(JOBS, job.fallback);
+  if (job.kind === "gather" && job.fallback)
+    return can_gather(s, v, job) ? job : def(JOBS, job.fallback);
   if (!job.workplace || !job.fallback) return job;
   const back = def(JOBS, job.fallback);
   if (v.workplace_id === null) return back;
+  const wp = s.buildings.find((b) => b.id === v.workplace_id);
+  if (job.kind === "craft") return wp && (forging(s, v) || next_craft(s, wp.def_id)) ? job : back;
   if (job.kind !== "farm") return job;
-  const field = s.buildings.find((b) => b.id === v.workplace_id);
-  return field && field_task(s, field) !== null ? job : back;
+  return wp && field_task(s, wp) !== null ? job : back;
 }
 
 export function work_system(s: GameState): void {

@@ -19,7 +19,7 @@ const with_reserve = (cost: Record<string, number>) => {
   return out;
 };
 const affordable = (s: GameState, d: ItemDef) =>
-  can_afford(s, d.kind === "tool" ? with_reserve(d.cost) : d.cost);
+  can_afford(s, d.kind === "tool" && !d.first_tool ? with_reserve(d.cost) : d.cost);
 const weapons = (s: GameState) => s.items.filter((it) => !is_tool(it));
 
 export function weapon_of(s: GameState, villager_id: number): Item | undefined {

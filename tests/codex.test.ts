@@ -77,6 +77,14 @@ describe("codex overlay", () => {
     expect(def(TERRAIN, "terrain.fish").regen_per_day).toBeCloseTo(12 / fish.growth!.regrow_days!);
     expect(CONFIG.time.days_per_season).toBe(entity("climate:summer")!.props!.season_days);
     expect(def(ITEMS, "item.stone_axe").work_mult).toBe(2);
+    // Hardness gate: trees 3 and boulders 6 from the codex; ore veins take the pickaxe's power (6).
+    expect(CONFIG.tools.hand_power).toBe(codex.meta.hand_power);
+    expect(def(TERRAIN, "terrain.forest").hardness).toBe(3);
+    expect(def(TERRAIN, "terrain.rock").hardness).toBe(6);
+    expect(def(TERRAIN, "terrain.ore").hardness).toBe(6);
+    expect(def(TERRAIN, "terrain.bush").hardness).toBe(0); // picked, hardness ignored
+    expect(def(ITEMS, "item.stone_axe").tool_power).toBe(4);
+    expect(def(ITEMS, "item.stone_pick").tool_power).toBe(6);
   });
 });
 

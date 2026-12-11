@@ -11,14 +11,16 @@
     "name": "Woodcutter",
     "kind": "gather",
     "resource": "res.wood",
-    "rate": 0.3125
+    "rate": 0.3125,
+    "fallback": "job.forager"
   },
   {
     "id": "job.quarrier",
     "name": "Quarrier",
     "kind": "gather",
     "resource": "res.stone",
-    "rate": 0.2
+    "rate": 0.2,
+    "fallback": "job.forager"
   },
   {
     "id": "job.herbalist",
@@ -32,7 +34,8 @@
     "name": "Miner",
     "kind": "gather",
     "resource": "res.ore",
-    "rate": 0.0625
+    "rate": 0.0625,
+    "fallback": "job.forager"
   },
   {
     "id": "job.salvager",
@@ -78,6 +81,14 @@
     "kind": "craft",
     "workplace": "building.smithy",
     "rate": 1
+  },
+  {
+    "id": "job.toolmaker",
+    "name": "Toolmaker",
+    "kind": "craft",
+    "workplace": "building.wreck_camp",
+    "rate": 1,
+    "fallback": "job.salvager"
   },
   {
     "id": "job.carpenter",

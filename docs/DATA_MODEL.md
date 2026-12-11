@@ -272,7 +272,7 @@ erDiagram
 | Hệ thống (theo thứ tự) | Đọc | Ghi |
 |---|---|---|
 | 1. Thời gian | `WORLD` | `tick, day, season, year` |
-| 2. Nhu cầu | `VILLAGER_NEED`, `need_def` | `VILLAGER_NEED.value`, `VILLAGER.health` |
+| 2. Nhu cầu (+ củi sưởi) | `VILLAGER_NEED`, `need_def`, `STOCK` (gỗ, mảnh vỡ tàu), mùa | `VILLAGER_NEED.value`, `VILLAGER.health`, `STOCK` (đốt củi thu/đông; hết củi → lạnh) |
 | 3. Phân việc | `VILLAGER`, `BUILDING`, `job_def`, `STOCK` | `TASK`, `VILLAGER.job_id/workplace_id` |
 | 4. Thực hiện việc | `TASK`, `TILE`, `VILLAGER_SKILL` | `STOCK`, `TILE.resource_amount`, `BUILDING.build_progress`, `VILLAGER.x/y` |
 | 3b. Kho vũ khí | `ITEM`, `VILLAGER.job_id`, `HERO` | `ITEM.owner_villager_id` (lính nhận vũ khí tốt nhất, anh hùng trước) |

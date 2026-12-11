@@ -36,9 +36,15 @@
   top with per-building + "Repair all affordable", ruined drawn faded/dashed red. Probe: ruins rare (1 of 6 seeds
   by day 90 without repairs; that seed fell to pop 7 vs 12). 50 tests.
 
+- Wood surplus → firewood (`systems/firewood.ts`, `config.firewood`): each villager burns 0.1 wood/day in autumn,
+  0.4 in winter (winter gathering is ×0.35, so stockpile first); wreck debris burns when wood is gone. No fuel =
+  cold: shelter target −30, no health regen, −2 health/day, one log line per season. Panel: "Firewood: burning
+  X/day · winter needs ~N (have M)", red when short outside spring; "full" on a stock that is capped while still
+  gathered (reassign hint). Probe (pop 12): wood no longer sits at cap all year; year-1 winter empties the pile. 56 tests.
+
 ## Next
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
-- Late-game wood surplus (caps at 210 with nothing to spend on); forests never regrow (fine within 90 days).
+- Forests never regrow (fine within 120 days). Seed 1 is food-fragile in winter: passive play loses most villagers.
 - Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.
 - Tooltips / villager list; mobile layout.
 

@@ -3,9 +3,11 @@
 <!-- Agent session memory. Keep under ~40 lines; replace stale content instead of appending. -->
 
 ## Goal
+
 - v1 (Layer 1): shipwreck → village, resources, villager needs, dots on black. **Playable.**
 
 ## Done
+
 - Agent rules, hooks, check.sh; design brief; data model + ER.
 - `docs/world_structure.xlsx`: world overview (map size/layout, terrain stats over 20 seeds, monsters by danger,
   mechanics, seed-1 map as coloured cells). Regenerate by hand if map/monster data changes.
@@ -57,6 +59,8 @@
   **Finding:** all 11 zones are cleared by day 65–83 on every seed → no border, no raids, no renown,
   soldiers idle for the rest of the game. Late-game military needs new content (design decision pending).
 
+- Hover tooltip: `src/render/villager_card.ts` shared by tooltip and selection panel (identity, job/acting job, task,
+  health, needs, weapon/power/renown, home/work, traits, skills).
 - Re-infestation (user picked option 1, `systems/reinfest.ts`, `config.reinfest`): a cleared zone with no building
   on it, 15+ days after clearing, has a 4%/day chance to get monsters back at danger +1 (cap 5, monster tier from
   danger). Settled zones (any building tile) are held for good. Zone panel says when monsters may return; Border
@@ -64,19 +68,25 @@
   30 days, heroes 2–3 → 4 (= all soldiers in the scripted play), 0 deaths, breaches unchanged. 62 tests.
 
 ## Next
+
+- **Awaiting user approval:** `docs/design/food_farming_tech.md` (food types/spoilage, crop fields + fertility, storage,
+  housing tiers, tools/workshops, techniques + research; phases P1–P7; 5 open questions in §10).
+
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Forests never regrow (fine within 120 days).
 - Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.
 - Tooltips / villager list; mobile layout.
 
 ## Decisions
+
 - Agent docs in English. Sim/render separated; content data-driven; seeded RNG; tick-based time.
 - Pathfinding = BFS recomputed per step (no cached paths) so save/load stays deterministic.
 - Zone clearing is deterministic (no dice): enough soldiers => success; price = idle workers + health.
-- Raids: dice decide *whether* a raid comes; the outcome is pure stats (defense vs strength).
+- Raids: dice decide _whether_ a raid comes; the outcome is pure stats (defense vs strength).
 - Smith crafts only while armory < soldiers + spare, or for upgrades to the top weapon (no hoarding of spears).
 - Heroes are emergent from renown, not hired; title = name + monster epithet.
 - Survivors arrive via event (needs free housing + satisfaction ≥ 55); births belong to the generations layer.
 
 ## Open questions (user)
+
 - Expeditions auto vs control · sea monster enemy/god/both · native races · solo/team.

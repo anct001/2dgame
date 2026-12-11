@@ -7,6 +7,7 @@ import {
   repair_all,
   repair_building,
   set_field_plan,
+  set_research,
 } from "./sim/actions";
 import { CONFIG } from "./sim/content";
 import { deserialize, serialize } from "./sim/save";
@@ -123,6 +124,9 @@ function handle_action(action: string, arg: string, delta: number): void {
   } else if (action === "field_plan") {
     const [id, plan] = arg.split(":");
     const r = set_field_plan(state, Number(id), plan ?? "auto");
+    if (!r.ok) flash(r.reason);
+  } else if (action === "research") {
+    const r = set_research(state, state.progress.research === arg ? null : arg);
     if (!r.ok) flash(r.reason);
   } else if (action === "repair") {
     const r = repair_building(state, Number(arg));

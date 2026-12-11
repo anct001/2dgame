@@ -20,6 +20,16 @@ const MIGRATIONS: Record<number, Migration> = {
     for (const t of (raw.tasks as Record<string, unknown>[] | undefined) ?? [])
       t.item_def_id ??= null;
   },
+  // v4: food types. Old generic food becomes berries; diet monotony starts fresh.
+  3: (raw) => {
+    const stock = (raw.stock ?? {}) as Record<string, number>;
+    if ("res.food" in stock) {
+      stock["res.berries"] = (stock["res.berries"] ?? 0) + (stock["res.food"] ?? 0);
+      delete stock["res.food"];
+    }
+    const world = raw.world as Record<string, unknown>;
+    world.monotony_days ??= 0;
+  },
 };
 
 export function serialize(s: GameState): string {

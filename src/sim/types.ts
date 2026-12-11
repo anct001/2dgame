@@ -17,6 +17,11 @@ export interface TerrainDef {
 export interface ResourceDef {
   id: string;
   name: string;
+  /** Food: feeds need.food. One unit gives `nutrition` meals and spoils `spoil_per_day` of stock. */
+  edible?: boolean;
+  nutrition?: number;
+  spoil_per_day?: number;
+  food_group?: string;
 }
 
 export interface BuildingDef {
@@ -34,6 +39,10 @@ export interface BuildingDef {
   global_bonus?: ResMap;
   /** Border defense added while active (e.g. watchtower). */
   defense?: number;
+  /** Spoilage multiplier for goods stored here (granary 0.2 for grain). */
+  spoil_mult?: ResMap;
+  /** Goods stored here are safe from rats. */
+  rat_proof?: boolean;
 }
 
 export type JobKind = "gather" | "build" | "produce" | "guard" | "craft";
@@ -87,6 +96,8 @@ export interface EventDef {
     health_random?: number;
     building_damage?: number;
     add_villager?: number;
+    /** Lose this fraction of each resource not covered by rat-proof storage. */
+    stock_loss_unprotected?: ResMap;
   };
   text: string;
   importance: number;
@@ -129,6 +140,8 @@ export interface World {
   next_id: number;
   stage: Stage;
   fired_once: string[];
+  /** Consecutive days the stores held only one food group (diet monotony). */
+  monotony_days: number;
 }
 
 /** Columnar tile storage; index = y * width + x. */

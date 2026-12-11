@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { meals_in_store } from "../src/sim/food";
 import { CONFIG } from "../src/sim/content";
 import { alive } from "../src/sim/queries";
 import { new_game, run } from "../src/sim/sim";
@@ -53,23 +54,24 @@ describe("border", () => {
     make_soldiers(s, Math.ceil(raid_strength(zone) / CONFIG.border.defense_per_power));
     expect(defense(s)).toBeGreaterThanOrEqual(raid_strength(zone));
     const hp = alive(s).map((v) => v.health);
-    const food = s.stock["res.food"];
+    const food = meals_in_store(s);
     resolve_raid(s, zone, tile);
     expect(alive(s).map((v) => v.health)).toEqual(hp);
-    expect(s.stock["res.food"]).toBe(food);
+    expect(meals_in_store(s)).toBe(food);
   });
 
   it("a breach wounds the nearest villager, steals food and lowers safety", () => {
     const s = new_game(54);
     const { zone, tile } = first_contact(s);
-    const food = s.stock["res.food"] ?? 0;
+    const food = meals_in_store(s);
     const safety = alive(s)[0]?.needs["need.safety"] ?? 0;
     resolve_raid(s, zone, tile);
     const deficit = raid_strength(zone);
     expect(
       alive(s).some((v) => v.health === 100 - CONFIG.border.per_deficit.injury * deficit),
     ).toBe(true);
-    expect(s.stock["res.food"]).toBe(food - CONFIG.border.per_deficit.food_stolen * deficit);
+    const stolen = Math.min(food, CONFIG.border.per_deficit.food_stolen * deficit);
+    expect(meals_in_store(s)).toBeCloseTo(food - stolen);
     expect(alive(s)[0]?.needs["need.safety"] ?? 0).toBeLessThan(safety);
   });
 

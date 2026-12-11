@@ -5,7 +5,7 @@ import { footprint, idx, log_event, new_id } from "./queries";
 import { TICKS_PER_YEAR } from "./time";
 import type { GameState, MonsterDef, Villager, World, Zone } from "./types";
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** Smooth value noise in [0,1): random lattice, bilinear interpolation. */
 function value_noise(world: World, w: number, h: number, cell: number): number[] {
@@ -199,6 +199,7 @@ export function new_game(seed: number): GameState {
       next_id: 1,
       stage: "survival",
       fired_once: [],
+      monotony_days: 0,
     },
     tiles: {
       terrain: new Array(n),

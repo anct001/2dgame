@@ -62,5 +62,13 @@
     "effects": { "need_all": { "need.safety": -10 } },
     "text": "Far beyond the reef, something vast breaks the surface, then sinks again.",
     "importance": 3
+  },
+  {
+    "id": "event.rats",
+    "chance": 0.03,
+    "conditions": { "min_day": 20 },
+    "effects": { "stock_loss_unprotected": { "res.grain": 0.1 } },
+    "text": "Rats got into the grain stores.",
+    "importance": 1
   }
 ]

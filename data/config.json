@@ -39,7 +39,7 @@
     ]
   },
   "start_stock": {
-    "res.food": 40,
+    "res.berries": 40,
     "res.wood": 6,
     "res.wreck_debris": 20
   },
@@ -118,5 +118,12 @@
     "joy_bonus_cap": 15,
     "renown_lead_per_danger": 3,
     "renown_member_per_danger": 1
+  },
+  "food": {
+    "variety_joy": { "3": 8, "4": 12 },
+    "monotony_days": 10,
+    "monotony_joy": -5,
+    "min_units_for_group": 5,
+    "spoil_log_min": 5
   }
 }

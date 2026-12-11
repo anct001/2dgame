@@ -1,5 +1,5 @@
 // Task assignment and execution: gather, build, produce, rest.
-import { BUILDINGS, CONFIG, JOBS, TERRAIN, def } from "../content";
+import { BUILDINGS, CONFIG, JOBS, RESOURCES, TERRAIN, def } from "../content";
 import { search, step_toward } from "../pathfind";
 import {
   add_stock,
@@ -88,7 +88,7 @@ function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
   const mult = skill_mult(v, job.id);
   if (task.kind === "gather" && job.resource) {
     const i = idx(s, task.target_x, task.target_y);
-    const want = (job.rate ?? 0) * mult * (job.resource === "res.food" ? yield_mult : 1);
+    const want = (job.rate ?? 0) * mult * (def(RESOURCES, job.resource).edible ? yield_mult : 1);
     const take = Math.min(want, s.tiles.resource[i] ?? 0);
     const stored = add_stock(s, job.resource, take);
     s.tiles.resource[i] = (s.tiles.resource[i] ?? 0) - stored;

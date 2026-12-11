@@ -15,6 +15,7 @@ import { border_system } from "./border";
 import { reinfest_system } from "./reinfest";
 import type { EventDef, GameState } from "../types";
 import { damage_building } from "../repairs";
+import { food_daily, unprotected } from "../food";
 
 function conditions_met(s: GameState, e: EventDef): boolean {
   const c = e.conditions;
@@ -47,6 +48,8 @@ function apply_effects(s: GameState, e: EventDef): number | null {
     damage_building(s, pick(s.world, standing), fx.building_damage);
   }
   const camp = s.buildings[0];
+  for (const [r, frac] of Object.entries(fx.stock_loss_unprotected ?? {}))
+    s.stock[r] = (s.stock[r] ?? 0) - unprotected(s, r) * frac;
   for (let k = 0; k < (fx.add_villager ?? 0) && camp; k++)
     s.villagers.push(make_villager(s, camp.x, camp.y, null));
   return victim;
@@ -87,6 +90,7 @@ function stage_system(s: GameState): void {
 export function daily_system(s: GameState): void {
   if (calendar(s.world.tick).hour !== 0 || s.world.tick === 0) return;
   regrow_system(s);
+  food_daily(s);
   events_system(s);
   reinfest_system(s);
   border_system(s);

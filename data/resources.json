@@ -1,7 +1,19 @@
 [
   {
-    "id": "res.food",
-    "name": "Food"
+    "id": "res.berries",
+    "name": "Berries",
+    "edible": true,
+    "nutrition": 1.0,
+    "spoil_per_day": 0.06,
+    "food_group": "fruit"
+  },
+  {
+    "id": "res.grain",
+    "name": "Grain",
+    "edible": true,
+    "nutrition": 0.8,
+    "spoil_per_day": 0.005,
+    "food_group": "starch"
   },
   {
     "id": "res.wood",

@@ -55,6 +55,9 @@ export function validate_content(): string[] {
   const res_ok = (r: string) => RESOURCES.has(r);
   const stage_ids = new Set(STAGES.map((s) => s.id));
 
+  for (const r of RESOURCES.values())
+    if (r.edible)
+      need((r.nutrition ?? 0) > 0 && !!r.food_group, `${r.id}: edible needs nutrition + group`);
   for (const t of TERRAIN.values()) {
     if (t.resource) need(res_ok(t.resource), `${t.id}: unknown resource ${t.resource}`);
     if (t.depleted_to) need(TERRAIN.has(t.depleted_to), `${t.id}: bad depleted_to`);
@@ -62,6 +65,8 @@ export function validate_content(): string[] {
   for (const b of BUILDINGS.values()) {
     for (const r of Object.keys(b.cost)) need(res_ok(r), `${b.id}: cost uses ${r}`);
     for (const r of Object.keys(b.storage ?? {})) need(res_ok(r), `${b.id}: storage ${r}`);
+    for (const r of Object.keys(b.spoil_mult ?? {}))
+      need(!!b.storage?.[r], `${b.id}: spoil_mult for ${r} it does not store`);
     for (const j of Object.keys(b.job_slots ?? {})) need(JOBS.has(j), `${b.id}: job ${j}`);
     for (const n of Object.keys({ ...b.resident_bonus, ...b.global_bonus }))
       need(NEEDS.has(n), `${b.id}: bonus for unknown need ${n}`);

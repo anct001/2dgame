@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { EDIBLES, meals_in_store } from "../src/sim/food";
 import { change_job_count, check_placement, place_building } from "../src/sim/actions";
 import { CONFIG, validate_content } from "../src/sim/content";
 import { alive, capacity, idx } from "../src/sim/queries";
@@ -36,7 +37,7 @@ describe("new game", () => {
   it("starts with founders, camp and stock from config", () => {
     expect(alive(s)).toHaveLength(CONFIG.founders.count);
     expect(s.buildings[0]?.def_id).toBe("building.wreck_camp");
-    expect(s.stock["res.food"]).toBe(CONFIG.start_stock["res.food"]);
+    expect(s.stock["res.berries"]).toBe(CONFIG.start_stock["res.berries"]);
   });
 
   it("puts founders on walkable land inside the cleared start zone", () => {
@@ -73,16 +74,16 @@ describe("simulation", () => {
   it("never exceeds storage capacity", () => {
     const s = new_game(9);
     run(s, DAY * 10);
-    for (const r of ["res.food", "res.wood", "res.stone", "res.herbs"])
+    for (const r of ["res.berries", "res.grain", "res.wood", "res.stone", "res.herbs"])
       expect(s.stock[r] ?? 0).toBeLessThanOrEqual(capacity(s, r) + 1e-9);
   });
 
   it("food need drops without food and villagers eat from stock", () => {
     const s = new_game(11);
-    const food = s.stock["res.food"] ?? 0;
+    const food = meals_in_store(s);
     run(s, DAY);
-    expect(s.stock["res.food"] ?? 0).toBeLessThan(food + 50); // ate something or foraged
-    s.stock["res.food"] = 0;
+    expect(meals_in_store(s)).toBeLessThan(food + 50); // ate something or foraged
+    for (const r of EDIBLES) s.stock[r.id] = 0;
     for (const v of alive(s)) v.job_id = null;
     const before = alive(s)[0]?.needs["need.food"] ?? 0;
     run(s, DAY);
@@ -92,7 +93,7 @@ describe("simulation", () => {
   it("starving villagers eventually die and stay in the record", () => {
     const s = new_game(13);
     for (const v of alive(s)) v.job_id = null;
-    s.stock["res.food"] = 0;
+    for (const r of EDIBLES) s.stock[r.id] = 0;
     s.stock["res.herbs"] = 0;
     run(s, DAY * 12);
     expect(alive(s).length).toBeLessThan(CONFIG.founders.count);

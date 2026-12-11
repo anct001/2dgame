@@ -3,7 +3,7 @@
     "id": "job.forager",
     "name": "Forager",
     "kind": "gather",
-    "resource": "res.food",
+    "resource": "res.berries",
     "rate": 0.5
   },
   {
@@ -47,7 +47,7 @@
     "workplace": "building.farm",
     "fallback": "job.forager",
     "outputs": {
-      "res.food": 0.35
+      "res.grain": 0.44
     }
   },
   {

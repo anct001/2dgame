@@ -1,6 +1,7 @@
 // Needs, eating, health and death. Runs every tick for every living villager.
 import { BUILDINGS, CONFIG, JOBS, NEEDS, def } from "../content";
 import { alive, is_working_building, log_event, satisfaction, trait_mod } from "../queries";
+import { diet_joy, meals_in_store, take_meals } from "../food";
 import { per_tick } from "../time";
 import type { GameState, NeedDef, Villager } from "../types";
 import { burn_firewood } from "./firewood";
@@ -27,7 +28,7 @@ function global_bonuses(s: GameState): Record<string, number> {
   }
   for (const [n, b] of Object.entries(from_jobs))
     out[n] = (out[n] ?? 0) + Math.min(b, CONFIG.military.guard_bonus_cap);
-  out["need.joy"] = (out["need.joy"] ?? 0) + hero_joy_bonus(s);
+  out["need.joy"] = (out["need.joy"] ?? 0) + hero_joy_bonus(s) + diet_joy(s);
   return out;
 }
 
@@ -63,8 +64,8 @@ function update_needs(s: GameState, v: Villager, globals: Record<string, number>
 function eat(s: GameState, v: Villager): void {
   const { threshold, food_per_meal, restore } = CONFIG.eating;
   if ((v.needs["need.food"] ?? 0) >= threshold) return;
-  if ((s.stock["res.food"] ?? 0) < food_per_meal) return;
-  s.stock["res.food"] = (s.stock["res.food"] ?? 0) - food_per_meal;
+  if (meals_in_store(s) < food_per_meal) return;
+  take_meals(s, food_per_meal);
   v.needs["need.food"] = clamp((v.needs["need.food"] ?? 0) + restore);
 }
 

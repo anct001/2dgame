@@ -8,7 +8,8 @@
     "placeable": false,
     "housing": 6,
     "storage": {
-      "res.food": 120,
+      "res.berries": 60,
+      "res.grain": 150,
       "res.wood": 60,
       "res.stone": 60,
       "res.herbs": 20,
@@ -54,11 +55,45 @@
     },
     "build_days": 2,
     "storage": {
-      "res.food": 150,
+      "res.berries": 80,
+      "res.grain": 180,
       "res.wood": 150,
       "res.stone": 150,
       "res.herbs": 40,
       "res.ore": 100
+    }
+  },
+  {
+    "id": "building.granary",
+    "name": "Granary",
+    "size": 2,
+    "cost": {
+      "res.wood": 25,
+      "res.stone": 10
+    },
+    "build_days": 2,
+    "storage": {
+      "res.grain": 300
+    },
+    "spoil_mult": {
+      "res.grain": 0.2
+    },
+    "rat_proof": true
+  },
+  {
+    "id": "building.root_cellar",
+    "name": "Root cellar",
+    "size": 1,
+    "cost": {
+      "res.wood": 10,
+      "res.stone": 15
+    },
+    "build_days": 1.5,
+    "storage": {
+      "res.berries": 150
+    },
+    "spoil_mult": {
+      "res.berries": 0.25
     }
   },
   {

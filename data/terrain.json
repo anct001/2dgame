@@ -18,7 +18,7 @@
     "id": "terrain.bush",
     "walkable": true,
     "buildable": false,
-    "resource": "res.food",
+    "resource": "res.berries",
     "amount": 20,
     "regen_per_day": 2,
     "depleted_to": null

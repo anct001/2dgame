@@ -11,6 +11,7 @@ import {
   CLEARING_TINT,
   SELECTED_ZONE_TINT,
   DANGER_TINT,
+  HERO_COLOR,
   JOB_COLOR,
   MONSTER_COLOR,
   NIGHT_TINT,
@@ -179,6 +180,8 @@ function jitter(id: number): [number, number] {
 }
 
 function draw_villagers(ctx: CanvasRenderingContext2D, s: GameState, view: ViewState): void {
+  const heroes = new Set(s.heroes.map((h) => h.villager_id));
+  const armed = new Set(s.items.map((it) => it.owner_villager_id));
   for (const v of alive(s)) {
     const [jx, jy] = jitter(v.id);
     const px = (v.x + 0.5) * TILE + jx;
@@ -187,6 +190,17 @@ function draw_villagers(ctx: CanvasRenderingContext2D, s: GameState, view: ViewS
     ctx.beginPath();
     ctx.arc(px, py, 3, 0, Math.PI * 2);
     ctx.fill();
+    if (heroes.has(v.id)) {
+      ctx.strokeStyle = HERO_COLOR;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (armed.has(v.id)) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(px - 0.75, py - 0.75, 1.5, 1.5);
+    }
     if (v.id === view.selected_villager) {
       ctx.strokeStyle = "#fff";
       ctx.lineWidth = 1.5;

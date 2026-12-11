@@ -9,6 +9,7 @@ export const TERRAIN_COLOR: Record<string, string> = {
   "terrain.forest": "#2f8a3c",
   "terrain.rock": "#8a8f99",
   "terrain.meadow": "#9b6fd0",
+  "terrain.ore": "#d0873f",
 };
 
 export const JOB_COLOR: Record<string, string> = {
@@ -19,6 +20,8 @@ export const JOB_COLOR: Record<string, string> = {
   "job.builder": "#ffb347",
   "job.farmer": "#ffe066",
   "job.soldier": "#5ad1ff",
+  "job.miner": "#e0954a",
+  "job.smith": "#ff5d3a",
   idle: "#6f7782",
 };
 
@@ -28,6 +31,7 @@ export const BUILDING_COLOR: Record<string, string> = {
   "building.campfire": "#ff7b39",
   "building.storage": "#a0785a",
   "building.farm": "#e3c75b",
+  "building.smithy": "#ff5d3a",
   "building.house": "#e6d3b3",
   "building.watchtower": "#7fb2ff",
 };
@@ -37,10 +41,12 @@ export const RESOURCE_COLOR: Record<string, string> = {
   "res.wood": JOB_COLOR["job.woodcutter"] ?? "#fff",
   "res.stone": JOB_COLOR["job.quarrier"] ?? "#fff",
   "res.herbs": JOB_COLOR["job.herbalist"] ?? "#fff",
+  "res.ore": JOB_COLOR["job.miner"] ?? "#fff",
   "res.wreck_debris": BUILDING_COLOR["building.wreck_camp"] ?? "#fff",
 };
 
 export const MONSTER_COLOR = "#ff3b3b";
+export const HERO_COLOR = "#ffd24a";
 export const BORDER_COLOR = "rgba(255, 90, 90, 0.75)";
 export const DANGER_TINT = "rgba(255, 40, 40, 0.13)";
 export const CLEARING_TINT = "rgba(255, 150, 40, 0.18)";

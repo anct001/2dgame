@@ -1,18 +1,8 @@
 // Side panel + event log as HTML strings. Buttons carry data-action; main.ts handles them.
 import { is_unlocked } from "../sim/actions";
-import { available_soldiers, clear_duration_ticks, is_frontier } from "../sim/systems/military";
-import {
-  border_contacts,
-  border_length,
-  daily_raid_risk,
-  defense,
-  raid_strength,
-} from "../sim/systems/border";
 import {
   BUILDINGS,
-  CONFIG,
   JOBS,
-  MONSTERS,
   NEEDS,
   RESOURCES,
   STAGES,
@@ -24,14 +14,11 @@ import { age_years, calendar } from "../sim/time";
 import type { GameState, ResMap } from "../sim/types";
 import { BUILDING_COLOR, JOB_COLOR, RESOURCE_COLOR, color_of } from "./palette";
 import type { ViewState } from "./map_view";
+import { bar, dot, esc, n0 } from "./html";
+import { armory_section, border_section, villager_military, zone_info } from "./panel_military";
 
 export const SPEEDS = [0, 1, 2, 5, 20] as const;
 
-const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const n0 = (v: number) => Math.floor(v).toString();
-const dot = (col: string) => `<span class="dot" style="background:${col}"></span>`;
-const bar = (v: number) =>
-  `<span class="bar"><span style="width:${Math.round(v)}%;background:${v < 30 ? "#e55" : v < 60 ? "#eb5" : "#5c7"}"></span></span>`;
 const cost_text = (c: ResMap) =>
   Object.entries(c)
     .map(([r, n]) => `${n} ${def(RESOURCES, r).name.toLowerCase()}`)
@@ -55,24 +42,6 @@ function resources(s: GameState): string {
       `<tr><td>${dot(color_of(RESOURCE_COLOR, r.id))}${r.name}</td><td class="num">${n0(s.stock[r.id] ?? 0)}</td><td class="muted">/ ${capacity(s, r.id)}</td></tr>`,
   );
   return `<h3>Stock</h3><table>${rows.join("")}</table>`;
-}
-
-function border(s: GameState): string {
-  const c = border_contacts(s);
-  const strongest = Math.max(
-    0,
-    ...[...c.keys()].map((id) => {
-      const z = s.zones.find((x) => x.id === id);
-      return z ? raid_strength(z) : 0;
-    }),
-  );
-  const def_now = defense(s);
-  const warn = def_now < strongest ? ` <span class="warn">⚠ weak</span>` : "";
-  return `<h3>Border</h3><table>
-    <tr><td>Length</td><td class="num">${border_length(c)} tiles</td></tr>
-    <tr><td>Raid risk</td><td class="num">${Math.round(daily_raid_risk(c) * 100)}% / day</td></tr>
-    <tr><td>Defense</td><td class="num">${def_now} vs ${strongest}${warn}</td></tr></table>
-    <div class="muted">Guards (Soldiers at home) and watchtowers add defense.</div>`;
 }
 
 function population(s: GameState): string {
@@ -109,30 +78,6 @@ function build_menu(s: GameState, view: ViewState): string {
   return `<h3>Build</h3><div class="grid">${items.join("")}</div>`;
 }
 
-function zone_info(s: GameState, zone_id: number): string {
-  const z = s.zones.find((x) => x.id === zone_id);
-  if (!z) return "";
-  if (z.status === "cleared")
-    return `<h3>Zone</h3><div class="muted">Cleared — safe to build.</div>`;
-  const monster = z.monster_def_id ? def(MONSTERS, z.monster_def_id).name : "Unknown";
-  const days = clear_duration_ticks(z) / CONFIG.time.ticks_per_day;
-  const head = `<h3>${monster} · danger ${z.danger}</h3>`;
-  if (z.status === "clearing")
-    return `${head}<div class="muted">${z.squad.length} soldiers fighting</div><table><tr><td>Progress</td><td>${bar(z.clear_progress * 100)}</td></tr></table>`;
-  const free = available_soldiers(s).length;
-  const frontier = is_frontier(s, z.id);
-  const ok = frontier && free >= z.monster_strength;
-  const why = !frontier
-    ? "Must border your territory."
-    : !ok
-      ? "Not enough free soldiers — assign more Soldiers in Jobs."
-      : "";
-  const hp = z.danger * CONFIG.military.health_cost_per_danger;
-  return `${head}<div class="muted">Needs ${z.monster_strength} soldiers (${free} free) · ~${days} day(s) · −${hp} health each</div>
-    <button data-action="clear" data-arg="${z.id}" ${ok ? "" : "disabled"}>Send soldiers</button>
-    ${why ? `<div class="muted">${why}</div>` : ""}`;
-}
-
 function selection(s: GameState, view: ViewState): string {
   const v = s.villagers.find((x) => x.id === view.selected_villager);
   if (v) {
@@ -150,7 +95,7 @@ function selection(s: GameState, view: ViewState): string {
         : `${v.job_id ? def(JOBS, v.job_id).name : "Idle"} · ${task}`;
     return `<h3>${esc(v.name)}</h3><div class="muted">${v.sex === "f" ? "♀" : "♂"} ${age_years(v.birth_tick, s.world.tick)}y · ${v.origin} · ${status}</div>
       <table><tr><td>Health</td><td>${bar(v.health)}</td></tr><tr><td>Satisfied</td><td>${bar(satisfaction(v))}</td></tr>${needs}</table>
-      <div class="muted">Traits: ${traits || "—"}<br>Skills: ${skills || "—"}</div>`;
+      <div class="muted">Traits: ${traits || "—"}<br>Skills: ${skills || "—"}</div>${villager_military(s, v)}`;
   }
   const b = s.buildings.find((x) => x.id === view.selected_building);
   if (b) {
@@ -173,7 +118,8 @@ export function render_panel(s: GameState, view: ViewState, speed: number, msg: 
     msg ? `<div class="msg">${esc(msg)}</div>` : "",
     resources(s),
     population(s),
-    border(s),
+    border_section(s),
+    armory_section(s),
     jobs(s),
     build_menu(s, view),
     selection(s, view),

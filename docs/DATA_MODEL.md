@@ -43,7 +43,7 @@
 
 | Bảng | Khóa | Trường | Ghi chú |
 |---|---|---|---|
-| `WORLD` | singleton | `save_version, seed, rng_state, tick, stage, width, height, next_id, fired_once[], drought_days, drought_run, dried[]` | `dried`: ô suối nông đã cạn thành bùn do hạn (codex i08), có nước lại khi hết hạn. `stage`: survival / village / town / city. `day/season/year/hour` suy ra từ `tick` (`src/sim/time.ts`). `fired_once`: sự kiện chỉ xảy ra một lần |
+| `WORLD` | singleton | `save_version, seed, rng_state, tick, stage, width, height, next_id, fired_once[], drought_days, drought_run, dried[], famine` | `famine`: kho dưới vài ngày ăn, người làm nghề không ra thức ăn đi hái lượm. `dried`: ô suối nông đã cạn thành bùn do hạn (codex i08), có nước lại khi hết hạn. `stage`: survival / village / town / city. `day/season/year/hour` suy ra từ `tick` (`src/sim/time.ts`). `fired_once`: sự kiện chỉ xảy ra một lần |
 | `TILE` | `(x, y)` | `terrain_id, zone_id, building_id?, resource_amount` | Lưu thành mảng phẳng, chỉ số `y*width+x` |
 | `ZONE` | `id` | `danger, monster_def_id?, monster_strength, status, cleared_tick?, clear_progress, squad[], cx, cy` | `status`: hidden / discovered / clearing / cleared (vùng đã dọn mà không có công trình có thể bị quái tái chiếm: quay về discovered, danger +1). Ô thuộc vùng chưa dọn thì không xây được. Dọn vùng: cử ≥ `monster_strength` lính (`squad` = id dân), tiến độ `clear_progress` 0–1 trong `danger × days_per_danger` ngày |
 | `STOCK` | `resource_id` | `amount` | Sức chứa suy ra từ `storage` của các kho đang hoạt động |

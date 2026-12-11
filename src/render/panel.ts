@@ -7,14 +7,16 @@ import {
   can_afford,
   capacity,
   satisfaction,
+  full_resources,
   unworked_resources,
 } from "../sim/queries";
+import { firewood_per_day, fuel_stock, winter_need } from "../sim/systems/firewood";
 import { needs_repair, repair_cost, repair_queue } from "../sim/repairs";
 import { age_years, calendar } from "../sim/time";
 import type { GameState, ResMap } from "../sim/types";
 import { BUILDING_COLOR, JOB_COLOR, RESOURCE_COLOR, color_of } from "./palette";
 import type { ViewState } from "./map_view";
-import { bar, dot, esc, n0 } from "./html";
+import { bar, dot, esc, n0, n1 } from "./html";
 import { armory_section, border_section, villager_military, zone_info } from "./panel_military";
 
 export const SPEEDS = [0, 1, 2, 5, 20] as const;
@@ -38,13 +40,25 @@ function header(s: GameState, speed: number): string {
 
 function resources(s: GameState): string {
   const unworked = unworked_resources(s);
+  const full = full_resources(s);
   const rows = [...RESOURCES.values()].map((r) => {
     const warn = unworked.has(r.id)
       ? ` <span class="warn" title="Running low and nobody gathers it">⚠</span>`
-      : "";
+      : full.has(r.id)
+        ? ` <span class="muted" title="Store full: gatherers are wasting effort, reassign some">full</span>`
+        : "";
     return `<tr><td>${dot(color_of(RESOURCE_COLOR, r.id))}${r.name}${warn}</td><td class="num">${n0(s.stock[r.id] ?? 0)}</td><td class="muted">/ ${capacity(s, r.id)}</td></tr>`;
   });
-  return `<h3>Stock</h3><table>${rows.join("")}</table>`;
+  return `<h3>Stock</h3><table>${rows.join("")}</table>${firewood_line(s)}`;
+}
+
+function firewood_line(s: GameState): string {
+  const now = firewood_per_day(s);
+  const need = winter_need(s);
+  const wood = fuel_stock(s);
+  const burning = now > 0 ? `burning ${n1(now)}/day · ` : "";
+  const cls = wood < need && calendar(s.world.tick).season !== "spring" ? "warn" : "muted";
+  return `<div class="${cls}">Firewood: ${burning}winter needs ~${n0(need)} (have ${n0(wood)} wood + debris)</div>`;
 }
 
 function repairs(s: GameState): string {

@@ -58,6 +58,18 @@ export function unworked_resources(s: GameState): Set<string> {
   return out;
 }
 
+/** Resources at (nearly) full storage while someone still gathers them: wasted labour. */
+export function full_resources(s: GameState): Set<string> {
+  const out = new Set<string>();
+  for (const v of alive(s)) {
+    const r = v.job_id ? def(JOBS, v.job_id).resource : undefined;
+    if (!r || out.has(r)) continue;
+    const cap = capacity(s, r);
+    if (cap > 0 && (s.stock[r] ?? 0) >= cap * CONFIG.stock_warning.full_fraction) out.add(r);
+  }
+  return out;
+}
+
 /** Adds up to capacity; returns the amount actually stored. */
 export function add_stock(s: GameState, res: string, amount: number): number {
   const have = s.stock[res] ?? 0;

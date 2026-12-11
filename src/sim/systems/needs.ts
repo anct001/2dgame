@@ -3,6 +3,7 @@ import { BUILDINGS, CONFIG, JOBS, NEEDS, def } from "../content";
 import { alive, is_working_building, log_event, satisfaction, trait_mod } from "../queries";
 import { per_tick } from "../time";
 import type { GameState, NeedDef, Villager } from "../types";
+import { burn_firewood } from "./firewood";
 import { hero_joy_bonus } from "./heroes";
 import { squad_ids } from "./military";
 
@@ -67,12 +68,13 @@ function eat(s: GameState, v: Villager): void {
   v.needs["need.food"] = clamp((v.needs["need.food"] ?? 0) + restore);
 }
 
-function update_health(s: GameState, v: Villager): void {
+function update_health(s: GameState, v: Villager, cold: boolean): void {
   const h = CONFIG.health;
+  if (cold) v.health -= per_tick(CONFIG.firewood.cold_health_per_day);
   const food_critical = def(NEEDS, "need.food").critical ?? 10;
   if ((v.needs["need.food"] ?? 0) <= food_critical) v.health -= per_tick(h.starve_per_day);
   else if (satisfaction(v) < h.misery_below) v.health -= per_tick(h.misery_per_day);
-  else v.health += per_tick(h.regen_per_day * (1 + trait_mod(v, "health_regen")));
+  else if (!cold) v.health += per_tick(h.regen_per_day * (1 + trait_mod(v, "health_regen")));
 
   if (v.health < h.heal_below && (s.stock["res.herbs"] ?? 0) >= 1) {
     s.stock["res.herbs"] = (s.stock["res.herbs"] ?? 0) - 1;
@@ -81,21 +83,24 @@ function update_health(s: GameState, v: Villager): void {
   v.health = clamp(v.health);
 }
 
-function die(s: GameState, v: Villager): void {
+function die(s: GameState, v: Villager, cold: boolean): void {
   v.death_tick = s.world.tick;
   v.home_id = null;
   v.workplace_id = null;
   s.tasks = s.tasks.filter((t) => t.villager_id !== v.id);
-  const cause = (v.needs["need.food"] ?? 0) <= 10 ? "of hunger" : "";
+  const cause = (v.needs["need.food"] ?? 0) <= 10 ? "of hunger" : cold ? "of cold" : "";
   log_event(s, `${v.name} has died ${cause}`.trim() + ".", 3, null, v.id);
 }
 
 export function needs_system(s: GameState): void {
   const globals = global_bonuses(s);
+  const cold = burn_firewood(s);
+  if (cold)
+    globals["need.shelter"] = (globals["need.shelter"] ?? 0) - CONFIG.firewood.cold_shelter_penalty;
   for (const v of alive(s)) {
     update_needs(s, v, globals);
     eat(s, v);
-    update_health(s, v);
-    if (v.health <= 0) die(s, v);
+    update_health(s, v, cold);
+    if (v.health <= 0) die(s, v, cold);
   }
 }

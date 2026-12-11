@@ -43,13 +43,20 @@
     "res.wood": 6,
     "res.wreck_debris": 20
   },
+  "firewood": {
+    "wood_per_villager_per_day": { "autumn": 0.1, "winter": 0.4 },
+    "fuels": ["res.wood", "res.wreck_debris"],
+    "cold_shelter_penalty": 30,
+    "cold_health_per_day": 2
+  },
   "repair": {
     "damaged_below": 0.5,
     "cost_fraction_damaged": 0.33,
     "cost_fraction_ruined": 0.66
   },
   "stock_warning": {
-    "low_fraction": 0.25
+    "low_fraction": 0.25,
+    "full_fraction": 0.95
   },
   "eating": {
     "threshold": 60,

@@ -40,9 +40,9 @@
 
 | Bảng | Khóa | Trường | Ghi chú |
 |---|---|---|---|
-| `WORLD` | singleton | `save_version, seed, rng_state, tick, day, season, year, stage, width, height, next_id` | `stage`: survival / village / town / city |
+| `WORLD` | singleton | `save_version, seed, rng_state, tick, stage, width, height, next_id, fired_once[]` | `stage`: survival / village / town / city. `day/season/year/hour` suy ra từ `tick` (`src/sim/time.ts`). `fired_once`: sự kiện chỉ xảy ra một lần |
 | `TILE` | `(x, y)` | `terrain_id, zone_id, building_id?, resource_amount` | Lưu thành mảng phẳng, chỉ số `y*width+x` |
-| `ZONE` | `id` | `danger, monster_def_id?, monster_strength, status, cleared_tick?` | `status`: hidden / discovered / cleared. Ô thuộc vùng chưa dọn thì không xây được |
+| `ZONE` | `id` | `danger, monster_def_id?, monster_strength, status, cleared_tick?, cx, cy` | `status`: hidden / discovered / cleared. Ô thuộc vùng chưa dọn thì không xây được |
 | `STOCK` | `resource_id` | `amount` | Sức chứa suy ra từ `storage` của các kho đang hoạt động |
 | `BUILDING` | `id` | `def_id, x, y, status, build_progress, condition, built_tick` | `status`: planned / constructing / active / damaged / ruined |
 | `VILLAGER` | `id` | `name, birth_tick, death_tick?, sex, job_id?, home_id?, workplace_id?, x, y, health, origin, generation` | `origin`: founder (người đắm tàu) / native (sinh ra ở đây) |
@@ -290,4 +290,5 @@ erDiagram
 
 Ghi chú về file save:
 - Dữ liệu ô đất lưu dạng mảng theo cột (mỗi thuộc tính một mảng) để file nhỏ.
-- `needs`, `traits`, `skills` được lồng vào từng dân cho dễ đọc. Khi load, chúng được tách lại thành các bảng con.
+- `needs`, `traits`, `skills` được lồng trong từng dân, cả ở runtime lẫn trong file save (quan hệ 1–n thuộc sở hữu, không cần bảng riêng).
+- Code tương ứng: `src/sim/types.ts` (kiểu dữ liệu), `src/sim/save.ts` (save/migrate).

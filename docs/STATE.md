@@ -42,9 +42,15 @@
   X/day · winter needs ~N (have M)", red when short outside spring; "full" on a stock that is capped while still
   gathered (reassign hint). Probe (pop 12): wood no longer sits at cap all year; year-1 winter empties the pile. 56 tests.
 
+- Winter famine (seed 1): root cause was a raid ruining the only farm before winter — farmers kept the job with no
+  workplace and produced nothing — plus a camp food cap (80) too small to stockpile a winter. Fix: `job_def.fallback`
+  (farmer → forager while no farm room; back to the farm when repaired), camp food cap 120, Jobs panel shows
+  "N forager"/"N idle" for workers without a workplace. Probe 8 seeds × 120 days: 0 deaths (seed 1 was 23);
+  seed 1 still ends winter 1 at 0 food, seed 4 stays tight. 58 tests.
+
 ## Next
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
-- Forests never regrow (fine within 120 days). Seed 1 is food-fragile in winter: passive play loses most villagers.
+- Forests never regrow (fine within 120 days).
 - Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.
 - Tooltips / villager list; mobile layout.
 

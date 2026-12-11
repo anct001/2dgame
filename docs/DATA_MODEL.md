@@ -23,7 +23,7 @@
 | `terrain_def` | `terrain.*` | `walkable`, `buildable`, `base_resource`, `base_amount` | 1 |
 | `resource_def` | `res.*` (wood, stone, food, herbs, coal, wreck_debris) | `perishable_days`, `renewable` | 1 |
 | `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock`, `defense` (phòng thủ biên giới, ví dụ tháp canh) | 1 |
-| `job_def` | `job.*` | `workplace` (building_def), `inputs{res:qty}`, `outputs{res:qty}`, `skill_curve` | 1 |
+| `job_def` | `job.*` | `workplace` (building_def), `fallback` (nghề làm tạm khi không có chỗ làm, ví dụ nông dân → hái lượm), `inputs{res:qty}`, `outputs{res:qty}`, `skill_curve` | 1 |
 | `need_def` | `need.*` (food, shelter, safety, joy) | `decay_per_day`, `critical`, `weight` | 1 |
 | `trait_def` | `trait.*` | `modifiers{stat:delta}`, `heritable_chance` | 1 |
 | `event_def` | `event.*` | `weight`, `conditions`, `effects`, `log_text` | 1 |

@@ -16,6 +16,22 @@
     "food_group": "starch"
   },
   {
+    "id": "res.vegetables",
+    "name": "Vegetables",
+    "edible": true,
+    "nutrition": 1.0,
+    "spoil_per_day": 0.03,
+    "food_group": "vegetable"
+  },
+  {
+    "id": "res.legumes",
+    "name": "Beans",
+    "edible": true,
+    "nutrition": 1.0,
+    "spoil_per_day": 0.01,
+    "food_group": "protein"
+  },
+  {
     "id": "res.wood",
     "name": "Wood"
   },

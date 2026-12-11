@@ -40,6 +40,7 @@
   },
   "start_stock": {
     "res.berries": 40,
+    "res.grain": 60,
     "res.wood": 6,
     "res.wreck_debris": 20
   },
@@ -125,5 +126,25 @@
     "monotony_joy": -5,
     "min_units_for_group": 5,
     "spoil_log_min": 5
+  },
+  "farming": {
+    "labor_days": { "plow": 2, "sow": 1, "harvest": 2 },
+    "tend_hours": 4,
+    "tend_bonus": 0.1,
+    "season_growth": { "spring": 1.0, "summer": 1.2, "autumn": 0.8, "winter": 0 },
+    "hardy_winter_growth": 0.5,
+    "ripe_rot_per_day": 0.1,
+    "ripe_max_days": 5,
+    "fertility": {
+      "start": 1.0,
+      "min": 0.3,
+      "max": 1.2,
+      "fallow_regen": 0.02,
+      "rotate_below": 0.85
+    },
+    "skill_yield_per_level": 0.1,
+    "drought_growth": 0.5,
+    "hungry_days": 8,
+    "auto_order": ["crop.wheat", "crop.turnip", "crop.beans", "crop.cabbage", "crop.barley"]
   }
 }

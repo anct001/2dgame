@@ -1,5 +1,5 @@
 // Systems that run once per in-game day (at hour 0): events, resource regrowth, stage check.
-import { EVENTS, STAGES, TERRAIN, def } from "../content";
+import { CONFIG, EVENTS, STAGES, TERRAIN, def } from "../content";
 import { chance, next_int, pick } from "../rng";
 import {
   alive,
@@ -16,11 +16,15 @@ import { reinfest_system } from "./reinfest";
 import type { EventDef, GameState } from "../types";
 import { damage_building } from "../repairs";
 import { food_daily, unprotected } from "../food";
+import { apply_field_yield, farming_daily, growing_fields } from "../farming";
 
 function conditions_met(s: GameState, e: EventDef): boolean {
   const c = e.conditions;
   const cal = calendar(s.world.tick);
   if (c.once && s.world.fired_once.includes(e.id)) return false;
+  const last = s.world.last_fired[e.id];
+  if (c.once_per_year && last !== undefined && calendar(last * CONFIG.time.ticks_per_day).year === cal.year) return false;
+  if (c.growing_fields && growing_fields(s).length === 0) return false;
   if (c.min_day !== undefined && cal.day < c.min_day) return false;
   if (c.max_day !== undefined && cal.day > c.max_day) return false;
   if (c.seasons && !c.seasons.includes(cal.season)) return false;
@@ -50,6 +54,8 @@ function apply_effects(s: GameState, e: EventDef): number | null {
   const camp = s.buildings[0];
   for (const [r, frac] of Object.entries(fx.stock_loss_unprotected ?? {}))
     s.stock[r] = (s.stock[r] ?? 0) - unprotected(s, r) * frac;
+  if (fx.field_yield) apply_field_yield(s, fx.field_yield);
+  if (fx.drought_days) s.world.drought_days = Math.max(s.world.drought_days, fx.drought_days);
   for (let k = 0; k < (fx.add_villager ?? 0) && camp; k++)
     s.villagers.push(make_villager(s, camp.x, camp.y, null));
   return victim;
@@ -60,6 +66,7 @@ function events_system(s: GameState): void {
     if (!conditions_met(s, e) || !chance(s.world, e.chance)) continue;
     const victim = apply_effects(s, e);
     if (e.conditions.once) s.world.fired_once.push(e.id);
+    s.world.last_fired[e.id] = calendar(s.world.tick).day;
     const who = victim !== null ? s.villagers.find((v) => v.id === victim)?.name : null;
     log_event(s, who ? `${e.text} (${who})` : e.text, e.importance, e.id, victim);
   }
@@ -91,6 +98,7 @@ export function daily_system(s: GameState): void {
   if (calendar(s.world.tick).hour !== 0 || s.world.tick === 0) return;
   regrow_system(s);
   food_daily(s);
+  farming_daily(s);
   events_system(s);
   reinfest_system(s);
   border_system(s);

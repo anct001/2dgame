@@ -70,5 +70,37 @@
     "effects": { "stock_loss_unprotected": { "res.grain": 0.1 } },
     "text": "Rats got into the grain stores.",
     "importance": 1
+  },
+  {
+    "id": "event.drought",
+    "chance": 0.03,
+    "conditions": { "seasons": ["summer"], "growing_fields": true },
+    "effects": { "drought_days": 5 },
+    "text": "A dry spell sets in. Crops grow at half speed.",
+    "importance": 2
+  },
+  {
+    "id": "event.pests",
+    "chance": 0.02,
+    "conditions": { "seasons": ["spring", "summer"], "growing_fields": true },
+    "effects": { "field_yield": { "mult": 0.6, "scope": "one" } },
+    "text": "Pests strip one of the fields. Its harvest will be smaller.",
+    "importance": 2
+  },
+  {
+    "id": "event.early_frost",
+    "chance": 0.08,
+    "conditions": { "seasons": ["autumn"], "growing_fields": true, "once_per_year": true },
+    "effects": { "field_yield": { "mult": 0.7, "scope": "all", "spare_frost_safe": true } },
+    "text": "An early frost bites the unripe crops.",
+    "importance": 2
+  },
+  {
+    "id": "event.bumper",
+    "chance": 0.04,
+    "conditions": { "seasons": ["summer"], "growing_fields": true, "once_per_year": true },
+    "effects": { "field_yield": { "mult": 1.25, "scope": "all" } },
+    "text": "Warm rain and sun: the fields promise a bumper harvest.",
+    "importance": 2
   }
 ]

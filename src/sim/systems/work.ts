@@ -13,6 +13,7 @@ import {
 } from "../queries";
 import { calendar, is_work_hour } from "../time";
 import type { GameState, JobDef, Task, Villager } from "../types";
+import { farm_work, field_task } from "../farming";
 import { do_craft, next_craft } from "./armory";
 import { squad_ids } from "./military";
 
@@ -64,6 +65,10 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   if (job.kind === "guard") {
     const camp = s.buildings[0];
     return camp ? make_task(v, "guard", camp.x, camp.y, null) : null;
+  }
+  if (job.kind === "farm" && v.workplace_id !== null) {
+    const wp = s.buildings.find((b) => b.id === v.workplace_id);
+    return wp ? make_task(v, "farm", wp.x, wp.y, wp.id) : null;
   }
   if (job.kind === "produce" && v.workplace_id !== null) {
     const wp = s.buildings.find((b) => b.id === v.workplace_id);
@@ -120,6 +125,12 @@ function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
     gain_xp(v, job.id);
     return do_craft(s, v, task, (job.rate ?? 1) * mult);
   }
+  if (task.kind === "farm") {
+    const b = s.buildings.find((x) => x.id === task.target_building_id);
+    if (!b || v.workplace_id !== b.id) return true;
+    gain_xp(v, job.id);
+    return farm_work(s, b, v, mult) || !is_work_hour(s.world.tick);
+  }
   if (task.kind === "produce") {
     const b = s.buildings.find((x) => x.id === task.target_building_id);
     if (!b || !is_working_building(b) || v.workplace_id !== b.id) return true;
@@ -139,11 +150,19 @@ function work_target(s: GameState, task: Task): [number, number] {
   return tiles[0] ?? [b.x, b.y];
 }
 
-/** The job a villager actually does now: a workplace job without a workplace falls back. */
-export function acting_job(v: Villager): JobDef | null {
+/**
+ * The job a villager actually does now: a workplace job without a workplace falls back, and so
+ * does a farmer whose field needs no hands at the moment (crop growing, already tended).
+ */
+export function acting_job(v: Villager, s: GameState): JobDef | null {
   if (!v.job_id) return null;
   const job = def(JOBS, v.job_id);
-  return job.workplace && v.workplace_id === null && job.fallback ? def(JOBS, job.fallback) : job;
+  if (!job.workplace || !job.fallback) return job;
+  const back = def(JOBS, job.fallback);
+  if (v.workplace_id === null) return back;
+  if (job.kind !== "farm") return job;
+  const field = s.buildings.find((b) => b.id === v.workplace_id);
+  return field && field_task(s, field) !== null ? job : back;
 }
 
 export function work_system(s: GameState): void {
@@ -152,7 +171,7 @@ export function work_system(s: GameState): void {
   const away = squad_ids(s);
   for (const v of alive(s)) {
     if (away.has(v.id)) continue; // moved by military_system
-    const job = acting_job(v);
+    const job = acting_job(v, s);
     let task = by_villager.get(v.id) ?? null;
     // Farm repaired or lost mid-task: drop the task that belonged to the other job.
     if (task && job && task.kind !== "rest" && task.kind !== "idle" && !fits(job, task))

@@ -43,12 +43,9 @@
   {
     "id": "job.farmer",
     "name": "Farmer",
-    "kind": "produce",
+    "kind": "farm",
     "workplace": "building.farm",
-    "fallback": "job.forager",
-    "outputs": {
-      "res.grain": 0.44
-    }
+    "fallback": "job.forager"
   },
   {
     "id": "job.soldier",

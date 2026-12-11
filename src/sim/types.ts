@@ -43,9 +43,11 @@ export interface BuildingDef {
   spoil_mult?: ResMap;
   /** Goods stored here are safe from rats. */
   rat_proof?: boolean;
+  /** A crop field: has a planting lifecycle worked by its job slots. */
+  field?: boolean;
 }
 
-export type JobKind = "gather" | "build" | "produce" | "guard" | "craft";
+export type JobKind = "gather" | "build" | "produce" | "guard" | "craft" | "farm";
 
 export interface JobDef {
   id: string;
@@ -89,6 +91,10 @@ export interface EventDef {
     min_free_housing?: number;
     min_satisfaction?: number;
     once?: boolean;
+    /** At most once per in-game year. */
+    once_per_year?: boolean;
+    /** Only while at least one field has a crop growing. */
+    growing_fields?: boolean;
   };
   effects: {
     stock?: Record<string, [number, number]>;
@@ -98,6 +104,10 @@ export interface EventDef {
     add_villager?: number;
     /** Lose this fraction of each resource not covered by rat-proof storage. */
     stock_loss_unprotected?: ResMap;
+    /** Multiply the coming harvest of one / all growing fields. */
+    field_yield?: { mult: number; scope: "one" | "all"; spare_frost_safe?: boolean };
+    /** Crops grow slower for this many days. */
+    drought_days?: number;
   };
   text: string;
   importance: number;
@@ -142,6 +152,10 @@ export interface World {
   fired_once: string[];
   /** Consecutive days the stores held only one food group (diet monotony). */
   monotony_days: number;
+  /** Days of drought left (crops grow slower). */
+  drought_days: number;
+  /** Last day each event fired, for once-per-year events. */
+  last_fired: Record<string, number>;
 }
 
 /** Columnar tile storage; index = y * width + x. */
@@ -180,6 +194,46 @@ export interface Building {
   build_progress: number;
   condition: number;
   built_tick: number | null;
+  /** Crop field state, for buildings whose def has `field: true`. */
+  field?: Field;
+}
+
+export interface CropDef {
+  id: string;
+  name: string;
+  output: string;
+  sow_seasons: string[];
+  grow_days: number;
+  yield: number;
+  /** Change to the field's fertility per harvest (beans restore it). */
+  fertility: number;
+  /** Keeps growing in winter, at a reduced rate. */
+  hardy?: boolean;
+  /** Not hurt by early frost. */
+  frost_safe?: boolean;
+}
+
+export type FieldStage = "fallow" | "plowed" | "growing" | "ripe";
+
+export interface Field {
+  /** Crop id the player chose, or "auto" (rotation picked by the sim). */
+  plan: string;
+  stage: FieldStage;
+  crop_id: string | null;
+  /** 0..1 while growing. */
+  growth: number;
+  fertility: number;
+  /** Labour hours done in the current stage (plow / sow / tend). */
+  work: number;
+  /** Weather/pest multiplier on the coming harvest. */
+  yield_mult: number;
+  /** Crop left to bring in once ripe. */
+  ripe_amount: number;
+  /** Amount harvested per labour hour (fixed when the crop ripens). */
+  harvest_rate: number;
+  ripe_days: number;
+  tended_day: number;
+  last_crop: string | null;
 }
 
 export interface Skill {
@@ -209,7 +263,15 @@ export interface Villager {
   renown: number;
 }
 
-export type TaskKind = "gather" | "build" | "produce" | "guard" | "craft" | "rest" | "idle";
+export type TaskKind =
+  | "gather"
+  | "build"
+  | "produce"
+  | "guard"
+  | "craft"
+  | "farm"
+  | "rest"
+  | "idle";
 
 export interface Task {
   villager_id: number;

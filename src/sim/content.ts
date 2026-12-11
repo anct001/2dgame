@@ -1,5 +1,6 @@
 import buildings from "../../data/buildings.json";
 import config from "../../data/config.json";
+import crops from "../../data/crops.json";
 import events from "../../data/events.json";
 import items from "../../data/items.json";
 import jobs from "../../data/jobs.json";
@@ -12,6 +13,7 @@ import terrain from "../../data/terrain.json";
 import traits from "../../data/traits.json";
 import type {
   BuildingDef,
+  CropDef,
   EventDef,
   ItemDef,
   JobDef,
@@ -38,6 +40,7 @@ export const JOBS = by_id(jobs as unknown as JobDef[]);
 export const NEEDS = by_id(needs as unknown as NeedDef[]);
 export const TRAITS = by_id(traits as unknown as TraitDef[]);
 export const EVENTS = by_id(events as unknown as EventDef[]);
+export const CROPS = by_id(crops as unknown as CropDef[]);
 export const MONSTERS = by_id(monsters as unknown as MonsterDef[]);
 export const ITEMS = by_id(items as unknown as ItemDef[]);
 export const STAGES: readonly StageDef[] = stages as unknown as StageDef[];
@@ -87,6 +90,13 @@ export function validate_content(): string[] {
     for (const r of Object.keys(e.effects.stock ?? {})) need(res_ok(r), `${e.id}: stock ${r}`);
     for (const n of Object.keys(e.effects.need_all ?? {})) need(NEEDS.has(n), `${e.id}: ${n}`);
   }
+  const seasons = new Set<string>(CONFIG.time.seasons);
+  for (const c of CROPS.values()) {
+    need(res_ok(c.output), `${c.id}: unknown output ${c.output}`);
+    need(c.grow_days > 0 && c.yield > 0, `${c.id}: needs grow_days and yield`);
+    for (const se of c.sow_seasons) need(seasons.has(se), `${c.id}: bad season ${se}`);
+  }
+  for (const c of CONFIG.farming.auto_order) need(CROPS.has(c), `config.farming: crop ${c}`);
   for (const s of STAGES)
     for (const b of Object.keys(s.requires?.buildings ?? {}))
       need(BUILDINGS.has(b), `stage ${s.id}: building ${b}`);

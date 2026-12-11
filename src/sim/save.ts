@@ -1,5 +1,7 @@
 // Save format (docs/DATA_MODEL.md §6). The state is already plain JSON-safe data, so a save is
 // the state plus a version check; migrations go in MIGRATIONS when save_version changes.
+import { BUILDINGS } from "./content";
+import { new_field } from "./farming";
 import { SAVE_VERSION } from "./world_gen";
 import type { GameState } from "./types";
 
@@ -29,6 +31,14 @@ const MIGRATIONS: Record<number, Migration> = {
     }
     const world = raw.world as Record<string, unknown>;
     world.monotony_days ??= 0;
+  },
+  // v5: crop fields. Existing farms become fallow fields on auto rotation.
+  4: (raw) => {
+    for (const b of (raw.buildings as Record<string, unknown>[] | undefined) ?? [])
+      if (BUILDINGS.get(b.def_id as string)?.field) b.field ??= new_field();
+    const world = raw.world as Record<string, unknown>;
+    world.drought_days ??= 0;
+    world.last_fired ??= {};
   },
 };
 

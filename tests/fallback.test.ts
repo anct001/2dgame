@@ -34,12 +34,12 @@ describe("workplace fallback", () => {
     a.job_id = "job.farmer";
     run(s, 1);
     expect(a.workplace_id).toBe(farm.id);
-    expect(acting_job(a)?.id).toBe("job.farmer");
+    expect(acting_job(a, s)?.id).toBe("job.farmer");
 
     damage_building(s, farm, 2); // ruined
     run(s, 1);
     expect(a.workplace_id).toBeNull();
-    expect(acting_job(a)?.id).toBe("job.forager");
+    expect(acting_job(a, s)?.id).toBe("job.forager");
     s.world.tick = DAY + 6; // start of a work shift
     run(s, 3);
     expect(s.tasks.find((t) => t.villager_id === a.id)?.kind).toBe("gather");
@@ -60,6 +60,6 @@ describe("workplace fallback", () => {
     expect(repair_building(s, farm.id).ok).toBe(true);
     run(s, 3);
     expect(a.workplace_id).toBe(farm.id);
-    expect(s.tasks.find((t) => t.villager_id === a.id)?.kind).toBe("produce");
+    expect(s.tasks.find((t) => t.villager_id === a.id)?.kind).toBe("farm");
   });
 });

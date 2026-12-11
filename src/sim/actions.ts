@@ -1,5 +1,5 @@
 // Player commands. The UI only changes state through these functions.
-import { BUILDINGS, ITEMS, JOBS, STAGES, TERRAIN, def } from "./content";
+import { BUILDINGS, CROPS, ITEMS, JOBS, STAGES, TERRAIN, def } from "./content";
 import {
   alive,
   can_afford,
@@ -11,6 +11,7 @@ import {
   pay,
   zone_cleared,
 } from "./queries";
+import { new_field } from "./farming";
 import { needs_repair, repair_cost, repair_queue } from "./repairs";
 import { free_power, is_frontier, pick_squad } from "./systems/military";
 import type { GameState } from "./types";
@@ -58,6 +59,7 @@ export function place_building(s: GameState, def_id: string, x: number, y: numbe
     build_progress: instant ? 1 : 0,
     condition: 1,
     built_tick: instant ? s.world.tick : null,
+    ...(d.field ? { field: new_field() } : {}),
   });
   for (const [tx, ty] of footprint(x, y, d.size)) s.tiles.building[idx(s, tx, ty)] = id;
   log_event(s, `${d.name} ${instant ? "built" : "planned"}.`, 1);
@@ -115,5 +117,14 @@ export function clear_zone(s: GameState, zone_id: number): ActionResult {
   z.clear_progress = 0;
   s.tasks = s.tasks.filter((t) => !z.squad.includes(t.villager_id));
   log_event(s, `${z.squad.length} soldiers march out to clear the danger-${z.danger} zone.`, 2);
+  return { ok: true };
+}
+
+/** Choose what a field grows next: a crop id, or "auto" for the rotation. The current crop stays. */
+export function set_field_plan(s: GameState, building_id: number, plan: string): ActionResult {
+  const f = s.buildings.find((b) => b.id === building_id)?.field;
+  if (!f) return fail("Not a field.");
+  if (plan !== "auto" && !CROPS.has(plan)) return fail(`Unknown crop ${plan}.`);
+  f.plan = plan;
   return { ok: true };
 }

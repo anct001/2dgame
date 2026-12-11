@@ -167,7 +167,7 @@ function draw_buildings(ctx: CanvasRenderingContext2D, s: GameState, view: ViewS
     ctx.strokeRect(px, py, size, size);
     ctx.fillStyle = col;
     ctx.fillText(d.name[0] ?? "?", px + size / 2, py + size / 2 + 4);
-    if (b.status === "constructing") {
+    if (b.status === "constructing" || b.upgrade_to) {
       ctx.fillRect(px, py + size - 2, size * b.build_progress, 2);
     }
   }

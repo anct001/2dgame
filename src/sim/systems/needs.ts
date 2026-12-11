@@ -2,6 +2,7 @@
 import { BUILDINGS, CONFIG, JOBS, NEEDS, def } from "../content";
 import { alive, is_working_building, log_event, satisfaction, trait_mod } from "../queries";
 import { diet_joy, meals_in_store, take_meals } from "../food";
+import { regen_bonus } from "../housing_tiers";
 import { per_tick } from "../time";
 import type { GameState, NeedDef, Villager } from "../types";
 import { burn_firewood } from "./firewood";
@@ -75,7 +76,7 @@ function update_health(s: GameState, v: Villager, cold: boolean): void {
   const food_critical = def(NEEDS, "need.food").critical ?? 10;
   if ((v.needs["need.food"] ?? 0) <= food_critical) v.health -= per_tick(h.starve_per_day);
   else if (satisfaction(v) < h.misery_below) v.health -= per_tick(h.misery_per_day);
-  else if (!cold) v.health += per_tick(h.regen_per_day * (1 + trait_mod(v, "health_regen")));
+  else if (!cold) v.health += per_tick(h.regen_per_day * (1 + trait_mod(v, "health_regen") + regen_bonus(s, v)));
 
   if (v.health < h.heal_below && (s.stock["res.herbs"] ?? 0) >= 1) {
     s.stock["res.herbs"] = (s.stock["res.herbs"] ?? 0) - 1;

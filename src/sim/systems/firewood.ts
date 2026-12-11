@@ -1,17 +1,21 @@
 // Firewood: villagers burn wood in the cold seasons. Winter gathering is slow, so the village must
 // stockpile in summer/autumn — a steady sink that keeps woodcutters useful as the town grows.
 import { CONFIG } from "../content";
-import { alive, log_event } from "../queries";
+import { heat_mult } from "../housing_tiers";
+import { log_event } from "../queries";
 import { calendar, per_tick } from "../time";
 import type { GameState } from "../types";
 
 const F = CONFIG.firewood;
 
-/** Wood burned per day by the whole village in `season` (default: the current one). */
+/** Wood burned per day by the whole village in `season` (default: the current one); better homes burn less. */
 export function firewood_per_day(s: GameState, season?: string): number {
   const ss = season ?? calendar(s.world.tick).season;
   const per = F.wood_per_villager_per_day[ss as keyof typeof F.wood_per_villager_per_day] ?? 0;
-  return per * alive(s).length;
+  if (per <= 0) return 0;
+  let heat = 0;
+  for (const v of s.villagers) if (v.death_tick === null) heat += heat_mult(s, v);
+  return per * heat;
 }
 
 /** Wood the coming (or current) winter will burn at today's population. */

@@ -81,6 +81,12 @@ export function validate_content(): string[] {
     for (const n of Object.keys({ ...b.resident_bonus, ...b.global_bonus }))
       need(NEEDS.has(n), `${b.id}: bonus for unknown need ${n}`);
     if (b.unlock_stage) need(stage_ids.has(b.unlock_stage), `${b.id}: bad unlock_stage`);
+    if (b.upgrades_to) {
+      const to = BUILDINGS.get(b.upgrades_to);
+      need(to?.size === b.size, `${b.id}: upgrades_to must exist with the same size`);
+      need((b.upgrade_days ?? 0) > 0 && !!b.upgrade_cost, `${b.id}: upgrade needs cost and days`);
+      for (const r of Object.keys(b.upgrade_cost ?? {})) need(res_ok(r), `${b.id}: upgrade ${r}`);
+    }
   }
   for (const j of JOBS.values()) {
     if (j.resource) need(res_ok(j.resource), `${j.id}: unknown resource`);

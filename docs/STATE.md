@@ -227,11 +227,20 @@
   v9 (`field.fenced`). `cost_text` moved to `render/html.ts`. Probe 32 seeds without fences: 8 deaths on 3
   seeds; with the scripted player fencing every field: 0 deaths, village ~day 30. 128 tests.
 
+- P5 housing tiers (`src/sim/housing_tiers.ts`, `data/buildings.json`): Tent → **Hut** (Carpentry, 3 beds, firewood
+  ×0.9, healing +5%, upgrade 10 wood) and House (×0.8, +10%) → **Stone house** (village + Stonework, 6 beds, ×0.6,
+  +15%, upgrade 20 wood + 30 stone). Upgrade in place keeps the footprint (validated): pay at once, builders work it
+  like a site (`Building.upgrade_to`, `build_progress` from 0), residents stay. Firewood is summed per villager by
+  home (homeless ×1); regen bonus in needs. Selection card shows residents, tier effects, next tier + Upgrade
+  button. Hut and stone house can also be built new. Townhouse left out (no iron resource yet). Probe 32 seeds
+  (fencing player): 0 deaths either way; upgrading player averages 3 upgraded homes, pop 15 vs 12, village
+  day 31 vs 30; firewood never ran out in either. 132 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
-  hunting later; fields stay 3×3 buildings. P1–P4 done; next phase: **P5** (housing tiers, upgrade in place).
+  hunting later; fields stay 3×3 buildings. P1–P5 done (fishing and hunting from P6 too); next: livestock (rest of P6), then **P7** processing.
 
 - Codex items not applied yet (need new systems — ask the user which first): moving fish schools; per-tile harvest uses; draft entities
   (oak/pine, wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.

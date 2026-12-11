@@ -7,6 +7,7 @@ import {
   footprint,
   idx,
   in_bounds,
+  is_working_building,
   log_event,
   new_id,
   pay,
@@ -16,7 +17,7 @@ import { new_field } from "./farming";
 import { available_research } from "./tech";
 import { needs_repair, repair_cost, repair_queue } from "./repairs";
 import { free_power, is_frontier, pick_squad } from "./systems/military";
-import type { GameState } from "./types";
+import type { Building, GameState } from "./types";
 
 export type ActionResult = { ok: true } | { ok: false; reason: string };
 
@@ -154,5 +155,32 @@ export function set_research(s: GameState, tech_id: string | null): ActionResult
   if (tech_id !== null && !available_research(s).some((t) => t.id === tech_id))
     return fail("That research is not available.");
   s.progress.research = tech_id;
+  return { ok: true };
+}
+
+/** Why this building can't start an upgrade now, or null when it can. */
+export function upgrade_block(s: GameState, b: Building): string | null {
+  const d = def(BUILDINGS, b.def_id);
+  if (!d.upgrades_to || !d.upgrade_cost) return "No upgrade.";
+  if (b.upgrade_to) return "Already upgrading.";
+  if (!is_working_building(b)) return "Repair or finish it first.";
+  const locked = lock_reason(s, d.upgrades_to);
+  if (locked) return `Requires ${locked}.`;
+  return can_afford(s, d.upgrade_cost) ? null : "Not enough resources.";
+}
+
+/** Upgrade a home in place: pay now, builders do the work, residents stay. */
+export function upgrade_building(s: GameState, building_id: number): ActionResult {
+  const b = s.buildings.find((x) => x.id === building_id);
+  if (!b) return fail("No such building.");
+  const block = upgrade_block(s, b);
+  if (block) return fail(block);
+  const d = def(BUILDINGS, b.def_id);
+  const { upgrades_to: to, upgrade_cost: cost } = d;
+  if (!to || !cost) return fail("No upgrade.");
+  pay(s, cost);
+  b.upgrade_to = to;
+  b.build_progress = 0;
+  log_event(s, `${d.name} upgrade to ${def(BUILDINGS, to).name} planned.`, 1);
   return { ok: true };
 }

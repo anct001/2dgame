@@ -55,6 +55,13 @@ export interface BuildingDef {
   rat_proof?: boolean;
   /** A crop field: has a planting lifecycle worked by its job slots. */
   field?: boolean;
+  /** Housing tier upgraded in place (tent → hut, house → stone house): next def, its cost and days. */
+  upgrades_to?: string;
+  upgrade_cost?: ResMap;
+  upgrade_days?: number;
+  /** Firewood each resident burns (stone house 0.6) and extra health regen for residents. */
+  firewood_mult?: number;
+  health_regen_bonus?: number;
 }
 
 export type JobKind = "gather" | "build" | "produce" | "guard" | "craft" | "farm" | "research";
@@ -233,6 +240,8 @@ export interface Building {
   built_tick: number | null;
   /** Crop field state, for buildings whose def has `field: true`. */
   field?: Field;
+  /** Def id it is being upgraded to; builders work it like a site while residents stay. */
+  upgrade_to?: string;
 }
 
 export interface CropDef {

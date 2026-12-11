@@ -21,6 +21,7 @@ import { has_tool_for, tool_of, use_tool } from "./tools";
 import { count } from "../tech_effects";
 import { squad_ids } from "./military";
 import { famine_seeker } from "../famine";
+import { advance_upgrade } from "../housing_tiers";
 
 function gain_xp(v: Villager, job_id: string): void {
   const sk = (v.skills[job_id] ??= { level: 0, xp: 0 });
@@ -76,7 +77,7 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
     return r ? make_task(v, "gather", r.goal % w, Math.floor(r.goal / w), null) : null;
   }
   if (job.kind === "build") {
-    const site = s.buildings.find((b) => b.status === "constructing");
+    const site = s.buildings.find((b) => b.status === "constructing" || b.upgrade_to);
     return site ? make_task(v, "build", site.x, site.y, site.id) : null;
   }
   if (job.kind === "craft") {
@@ -130,6 +131,10 @@ function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
   }
   if (task.kind === "build") {
     const b = s.buildings.find((x) => x.id === task.target_building_id);
+    if (b?.upgrade_to && b.status !== "ruined") {
+      gain_xp(v, job.id);
+      return advance_upgrade(s, b, (job.rate ?? 1) * mult);
+    }
     if (!b || b.status !== "constructing") return true;
     const d = def(BUILDINGS, b.def_id);
     b.build_progress += ((job.rate ?? 1) * mult) / (d.build_days * CONFIG.time.ticks_per_day);

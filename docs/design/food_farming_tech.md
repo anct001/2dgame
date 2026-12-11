@@ -249,7 +249,7 @@ Save lên **v4**, kèm migration: nông trại cũ thành ruộng trồng lúa m
 | P2 ✅ | Ruộng có vòng đời, bảng cây trồng, độ màu mỡ, sự kiện thời tiết | 1 ruộng nuôi được khoảng 12 người; có kế hoạch luân canh |
 | P3 ✅ | Ô công cụ, xưởng mộc, bậc công cụ, độ bền | Có công cụ thì năng suất +25–50%; xưởng luôn có việc |
 | P4 ✅ | Kỹ thuật học bằng làm và cây công nghệ, nhà học, tri thức | Kỹ thuật đầu tiên trước ngày 15; công nghệ bậc 1 trước ngày 60 |
-| P5 | Bậc nhà ở, nâng cấp tại chỗ | Nhà đá giảm củi đốt khoảng 40% |
+| P5 ✅ | Bậc nhà ở, nâng cấp tại chỗ | Nhà đá giảm củi đốt khoảng 40% |
 | P6 | Đánh cá, săn bắn, chăn nuôi | Ăn đa dạng đạt 3 nhóm vào khoảng ngày 40 |
 | P7 | Chế biến: xay xát, làm bánh, xông khói | Bánh mì và đồ khô chiếm ≥ 50% thức ăn mùa đông năm 2 |
 
@@ -284,3 +284,8 @@ Bảng chọn bên phải dùng chung thẻ này. Từ P3, thẻ sẽ có thêm 
 3. **Công cụ mòn hỏng** (mục 5.4): có làm không? Mòn hỏng tạo nhu cầu lâu dài nhưng thêm việc quản lý.
 4. **Chăn nuôi, đánh cá, săn bắn** (P6): có trong phạm vi lúc này không?
 5. **Ruộng**: giữ công trình 3×3 như đề xuất, hay cho người chơi tự vẽ từng ô ruộng tự do (đẹp hơn nhưng nhiều việc hơn)?
+
+### Ghi chú khi làm P5
+- Nâng cấp tại chỗ chỉ giữa hai nhà cùng kích thước: Lều → Chòi (1×1), Nhà gỗ → Nhà đá (2×2). Chòi lên Nhà gỗ thì phải xây mới.
+- Nhà phố chưa làm vì chưa có tài nguyên sắt; sẽ thêm cùng giai đoạn Thị trấn.
+- Chòi và Nhà đá cũng xây mới được (12 gỗ; 45 gỗ + 40 đá).

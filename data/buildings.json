@@ -36,7 +36,22 @@
     "housing": 2,
     "resident_bonus": {
       "need.shelter": 60
-    }
+    },
+    "upgrades_to": "building.hut",
+    "upgrade_cost": { "res.wood": 10 },
+    "upgrade_days": 1
+  },
+  {
+    "id": "building.hut",
+    "name": "Hut",
+    "size": 1,
+    "cost": { "res.wood": 12 },
+    "build_days": 1,
+    "unlock_tech": "tech.carpentry",
+    "housing": 3,
+    "resident_bonus": { "need.shelter": 70 },
+    "firewood_mult": 0.9,
+    "health_regen_bonus": 0.05
   },
   {
     "id": "building.campfire",
@@ -155,7 +170,25 @@
     "housing": 5,
     "resident_bonus": {
       "need.shelter": 80
-    }
+    },
+    "upgrades_to": "building.stone_house",
+    "upgrade_cost": { "res.wood": 20, "res.stone": 30 },
+    "upgrade_days": 3,
+    "firewood_mult": 0.8,
+    "health_regen_bonus": 0.1
+  },
+  {
+    "id": "building.stone_house",
+    "name": "Stone house",
+    "size": 2,
+    "cost": { "res.wood": 45, "res.stone": 40 },
+    "build_days": 5,
+    "unlock_stage": "village",
+    "unlock_tech": "tech.stonework",
+    "housing": 6,
+    "resident_bonus": { "need.shelter": 90 },
+    "firewood_mult": 0.6,
+    "health_regen_bonus": 0.15
   },
   {
     "id": "building.watchtower",

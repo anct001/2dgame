@@ -53,6 +53,7 @@ export const JOB_COLOR: Record<string, string> = {
 export const BUILDING_COLOR: Record<string, string> = {
   "building.wreck_camp": "#d9a066",
   "building.tent": "#c2b280",
+  "building.hut": "#cfa874",
   "building.campfire": "#ff7b39",
   "building.storage": "#a0785a",
   "building.granary": "#e3c75b",
@@ -63,6 +64,7 @@ export const BUILDING_COLOR: Record<string, string> = {
   "building.study_hall": "#8fb8ff",
   "building.charcoal_kiln": "#555b66",
   "building.house": "#e6d3b3",
+  "building.stone_house": "#b8bcc6",
   "building.watchtower": "#7fb2ff",
 };
 

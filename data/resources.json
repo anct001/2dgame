@@ -56,6 +56,27 @@
     "food_group": "protein"
   },
   {
+    "id": "res.bread",
+    "name": "Bread",
+    "edible": true,
+    "nutrition": 1.4,
+    "spoil_per_day": 0.02,
+    "food_group": "starch"
+  },
+  {
+    "id": "res.preserved",
+    "name": "Smoked food",
+    "edible": true,
+    "nutrition": 1.3,
+    "spoil_per_day": 0.002,
+    "food_group": "protein"
+  },
+  {
+    "id": "res.flour",
+    "name": "Flour",
+    "spoil_per_day": 0.005
+  },
+  {
     "id": "res.wood",
     "name": "Wood"
   },

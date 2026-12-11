@@ -98,7 +98,8 @@
     "build_days": 2,
     "storage": {
       "res.grain": 300,
-      "res.legumes": 100
+      "res.legumes": 100,
+      "res.flour": 100
     },
     "spoil_mult": {
       "res.grain": 0.2,
@@ -201,6 +202,36 @@
     "job_slots": { "job.herder": 1 },
     "storage": { "res.eggs": 40 },
     "flock_cap": 6
+  },
+  {
+    "id": "building.mill",
+    "name": "Quern house",
+    "size": 1,
+    "cost": { "res.wood": 10, "res.stone": 15 },
+    "build_days": 1,
+    "unlock_tech": "tech.milling",
+    "job_slots": { "job.miller": 1 },
+    "storage": { "res.flour": 100 }
+  },
+  {
+    "id": "building.bakery",
+    "name": "Bakery",
+    "size": 2,
+    "cost": { "res.wood": 20, "res.stone": 20 },
+    "build_days": 2,
+    "unlock_tech": "tech.baking",
+    "job_slots": { "job.baker": 1 },
+    "storage": { "res.bread": 80 }
+  },
+  {
+    "id": "building.smokehouse",
+    "name": "Smokehouse",
+    "size": 2,
+    "cost": { "res.wood": 20, "res.stone": 10 },
+    "build_days": 2,
+    "unlock_tech": "tech.smoking",
+    "job_slots": { "job.smoker": 1 },
+    "storage": { "res.preserved": 100 }
   },
   {
     "id": "building.watchtower",

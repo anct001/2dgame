@@ -246,11 +246,24 @@
   builds a coop + herder when unlocked): 29/32 fill 6 hens, 250–520 eggs by day 180; 3 seeds have no wild fowl in
   cleared zones; 0 deaths. Manure / fertiliser left out (it came from goats in the design). 136 tests.
 
+- P7 processing (`src/sim/systems/produce.ts`): research **Milling** (Farming, 60) → Quern house (1×1, miller: 1 grain
+  → 1 flour/h, stops at 40 flour since flour is inedible), **Baking** (Milling, 80) → Bakery (baker: 1 flour + 0.1
+  wood → 1 bread/h), **Smoking** (50) → Smokehouse (smoker: 0.1 wood + 1 fish *or* meat, whichever is more
+  plentiful → 1 smoked food/h). Bread 1.4 meals, spoils 2%/day; smoked food 1.3, 0.2%/day (design numbers; the
+  codex has no processing). A workshop hour runs only with inputs on hand and room for the output; processed goods
+  ignore the season yield multiplier; a workshop worker with nothing to do forages. Baker and smoker are
+  famine-exempt; granary also stores 100 flour. `eaten.<res>` counters per food. Selection card shows the recipe
+  and what holds it up. Root-caused in the probe: an unlimited miller ground 250 grain into idle flour and starved
+  a village (11 dead) → `stock_target`. Probe 32 seeds (research processing first, staff all three): where a baker
+  works, bread + smoked food are 33–59% of winter-2 meals (~45% median; design target 50% not reached because
+  berries and vegetables rot faster and are eaten first); smoked food stays small because fresh fish is eaten
+  first. 4 deaths on 1 seed (raids, the scripted player pulled soldiers to staff workshops). 141 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
-  hunting later; fields stay 3×3 buildings. P1–P6 done; next: **P7** processing (milling, baking, smoking).
+  hunting later; fields stay 3×3 buildings. P1–P7 done (whole plan).
 
 - Codex items not applied yet (need new systems — ask the user which first): moving fish schools; per-tile harvest uses; draft entities
   (oak/pine, wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.

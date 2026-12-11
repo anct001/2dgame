@@ -191,6 +191,8 @@
       "job.fisher",
       "job.hunter",
       "job.herder",
+      "job.baker",
+      "job.smoker",
       "job.herbalist",
       "job.soldier",
       "job.woodcutter"

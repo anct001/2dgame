@@ -20,6 +20,7 @@ import { firewood_per_day, fuel_stock, winter_need } from "../sim/systems/firewo
 import { needs_repair, repair_cost, repair_queue } from "../sim/repairs";
 import { field_info } from "./panel_farm";
 import { flock_info, home_info } from "./panel_home";
+import { workshop_info } from "./panel_workshop";
 import { tools_section } from "./panel_tools";
 import { progress_section } from "./panel_progress";
 import { calendar } from "../sim/time";
@@ -158,7 +159,7 @@ function selection(s: GameState, view: ViewState): string {
       ? `<button data-action="repair" data-arg="${b.id}">Repair <small>${esc(cost_text(repair_cost(b)))}</small></button>`
       : "";
     const progress = b.status === "constructing" ? ` ${Math.round(b.build_progress * 100)}%` : "";
-    return `<h3>${d.name}</h3><div class="muted">${b.status}${progress} · condition ${Math.round(b.condition * 100)}%</div>${extra}${home_info(s, b)}${flock_info(s, b)}${field_info(s, b)}`;
+    return `<h3>${d.name}</h3><div class="muted">${b.status}${progress} · condition ${Math.round(b.condition * 100)}%</div>${extra}${home_info(s, b)}${flock_info(s, b)}${workshop_info(s, b)}${field_info(s, b)}`;
   }
   const z = s.zones.find((x) => x.id === view.selected_zone);
   if (z) return zone_info(s, z.id);

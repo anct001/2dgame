@@ -4,12 +4,10 @@ import { search, step_toward } from "../pathfind";
 import {
   add_stock,
   alive,
-  can_afford,
   footprint,
   idx,
   is_working_building,
   log_event,
-  pay,
   skill_mult,
   zone_cleared,
 } from "../queries";
@@ -23,6 +21,7 @@ import { squad_ids } from "./military";
 import { famine_seeker } from "../famine";
 import { advance_upgrade } from "../housing_tiers";
 import { herd_has_work, herd_target, herd_work } from "../livestock";
+import { produce_block, produce_hour } from "./produce";
 
 function gain_xp(v: Villager, job_id: string): void {
   const sk = (v.skills[job_id] ??= { level: 0, xp: 0 });
@@ -99,7 +98,7 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   }
   if ((job.kind === "produce" || job.kind === "research") && v.workplace_id !== null) {
     const wp = s.buildings.find((b) => b.id === v.workplace_id);
-    if (!wp || (job.inputs && !can_afford(s, job.inputs))) return null;
+    if (!wp || (job.kind === "produce" && produce_block(s, job))) return null;
     return make_task(v, job.kind, wp.x, wp.y, wp.id);
   }
   return null;
@@ -175,13 +174,7 @@ function do_work(s: GameState, v: Villager, job: JobDef, task: Task): boolean {
   if (task.kind === "produce") {
     const b = s.buildings.find((x) => x.id === task.target_building_id);
     if (!b || !is_working_building(b) || v.workplace_id !== b.id) return true;
-    const inputs = Object.fromEntries(
-      Object.entries(job.inputs ?? {}).map(([r, n]) => [r, n * mult]),
-    );
-    if (!can_afford(s, inputs)) return true;
-    pay(s, inputs);
-    for (const [r, n] of Object.entries(job.outputs ?? {}))
-      add_stock(s, r, n * mult * (def(RESOURCES, r).edible ? yield_mult : 1));
+    if (!produce_hour(s, job, mult)) return true;
     gain_xp(v, job.id);
     return !is_work_hour(s.world.tick);
   }
@@ -240,6 +233,7 @@ export function acting_job(v: Villager, s: GameState): JobDef | null {
   const wp = s.buildings.find((b) => b.id === v.workplace_id);
   if (job.kind === "craft") return wp && (forging(s, v) || next_craft(s, wp.def_id)) ? job : back;
   if (job.kind === "herd") return wp && herd_has_work(s, wp) ? job : back;
+  if (job.kind === "produce") return produce_block(s, job) ? back : job;
   if (job.kind !== "farm") return job;
   return wp && field_task(s, wp) !== null ? job : back;
 }

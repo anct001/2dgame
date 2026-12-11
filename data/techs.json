@@ -68,6 +68,32 @@
     "effects": { "spoil_mult_all": 0.7 }
   },
   {
+    "id": "tech.milling",
+    "name": "Milling",
+    "kind": "research",
+    "requires": ["tech.farming"],
+    "points": 60,
+    "text": "Milling: a quern house grinds grain into flour.",
+    "effects": {}
+  },
+  {
+    "id": "tech.smoking",
+    "name": "Smoking",
+    "kind": "research",
+    "points": 50,
+    "text": "Smoking: a smokehouse turns fish and meat into smoked food that keeps all winter.",
+    "effects": {}
+  },
+  {
+    "id": "tech.baking",
+    "name": "Baking",
+    "kind": "research",
+    "requires": ["tech.milling"],
+    "points": 80,
+    "text": "Baking: a bakery turns flour and firewood into bread, far more filling than porridge.",
+    "effects": {}
+  },
+  {
     "id": "tech.better_granary",
     "name": "Improved granary",
     "kind": "research",

@@ -85,6 +85,10 @@ export interface JobDef {
   workplace?: string;
   /** Consumed per work hour by `produce` jobs (charcoal burner: wood). */
   inputs?: ResMap;
+  /** Also consumed per hour: one of these, whichever is most plentiful (smoker: fish or meat). */
+  input_any?: ResMap;
+  /** Stop once this much output is in store (miller: flour is inedible, so grind only what bakers use). */
+  stock_target?: number;
   outputs?: ResMap;
   /** Job done instead while this job's workplace is missing or full (farmers forage). */
   /** Gather only with a tool of this job equipped (codex: fishing needs a rod or net). */

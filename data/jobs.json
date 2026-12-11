@@ -127,5 +127,34 @@
     "workplace": "building.charcoal_kiln",
     "inputs": { "res.wood": 0.3 },
     "outputs": { "res.coal": 0.1 }
+  },
+  {
+    "id": "job.miller",
+    "name": "Miller",
+    "kind": "produce",
+    "workplace": "building.mill",
+    "inputs": { "res.grain": 1 },
+    "outputs": { "res.flour": 1 },
+    "stock_target": 40,
+    "fallback": "job.forager"
+  },
+  {
+    "id": "job.baker",
+    "name": "Baker",
+    "kind": "produce",
+    "workplace": "building.bakery",
+    "inputs": { "res.flour": 1, "res.wood": 0.1 },
+    "outputs": { "res.bread": 1 },
+    "fallback": "job.forager"
+  },
+  {
+    "id": "job.smoker",
+    "name": "Smoker",
+    "kind": "produce",
+    "workplace": "building.smokehouse",
+    "inputs": { "res.wood": 0.1 },
+    "input_any": { "res.fish": 1, "res.meat": 1 },
+    "outputs": { "res.preserved": 1 },
+    "fallback": "job.forager"
   }
 ]

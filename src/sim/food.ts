@@ -3,7 +3,7 @@
 // a varied diet lifts joy, a monotonous one wears it down.
 import { BUILDINGS, CONFIG, NEEDS, RESOURCES, def } from "./content";
 import { is_working_building, log_event } from "./queries";
-import { spoil_mult_all, spoil_override, storage_bonus } from "./tech_effects";
+import { count, spoil_mult_all, spoil_override, storage_bonus } from "./tech_effects";
 import type { GameState, ResourceDef } from "./types";
 
 const F = CONFIG.food;
@@ -75,6 +75,7 @@ export function take_meals(s: GameState, meals: number): number {
     const units = Math.min(have, need / nutrition(r));
     s.stock[r.id] = have - units;
     need -= units * nutrition(r);
+    if (units > 0) count(s, `eaten.${r.id}`, units * nutrition(r));
   }
   return meals - need;
 }

@@ -22,7 +22,7 @@
 |---|---|---|---|
 | `terrain_def` | `terrain.*` | `walkable`, `buildable`, `base_resource`, `base_amount` | 1 |
 | `resource_def` | `res.*` (wood, stone, food, herbs, coal, wreck_debris) | `perishable_days`, `renewable` | 1 |
-| `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock` | 1 |
+| `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock`, `defense` (phòng thủ biên giới, ví dụ tháp canh) | 1 |
 | `job_def` | `job.*` | `workplace` (building_def), `inputs{res:qty}`, `outputs{res:qty}`, `skill_curve` | 1 |
 | `need_def` | `need.*` (food, shelter, safety, joy) | `decay_per_day`, `critical`, `weight` | 1 |
 | `trait_def` | `trait.*` | `modifiers{stat:delta}`, `heritable_chance` | 1 |
@@ -272,6 +272,7 @@ erDiagram
 | 4b. Quân sự (dọn vùng) | `ZONE` (clearing), `VILLAGER` | `VILLAGER.x/y/health`, `ZONE.clear_progress/status/squad` |
 | 5. Tiêu thụ | `STOCK`, `VILLAGER` | `STOCK` (ăn uống, `resource_def.perishable_days`) |
 | 6. Sự kiện | `event_def`, `WORLD.rng_state`, toàn bộ state | Theo `effects`, `EVENT_LOG` |
+| 6b. Đột kích biên giới (mỗi ngày) | `ZONE`, `TILE`, lính ở nhà, `building_def.defense` | `VILLAGER.health/needs`, `STOCK`, `BUILDING.condition`, `EVENT_LOG` |
 | 7. Mở khóa giai đoạn | dân số, `BUILDING`, `STOCK` | `WORLD.stage` |
 
 ## 6. File save

@@ -20,7 +20,7 @@
 
 | Bảng | Khóa | Trường chính | Lớp |
 |---|---|---|---|
-| `terrain_def` | `terrain.*` (biển sâu/nông, nước ngọt sâu/nông, mạch nước, cát, đất, cỏ, sét, bùn, đá gốc, núi, vách, hang + ô tài nguyên) | `walkable`, `buildable`, `base_resource`, `base_amount`, `regen_seasons`, `refill`, `hardness` | 1 |
+| `terrain_def` | `terrain.*` (biển sâu/nông, nước ngọt sâu/nông, mạch nước, cát, đất, cỏ, sét, bùn, đá gốc, núi, vách, hang + ô tài nguyên) | `walkable`, `buildable`, `base_resource`, `base_amount`, `regen_seasons`, `refill`, `hardness`, `move_cost` (tick để bước vào ô; từ codex, ô tài nguyên lấy theo nền khi cạn) | 1 |
 | `worldgen` | `data/worldgen.json` | Tham số sinh bản đồ của riêng game (độ dốc tây→đông, dải núi, hồ, độ ẩm, độ phủ theo độ hiếm). Ngưỡng độ cao, độ rộng cát, luật mọc và kiểm tra lấy từ codex | 1 |
 | `resource_def` | `res.*` (wood, stone, berries, grain, herbs, ore, wreck_debris) | `edible`, `nutrition`, `spoil_per_day`, `food_group` | 1 |
 | `building_def` | `building.*` | `size`, `cost{res:qty}`, `build_days`, `housing`, `storage{res:cap}`, `job_slots{job:n}`, `unlock`, `defense` (phòng thủ biên giới, ví dụ tháp canh), `spoil_mult{res:x}` (kho bảo quản, ví dụ kho lúa), `rat_proof`, `field` (ruộng có vòng đời cây trồng), `unlock_tech` | 1 |
@@ -48,7 +48,7 @@
 | `ZONE` | `id` | `danger, monster_def_id?, monster_strength, status, cleared_tick?, clear_progress, squad[], cx, cy` | `status`: hidden / discovered / clearing / cleared (vùng đã dọn mà không có công trình có thể bị quái tái chiếm: quay về discovered, danger +1). Ô thuộc vùng chưa dọn thì không xây được. Dọn vùng: cử ≥ `monster_strength` lính (`squad` = id dân), tiến độ `clear_progress` 0–1 trong `danger × days_per_danger` ngày |
 | `STOCK` | `resource_id` | `amount` | Sức chứa suy ra từ `storage` của các kho đang hoạt động |
 | `BUILDING` | `id` | `def_id, x, y, status, build_progress, condition, built_tick, field?` | `status`: planned / constructing / active / damaged / ruined. Đột kích / sự kiện trừ `condition`: < 0.5 → damaged (vẫn hoạt động), 0 → ruined (ngừng hoạt động, mất chỗ ở / kho / chỗ làm). Sửa tốn 33% / 66% giá xây (`config.repair`) |
-| `VILLAGER` | `id` | `name, birth_tick, death_tick?, sex, job_id?, home_id?, workplace_id?, x, y, health, origin, generation, renown` | `origin`: founder (người đắm tàu) / native (sinh ra ở đây). `renown` tích từ dọn vùng / đẩy lui đột kích |
+| `VILLAGER` | `id` | `name, birth_tick, death_tick?, sex, job_id?, home_id?, workplace_id?, x, y, health, origin, generation, renown, move_progress?` | `move_progress`: số tick đã đi dồn cho ô kế tiếp (chi phí di chuyển). `origin`: founder (người đắm tàu) / native (sinh ra ở đây). `renown` tích từ dọn vùng / đẩy lui đột kích |
 | `FIELD` (lồng trong `BUILDING.field`) | `building_id` | `plan, stage, crop_id?, growth, fertility, work, yield_mult, ripe_amount, harvest_rate, ripe_days, tended_day, last_crop?` | `stage`: fallow → plowed → growing → ripe. `plan`: crop id hoặc `auto` (luân canh). `src/sim/farming.ts` |
 | `PROGRESS` | singleton (`GameState.progress`) | `counters{}, unlocked[], research?, research_points{}, knowledge` | Bộ đếm hoạt động (`gathered.res.*`, `harvests`, `harvest.crop.*`, `made.tool`, `made.<xưởng>`). `src/sim/tech.ts`, `tech_effects.ts` |
 | `VILLAGER_NEED` | `(villager_id, need_id)` | `value` (0–100) | Mức hài lòng suy ra từ need × weight |

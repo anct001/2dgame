@@ -174,8 +174,19 @@
   streams > 6 tiles from a spring dry to mud, and fill again when the drought ends (no rain in the game yet).
   Irrigation now counts only fresh water. Probe 8 seeds × 180 days: same as the old map (2 deaths on 1 seed
   both before and after). 109 tests.
-  Deviations: rivers are shallow and wadeable so they don't cut the map; codex `move_cost` is ignored (BFS);
+  Deviations: rivers are shallow and wadeable so they don't cut the map;
   drafts used anyway: hill, cliff, cave, spring, oak, pine, copper, climate.
+
+- Codex move cost: terrain `move_cost` from the codex (grass/soil 1, clay 1.2, bedrock 1.3, sand 1.5, mud 2.5,
+  shallow sea/fresh 3; mountain, cliff, deep water impassable). Resource cover has no codex cost and walks like
+  the ground it leaves (driftwood/wreck 1.5 as sand, forest/rock/ore 1 as grass); spring and fish schools 3 (ours,
+  in water). `pathfind.ts` is now Dijkstra (nearest goal = cheapest to reach; reused buffers, no per-call
+  allocation); villagers and marching soldiers bank one tick per tick in `move_progress` and step once it covers
+  the next tile's cost. Diagonal = straight (one step per tile). Measured: waiting on rough ground is only 1–3% of
+  villager time, sim ~35% slower. Probe 32 seeds × 180 days (scripted one-farm strategy): starvation on 6 seeds,
+  2 total wipe-outs (old BFS: 2 seeds, none; new search with all costs 1: 3 seeds, 1 wipe-out). Most of the gap
+  is chaos (any change reshuffles events), but the colony's death spiral (one farm + rats + raids + fever) is
+  real and pre-existing (old code also wipes out seed 7 with a second farm). 115 tests.
 
 ## Next
 
@@ -183,8 +194,9 @@
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
   hunting later; fields stay 3×3 buildings. P1–P4 done; next phase: **P5** (housing tiers, upgrade in place).
 
-- Codex items not applied yet (need new systems — ask the user which first): codex move_cost on paths;
-  moving fish schools; per-tile harvest uses; draft entities
+- Colony death spiral (see move cost probe): a bad run of one-farm harvest loss, rats, raids and fever wipes out
+  ~1 in 16 seeds under the scripted strategy; worth a look (warnings, raid food theft, survivor rescue).
+- Codex items not applied yet (need new systems — ask the user which first): moving fish schools; per-tile harvest uses; draft entities
   (oak/pine, deer/wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Forests never regrow (fine within 120 days).
@@ -196,7 +208,7 @@
 - `codex/data/codex.json` (world codex) is the authority for world content; the game reads it at load.
   Draft codex entries are suggestions; used only when linked in `data/codex_links.json` (reported).
 - Agent docs in English. Sim/render separated; content data-driven; seeded RNG; tick-based time.
-- Pathfinding = BFS recomputed per step (no cached paths) so save/load stays deterministic.
+- Pathfinding = Dijkstra on codex move_cost, recomputed per step (no cached paths) so save/load stays deterministic.
 - Zone clearing is deterministic (no dice): enough soldiers => success; price = idle workers + health.
 - Raids: dice decide _whether_ a raid comes; the outcome is pure stats (defense vs strength).
 - Smith crafts only while armory < soldiers + spare, or for upgrades to the top weapon (no hoarding of spears).

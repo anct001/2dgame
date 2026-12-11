@@ -72,6 +72,9 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   return null;
 }
 
+// Job kinds and task kinds share names, so a task belongs to a job when the names match.
+const fits = (job: JobDef, task: Task) => job.kind === task.kind;
+
 function deplete(s: GameState, i: number): void {
   const t = def(TERRAIN, s.tiles.terrain[i] as string);
   if ((s.tiles.resource[i] ?? 0) > 0.001 || !t.depleted_to) return;
@@ -136,14 +139,24 @@ function work_target(s: GameState, task: Task): [number, number] {
   return tiles[0] ?? [b.x, b.y];
 }
 
+/** The job a villager actually does now: a workplace job without a workplace falls back. */
+export function acting_job(v: Villager): JobDef | null {
+  if (!v.job_id) return null;
+  const job = def(JOBS, v.job_id);
+  return job.workplace && v.workplace_id === null && job.fallback ? def(JOBS, job.fallback) : job;
+}
+
 export function work_system(s: GameState): void {
   const by_villager = new Map(s.tasks.map((t) => [t.villager_id, t]));
   const next: Task[] = [];
   const away = squad_ids(s);
   for (const v of alive(s)) {
     if (away.has(v.id)) continue; // moved by military_system
-    const job = v.job_id ? def(JOBS, v.job_id) : null;
+    const job = acting_job(v);
     let task = by_villager.get(v.id) ?? null;
+    // Farm repaired or lost mid-task: drop the task that belonged to the other job.
+    if (task && job && task.kind !== "rest" && task.kind !== "idle" && !fits(job, task))
+      task = null;
     // A smith mid-forge finishes the piece before resting (materials are already spent).
     const forging = task?.kind === "craft" && task.item_def_id !== null;
     const shift_changed =

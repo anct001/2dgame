@@ -72,6 +72,7 @@ export function validate_content(): string[] {
     if (j.workplace) need(BUILDINGS.has(j.workplace), `${j.id}: unknown workplace`);
     for (const r of Object.keys(j.outputs ?? {})) need(res_ok(r), `${j.id}: output ${r}`);
     for (const n of Object.keys(j.global_bonus ?? {})) need(NEEDS.has(n), `${j.id}: bonus ${n}`);
+    if (j.fallback) need(JOBS.has(j.fallback), `${j.id}: fallback ${j.fallback}`);
   }
   for (const it of ITEMS.values())
     for (const r of Object.keys(it.cost)) need(res_ok(r), `${it.id}: cost uses ${r}`);

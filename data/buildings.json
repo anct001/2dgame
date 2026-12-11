@@ -8,7 +8,7 @@
     "placeable": false,
     "housing": 6,
     "storage": {
-      "res.food": 80,
+      "res.food": 120,
       "res.wood": 60,
       "res.stone": 60,
       "res.herbs": 20,

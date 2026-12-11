@@ -13,7 +13,7 @@ import {
 import { firewood_per_day, fuel_stock, winter_need } from "../sim/systems/firewood";
 import { needs_repair, repair_cost, repair_queue } from "../sim/repairs";
 import { age_years, calendar } from "../sim/time";
-import type { GameState, ResMap } from "../sim/types";
+import type { GameState, ResMap, Villager } from "../sim/types";
 import { BUILDING_COLOR, JOB_COLOR, RESOURCE_COLOR, color_of } from "./palette";
 import type { ViewState } from "./map_view";
 import { bar, dot, esc, n0, n1 } from "./html";
@@ -85,12 +85,23 @@ function population(s: GameState): string {
     <tr><td>Satisfaction</td><td>${bar(avg_satisfaction(s))}</td></tr>${needs.join("")}</table>`;
 }
 
+/** Workers of a workplace job with no room at one (building missing, full or ruined). */
+function no_workplace(pop: Villager[], job_id: string): string {
+  const j = def(JOBS, job_id);
+  if (!j.workplace) return "";
+  const n = pop.filter((v) => v.job_id === job_id && v.workplace_id === null).length;
+  if (!n) return "";
+  const where = def(BUILDINGS, j.workplace).name.toLowerCase();
+  const doing = j.fallback ? `${def(JOBS, j.fallback).name.toLowerCase()}` : "idle";
+  return ` <span class="warn" title="No working ${where} with room: build or repair one">${n} ${doing}</span>`;
+}
+
 function jobs(s: GameState): string {
   const pop = alive(s);
   const idle = pop.filter((v) => v.job_id === null).length;
   const rows = [...JOBS.values()].map((j) => {
     const count = pop.filter((v) => v.job_id === j.id).length;
-    return `<tr><td>${dot(color_of(JOB_COLOR, j.id))}${j.name}</td><td class="num">${count}</td>
+    return `<tr><td>${dot(color_of(JOB_COLOR, j.id))}${j.name}${no_workplace(pop, j.id)}</td><td class="num">${count}</td>
       <td><button data-action="job" data-arg="${j.id}" data-delta="-1">−</button><button data-action="job" data-arg="${j.id}" data-delta="1">+</button></td></tr>`;
   });
   return `<h3>Jobs <span class="muted">(${idle} idle)</span></h3><table>${rows.join("")}</table>`;

@@ -45,6 +45,7 @@
     "name": "Farmer",
     "kind": "produce",
     "workplace": "building.farm",
+    "fallback": "job.forager",
     "outputs": {
       "res.food": 0.35
     }

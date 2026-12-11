@@ -105,11 +105,27 @@
   smith makes ~10 iron tools); carpenter busy only 6–23% of work hours. Steel/coal (tier 3) and armour deferred.
   83 tests.
 
+- Food P4, progress (`src/sim/tech.ts`, `src/sim/tech_effects.ts`, `data/techs.json`, `config.research`):
+  techniques unlock themselves daily from activity counters (Farming: 30 berries gathered → fields; Carpentry:
+  60 wood → Carpentry; Stonework: 60 stone → root cellar + Study hall; Crop rotation: 3 harvests incl. beans →
+  beans +0.05 fertility, pests ×0.5; Skilled crafting: 10 tools → +25% tool durability). Research is bought
+  with knowledge from Scholars at the Study hall (1/work hour × skill) and idle elders ≥55 (0.25/h); one chosen
+  research at a time, unspent knowledge is banked. Research: Irrigation (fields within 2 tiles of water +25%,
+  drought immune), Pottery (all spoilage ×0.7), Improved granary (+100 grain, spoil ×0.1), Steelmaking (needs
+  20 smithy pieces; Charcoal kiln + Charcoal burner 3 wood → 1 coal; steel tools ×1.8, 500 h). `produce` jobs
+  can now consume inputs. Buildings/items carry `unlock_tech`; build menu shows "🔒 <reason>". Knowledge panel:
+  known, learning %, research bar, knowledge/day, research buttons. Save v6 (old saves know Farming, Carpentry,
+  Stonework). Probe 8 seeds × 120 days (carpentry + study hall, scholar taken from the quarrier): 0 starvation,
+  pop 12, first technique day 3–4, first research day 53–85 (gate "before day 60" met on 1/8: study hall waits
+  for wood in the scripted play), year-3 food 241–422 vs 200–303 without research. Taking the scholar from the
+  soldiers instead caused raids to collapse seed 5. Fishing/hunting/domestication/milling/baking/smoking techs
+  wait for P6–P7. 92 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and
-  hunting later; fields stay 3×3 buildings. P1–P3 done; next phase: **P4** (techniques by doing, research + knowledge, study hall).
+  hunting later; fields stay 3×3 buildings. P1–P4 done; next phase: **P5** (housing tiers, upgrade in place).
 
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).
 - Forests never regrow (fine within 120 days).

@@ -147,6 +147,18 @@
   without one. Fish: protein, spoils 1/2 per day (root cellar ×0.25). Gather jobs with `fallback` fall back
   when nothing is left or a `requires_tool` job has no tool. Probe 8 seeds × 180 days: 0 starvation; fishers
   bring in 320–410 fish. Schools don't swim yet (codex: radius 6). 100 tests.
+- Codex item 2, hardness vs tool power: terrain `hardness` from the codex (chop/cut/mine only: forest 3,
+  rock 6, ore vein = weakest listed tool, pickaxe 6; picked things 0), items `tool_power` (Axe 4, Pickaxe 6,
+  Iron pick 9 from the codex; Iron axe 6, Steel axe 8, Steel pick 10 ours), hands `tools.hand_power` 2.
+  Gathering skips tiles harder than the villager's power; woodcutter/quarrier/miner fall back to foraging
+  without the tool (driftwood needs none). Bootstrapping per codex ("ship scrap makes the first tools"):
+  new Toolmaker job at the wreck camp (1 slot, founder instead of the quarrier) makes Axe (1 wood + 1 debris)
+  and Pickaxe (1 wood + 2 debris), `first_tool` so the wood reserve doesn't block them; falls back to
+  salvaging when nothing is wanted. Flint from the codex recipes is left out (draft item). Fixed: a craftsman
+  switching to the fallback job mid-piece lost the paid materials (regression test). Tools panel says what is
+  missing. Probe 8 seeds × 180 days: axes on day 1; 0 starvation when the granary is built before other
+  projects (stone now waits for a pickaxe, so a granary started together with smithy/study hall came after
+  the wheat and seeds starved). 104 tests.
 
 ## Next
 
@@ -156,7 +168,7 @@
 
 - Codex items not applied yet (need new systems — ask the user which first): elevation/rivers/mountains/caves
   world gen and fresh water (i08 drought dries streams, i15 near fresh water growth ×1.25, irrigation then
-  becomes fresh-water based); hardness vs tool_power gating (hand_power 2: no stone/ore without a pick) — next;
+  becomes fresh-water based);
   moving fish schools; per-tile harvest uses; draft entities
   (oak/pine, deer/wolf/bear, flint, copper/tin/iron/coal, mushrooms, grapes…) and their interactions.
 - Playtest feel; tune numbers in `data/` (winter food, storage caps, survivor arrival rate, military costs).

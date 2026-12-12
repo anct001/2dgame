@@ -20,6 +20,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "codex")
 FILES = ["index.html", "data/codex.json"]
 RECORD = os.path.join(ROOT, "sync.json")
 
+# Windows consoles default to cp1252, which cannot print the status symbols.
+sys.stdout.reconfigure(encoding="utf-8")
+
 
 def sha(path: str) -> str:
     with open(os.path.join(ROOT, path), "rb") as f:

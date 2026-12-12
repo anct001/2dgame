@@ -275,6 +275,17 @@
   lowest stores median 4 → 5 → 6 days, berries gathered 1391 → 1266 with more eaten (801 → 830), spoiled meals
   −12% (39% → 36% of all food). 0 deaths in all three. 144 tests.
 
+- Food probe, fuller player (32 seeds × 180 days): + granary, root cellar, 2nd storehouse, workshop + 1 fisher,
+  study hall researching pottery → smoking → better granary; only 1 soldier while staff is short. vs basic player:
+  famine seeds 12 → 6 (all early, max 15 days), stores at end of winter 1 median 107 → 291 meals and growing
+  (winter 3: 980), spoiled 36% → 29%, 0 deaths in both. Food is no longer the limit once stores exist; berries are
+  still 56% of meals eaten. Pop stayed 8 in both: survivors join only with a free bed and satisfaction ≥ 55, and
+  both probe players built beds only for the current pop — so Village (pop 12) was never tested.
+  Rerun keeping 2 spare beds: pop 8 → median 34 by day 180 (26–46, all from survivors at 20%/day), Village on
+  all 32 seeds (day 14–74, median 28; target 30–60), satisfaction 61–70. Food scales: 3678 meals eaten/seed,
+  spoiled 22%, fish 12% of meals. But winter 1 is the squeeze: 2 seeds (8, 12) hit 0 stores, 3 deaths each on
+  days 63–64 (pop grew faster than the stores). No design target for growth rate — not judged.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;

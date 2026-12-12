@@ -1,8 +1,8 @@
 // Map camera: which part of a big map the canvas shows, at what zoom. Render-side only — the sim
 // never sees it. World pixels are tile * TILE; the camera maps them to canvas pixels.
-export const TILE = 14;
+export const TILE = 16; // matches the pixel-art sprites (src/render/art)
 const MIN_ZOOM = 0.15;
-const MAX_ZOOM = 3;
+const MAX_ZOOM = 4;
 const PAN_KEYS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -48,6 +48,11 @@ export function center_on(cam: Camera, canvas: HTMLCanvasElement, tx: number, ty
   cam.x = (tx + 0.5) * TILE - canvas.width / cam.zoom / 2;
   cam.y = (ty + 0.5) * TILE - canvas.height / cam.zoom / 2;
   clamp(cam, canvas);
+}
+
+/** Zoom so about `tiles` tiles fit across the canvas (the start view shows the whole camp area). */
+export function fit_width(cam: Camera, canvas: HTMLCanvasElement, tiles: number): void {
+  cam.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, canvas.width / (tiles * TILE)));
 }
 
 /** Canvas pixel under a mouse event (the canvas may be scaled by CSS / device pixel ratio). */

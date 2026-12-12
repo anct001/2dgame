@@ -86,7 +86,7 @@ const active = (s: GameState, id: string) =>
   s.buildings.some((b) => b.def_id === id && b.status === "active");
 
 /** Fuller player: granary, root cellar, 2nd storehouse, workshop + fishers, study hall + research, smokehouse. */
-function play_full(s: GameState): void {
+export function play_full(s: GameState): void {
   const pop = alive(s).length;
   const day = calendar(s.world.tick).day;
   const wood = s.stock["res.wood"] ?? 0;

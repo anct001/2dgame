@@ -330,6 +330,17 @@
 - Parallel probe runner: `npm run probe -- scripts/probes/idle.ts --seeds 1-32 --days 240 [--jobs N] [--out f]`
   plays seeds in worker threads (Vite `runnerImport` loads the TS sim); a probe exports `run(seed, {days})`.
   16 idle seeds × 180 days: ~37 s vs ~150 s sequential, same rows (deterministic).
+- Pixel-art graphics (user asked for the look of a cozy pixel-art survival game video: dense mixed forest with
+  autumn colours, chibi people, warm palette). All art is generated in code, our own palette
+  (`src/render/art/`: `pixels` sprite buffers/noise, `ramps` palette, `ground` per-pixel ground painting with
+  warped borders, surf, wet sand, grass blades/tufts, mountain shadows; `trees`, `things`, `cabin` (front-gable
+  3/4 houses), `buildings`, `people`; `atlas` caches canvases and picks a tile's sprite from its position).
+  Render: `ground_layer` caches 16×16-tile chunks (~17 ms each, painted over frames nearest-first, overview shows
+  through meanwhile); `scene_layer` draws tile objects, buildings, villagers (walk frames, facing), monsters row by
+  row; `field_view` furrows + crops by stage; `light_layer` dawn/dusk wash, night with firelight pools. Zoom < 0.6
+  keeps the overview with dots/outlines. TILE 14 → 16, max zoom 4, start view ≈ 60 tiles across (min zoom 0.8).
+  ~240 fps in the pane at the start view. Dev page `scripts/art_preview.html` (seed/days/zoom/dx/dy/hour) plays
+  the fuller probe player and draws the camp. `tests/art.test.ts` (determinism, non-empty sprites, sky).
 
 ## Next
 
@@ -343,6 +354,8 @@
 - Forests never regrow (fine within 120 days).
 - Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.
 - Tooltips / villager list; mobile layout.
+- Art next: seasons (snow/autumn ground), chimney smoke, animated water, wreck camp detail, monster species
+  sprites (wolf pack / boar / troll), hand-drawn PNG pipeline if the user commissions art.
 
 ## Decisions
 
@@ -358,6 +371,9 @@
 - Map 384×240 (user choice). Codex counts per map (mountain `per_map`, groups) are read as per reference map
   (64×40) and scaled by area in code — the codex itself is unchanged (deviation noted; ask before editing it).
 - Smooth movement is render-only interpolation (user choice); the sim tick rate is unchanged.
+- Graphics: cozy pixel art generated in code as placeholders (user choice) — inspired by the reference video's
+  style only, no copied art; hand-drawn PNGs can later replace the generators behind `art/atlas.ts` keys. Start
+  view zoomed out to show the whole camp area (user choice).
 - Emergencies are handled by villagers themselves (user choice): stand-in jobs, not new player orders.
 - Zone clearing is deterministic (no dice): enough soldiers => success; price = idle workers + health.
 - Raids: dice decide _whether_ a raid comes; the outcome is pure stats (defense vs strength).

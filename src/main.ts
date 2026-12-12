@@ -16,7 +16,7 @@ import { deserialize, serialize } from "./sim/save";
 import { new_game, step } from "./sim/sim";
 import type { GameState } from "./sim/types";
 import { draw, type ViewState } from "./render/map_view";
-import { attach_camera, center_on, clamp, new_camera, tile_at } from "./render/camera";
+import { attach_camera, center_on, clamp, fit_width, new_camera, tile_at } from "./render/camera";
 import { before_step } from "./render/motion";
 import { villager_card, villager_near } from "./render/villager_card";
 import { SPEEDS, render_log, render_panel } from "./render/panel";
@@ -80,10 +80,22 @@ function resize(): void {
   clamp(cam, canvas);
 }
 
+/** Tiles across the start view: the camp and the beach and woods around it. */
+const START_VIEW_TILES = 60;
+/** On a narrow screen show fewer tiles rather than drop below the pixel-art detail zoom. */
+const START_MIN_ZOOM = 0.8;
+
 /** Look at the wreck camp (the start, and the first building of every game). */
 function center_on_camp(): void {
   const camp = state.buildings[0];
   if (camp) center_on(cam, canvas, camp.x, camp.y);
+}
+
+/** A fresh view of the camp at the start zoom (new game, load, page open). */
+function start_view(): void {
+  fit_width(cam, canvas, START_VIEW_TILES);
+  cam.zoom = Math.max(cam.zoom, START_MIN_ZOOM);
+  center_on_camp();
 }
 
 function load_or_new(): GameState {
@@ -163,12 +175,12 @@ function handle_action(action: string, arg: string, delta: number): void {
     if (saved) state = deserialize(saved);
     flash(saved ? "Loaded." : "No save found.");
     resize();
-    center_on_camp();
+    start_view();
   } else if (action === "new" && confirm("Start a new game? Unsaved progress is lost.")) {
     state = new_game((Math.random() * 2 ** 32) >>> 0);
     view.selected_villager = view.selected_building = view.selected_zone = null;
     resize();
-    center_on_camp();
+    start_view();
   }
   last_panel = 0;
 }
@@ -227,5 +239,5 @@ window.addEventListener("keydown", (ev) => {
 
 window.addEventListener("resize", resize);
 resize();
-center_on_camp();
+start_view();
 requestAnimationFrame(tick_frame);

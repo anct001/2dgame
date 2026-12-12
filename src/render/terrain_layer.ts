@@ -1,10 +1,9 @@
-// Terrain for a big map. Zone tints (and, zoomed out, the whole terrain) come from cached images at
-// one pixel per tile, scaled up crisp; they are rebuilt when the day, the zones or the selection
-// change. Zoomed in, each visible tile also gets its dot (resource dots shrink as harvested),
-// batched into one path per colour.
-import { CONFIG, TERRAIN, def } from "../sim/content";
+// Map-wide images at one pixel per tile: the overview (terrain colours with zone tints, shown when
+// zoomed out and under ground chunks not painted yet) and the zone tint alone (a soft wash over
+// the detailed view). Rebuilt when the day, the zones or the selection change.
+import { CONFIG } from "../sim/content";
 import type { GameState } from "../sim/types";
-import { TILE, type Camera } from "./camera";
+import { TILE } from "./camera";
 import {
   CLEARING_TINT,
   DANGER_TINT,
@@ -13,8 +12,8 @@ import {
   color_of,
 } from "./palette";
 
-/** Below this zoom the dots are too small to read: show the overview image instead. */
-export const DOT_ZOOM = 0.6;
+/** Below this zoom sprites are too small to read: show the overview image instead. */
+export const DETAIL_ZOOM = 0.6;
 const OVERVIEW_DIM = 0.75;
 
 export interface Visible {
@@ -100,53 +99,25 @@ function rebuild(s: GameState, selected: number | null): void {
   paint(overview_img, over, w, h);
 }
 
-const batches = new Map<string, number[]>();
-
-function draw_dots(ctx: CanvasRenderingContext2D, s: GameState, vis: Visible): void {
-  for (const list of batches.values()) list.length = 0;
-  const w = s.world.width;
-  for (let y = vis.y0; y <= vis.y1; y++)
-    for (let x = vis.x0; x <= vis.x1; x++) {
-      const i = y * w + x;
-      const t = s.tiles.terrain[i] ?? "terrain.grass";
-      const d = def(TERRAIN, t);
-      const full = d.amount ? Math.max(0.25, (s.tiles.resource[i] ?? 0) / d.amount) : 0.6;
-      const col = color_of(TERRAIN_COLOR, t);
-      let list = batches.get(col);
-      if (!list) batches.set(col, (list = []));
-      list.push((x + 0.5) * TILE, (y + 0.5) * TILE, (d.resource ? 3 : 1.6) * full + 0.6);
-    }
-  for (const [col, list] of batches) {
-    if (!list.length) continue;
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    for (let k = 0; k < list.length; k += 3) {
-      const x = list[k] ?? 0;
-      const y = list[k + 1] ?? 0;
-      const r = list[k + 2] ?? 0;
-      ctx.moveTo(x + r, y);
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-    }
-    ctx.fill();
-  }
-}
-
-/** Draws in world pixels: the caller has already applied the camera transform. */
-export function draw_terrain(
-  ctx: CanvasRenderingContext2D,
-  s: GameState,
-  selected: number | null,
-  cam: Camera,
-  vis: Visible,
-): void {
+function refresh(s: GameState, selected: number | null): void {
   const k = cache_key(s, selected);
   if (k !== key || !tint_img || !overview_img) {
     rebuild(s, selected);
     key = k;
   }
-  const { width: w, height: h } = s.world;
+}
+
+/** Overview image over the whole map, in world pixels (camera transform applied). */
+export function draw_overview(ctx: CanvasRenderingContext2D, s: GameState, selected: number | null) {
+  refresh(s, selected);
   ctx.imageSmoothingEnabled = false;
-  const dots = cam.zoom >= DOT_ZOOM;
-  ctx.drawImage(dots ? tint_img! : overview_img!, 0, 0, w * TILE, h * TILE);
-  if (dots) draw_dots(ctx, s, vis);
+  ctx.drawImage(overview_img!, 0, 0, s.world.width * TILE, s.world.height * TILE);
+}
+
+/** Zone tints as a soft wash (smoothed, so no blocky tile edges over the painted ground). */
+export function draw_tint(ctx: CanvasRenderingContext2D, s: GameState, selected: number | null) {
+  refresh(s, selected);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(tint_img!, 0, 0, s.world.width * TILE, s.world.height * TILE);
+  ctx.imageSmoothingEnabled = false;
 }

@@ -1,20 +1,23 @@
-// Canvas renderer: reads GameState, draws dots through the camera. Never mutates the state.
+// Canvas renderer: reads GameState, draws it through the camera. Never mutates the state. Zoomed in:
+// painted ground, sprites sorted by row, time-of-day light. Zoomed out: the overview image with
+// dots and outlines, which stay readable at any size.
 import { BUILDINGS, def } from "../sim/content";
 import { alive, footprint } from "../sim/queries";
-import { is_work_hour } from "../sim/time";
 import { is_tool } from "../sim/systems/tools";
 import { border_contacts } from "../sim/systems/border";
 import type { GameState } from "../sim/types";
 import { TILE, type Camera } from "./camera";
 import { shown_pos } from "./motion";
-import { draw_terrain, type Visible } from "./terrain_layer";
+import { draw_ground } from "./ground_layer";
+import { draw_light } from "./light_layer";
+import { draw_scene } from "./scene_layer";
+import { DETAIL_ZOOM, draw_overview, draw_tint, type Visible } from "./terrain_layer";
 import {
   BORDER_COLOR,
   BUILDING_COLOR,
   HERO_COLOR,
   JOB_COLOR,
   MONSTER_COLOR,
-  NIGHT_TINT,
   color_of,
 } from "./palette";
 
@@ -228,6 +231,38 @@ function visible(s: GameState, cam: Camera, cw: number, ch: number): Visible {
   };
 }
 
+function draw_far(ctx: CanvasRenderingContext2D, s: GameState, view: ViewState, f: Frame): void {
+  draw_overview(ctx, s, view.selected_zone);
+  draw_border(ctx, s, f.px);
+  draw_monsters(ctx, s, f.vis);
+  draw_buildings(ctx, s, view);
+  draw_villagers(ctx, s, view, f);
+}
+
+function draw_near(
+  ctx: CanvasRenderingContext2D,
+  s: GameState,
+  view: ViewState,
+  cam: Camera,
+  f: Frame,
+  ox: number,
+  oy: number,
+): void {
+  draw_overview(ctx, s, view.selected_zone); // shows through until the ground chunks are painted
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  draw_ground(ctx, s, cam, ox, oy);
+  ctx.setTransform(cam.zoom, 0, 0, cam.zoom, ox, oy);
+  draw_scene(ctx, s, cam, {
+    vis: f.vis,
+    alpha: f.alpha,
+    now: performance.now(),
+    selected_villager: view.selected_villager,
+    selected_building: view.selected_building,
+  });
+  draw_tint(ctx, s, view.selected_zone);
+  draw_border(ctx, s, f.px);
+}
+
 export function draw(
   ctx: CanvasRenderingContext2D,
   s: GameState,
@@ -240,16 +275,14 @@ export function draw(
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, cw, ch);
   const f: Frame = { vis: visible(s, cam, cw, ch), px: Math.max(1, 1 / cam.zoom), alpha };
-  ctx.setTransform(cam.zoom, 0, 0, cam.zoom, -cam.x * cam.zoom, -cam.y * cam.zoom);
-  draw_terrain(ctx, s, view.selected_zone, cam, f.vis);
-  draw_border(ctx, s, f.px);
-  draw_monsters(ctx, s, f.vis);
-  draw_buildings(ctx, s, view);
-  draw_villagers(ctx, s, view, f);
+  // Whole screen pixels for the camera offset keep pixel art from shimmering while panning.
+  const ox = Math.round(-cam.x * cam.zoom);
+  const oy = Math.round(-cam.y * cam.zoom);
+  const near = cam.zoom >= DETAIL_ZOOM;
+  ctx.setTransform(cam.zoom, 0, 0, cam.zoom, ox, oy);
+  if (near) draw_near(ctx, s, view, cam, f, ox, oy);
+  else draw_far(ctx, s, view, f);
   draw_preview(ctx, view);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (!is_work_hour(s.world.tick)) {
-    ctx.fillStyle = NIGHT_TINT;
-    ctx.fillRect(0, 0, cw, ch);
-  }
+  draw_light(ctx, s, cam, ox, oy, alpha, near);
 }

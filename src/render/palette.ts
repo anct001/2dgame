@@ -104,7 +104,6 @@ export const BORDER_COLOR = "rgba(255, 90, 90, 0.75)";
 export const DANGER_TINT = "rgba(255, 40, 40, 0.13)";
 export const CLEARING_TINT = "rgba(255, 150, 40, 0.18)";
 export const SELECTED_ZONE_TINT = "rgba(255, 255, 255, 0.07)";
-export const NIGHT_TINT = "rgba(0, 0, 30, 0.35)";
 
 export const color_of = (map: Record<string, string>, id: string | null) =>
   map[id ?? "idle"] ?? "#ffffff";

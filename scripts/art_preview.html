@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>art preview</title><!-- Dev page: npm run dev, open /scripts/art_preview.html?seed=3&days=40&zoom=2&dx=0&dy=0&hour=12 --> 
+<style>body{margin:0;background:#111;color:#ccc;font:12px monospace} canvas{display:block;image-rendering:pixelated}</style></head>
+<body><div id="info">loading…</div><canvas id="near" width="960" height="600"></canvas>
+<script type="module">
+import { new_game, step } from "/src/sim/sim.ts";
+import { play_full } from "/scripts/probes/full.ts";
+import { draw } from "/src/render/map_view.ts";
+import { new_camera, center_on } from "/src/render/camera.ts";
+const q = new URLSearchParams(location.search);
+const seed = Number(q.get("seed") ?? 3), days = Number(q.get("days") ?? 40), zoom = Number(q.get("zoom") ?? 2), hour = Number(q.get("hour") ?? 12);
+const s = new_game(seed);
+for (let d = 0; d < days; d++) { play_full(s); for (let h = 0; h < 24; h++) step(s); }
+while (s.world.tick % 24 !== hour) step(s);
+window.S = s;
+const c = document.getElementById("near");
+c.width = innerWidth; c.height = innerHeight - 20;
+const ctx = c.getContext("2d");
+const cam = new_camera(s.world.width, s.world.height);
+cam.zoom = zoom;
+const camp = s.buildings[0];
+center_on(cam, c, camp.x + Number(q.get("dx") ?? 0), camp.y + Number(q.get("dy") ?? 0));
+const view = { selected_villager: null, selected_building: null, selected_zone: null, build_def: null, hover: null, hover_ok: false };
+document.getElementById("info").textContent = `seed ${seed} day ${days} pop ${s.villagers.filter(v=>v.death_tick===null).length} buildings ${s.buildings.length}`;
+let n = 0;
+function frame() { draw(ctx, s, view, cam, 0); if (++n < 400) requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+</script></body></html>

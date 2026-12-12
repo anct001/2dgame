@@ -2,7 +2,7 @@
  "meta": {
   "schema": "codex/2",
   "name": "Bách khoa vùng đất mới",
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "note": "Mỗi trường có giá trị máy đọc được (số, đúng/sai, mã định danh, danh sách cố định). Câu chữ cho người đọc nằm ở name, desc, note và được trang sinh ra từ giá trị. Khóa duy nhất của thực thể là kind:id; nhóm là cat:id.",
   "enums": {
    "pattern": {
@@ -279,7 +279,7 @@
    [
     "spawn[].per_map",
     "[min, max]",
-    "Số nhóm trên mỗi bản đồ"
+    "Số nhóm trên một bản đồ chuẩn 64×40 ô; bản đồ lớn hơn có thêm nhóm theo diện tích (k = √(diện tích / 2560)): dãy núi nhiều hơn √k lần và dài hơn k lần"
    ],
    [
     "spawn[].zone_danger",

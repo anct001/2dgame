@@ -38,13 +38,17 @@ export function gatherable(
 }
 
 /**
- * The store already holds `stock_target_days` of eating in this job's resource. Not while the stores
- * as a whole are thin (under the famine's `leave_days`): then every bit of food counts, spoiled or not.
+ * The store already holds `stock_target_days` of eating in this job's resource, or the stores as a
+ * whole already feed everyone for `famine.plenty_days`: then fresh picking would only be eaten ahead
+ * of the harvest, which then rots in full barns. Never while the stores are thin (under the famine's
+ * `leave_days`): then every bit of food counts, spoiled or not.
  */
 export function stocked(s: GameState, job: JobDef): boolean {
   const days = job.stock_target_days;
   if (days === undefined || !job.resource || s.world.famine) return false;
-  if (food_days(s) < CONFIG.famine.leave_days) return false;
+  const all = food_days(s);
+  if (all < CONFIG.famine.leave_days) return false;
+  if (all >= CONFIG.famine.plenty_days) return true;
   const meals = days * alive(s).length * meals_per_villager_day();
   return (s.stock[job.resource] ?? 0) * (def(RESOURCES, job.resource).nutrition ?? 1) >= meals;
 }

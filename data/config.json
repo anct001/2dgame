@@ -199,6 +199,7 @@
   "famine": {
     "enter_days": 5,
     "leave_days": 10,
+    "plenty_days": 30,
     "fallback_job": "job.forager",
     "food_jobs": ["job.forager", "job.fisher", "job.hunter", "job.beachcomber"],
     "fish_job": "job.fisher",

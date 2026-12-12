@@ -317,7 +317,12 @@
   0 deaths (was 6 on 2 seeds), 0 famine seeds (was 14), lowest stores median 18 days (was 5), winter-1 end median
   488 meals (was 212, none at 0), Village day 14–41 (median 24), pop median 34. But farming barely pays now:
   vegetables eaten 306/seed (was 1508), turnip harvests 5 (was 8.4), smoked food made 2 (was 9.9); berries
-  (2541) and seaweed (388) carry the diet, spoiled 29% (was 22%). Cause not yet found — next to investigate.
+  (2541) and seaweed (388) carry the diet, spoiled 29% (was 22%).
+  Cause: the big map has more berries; foragers kept 2 days of fresh berries picked all year, the village ate
+  them first (perishables first), so vegetables/grain sat at capacity and new crops rotted in the field.
+  Fix: `famine.plenty_days` (30) — no fresh gathering (stock_target_days jobs) while the stores already feed
+  everyone that long. Rerun: vegetables eaten 306 → 2018/seed, turnip harvests 5 → 9.6, smoked food 2 → 18,
+  spoiled 29% → 17%, 0 deaths, 0 famine seeds, winter-1 end median 369 meals. Idle colony: 16/16 alive at day 180.
 
 ## Next
 

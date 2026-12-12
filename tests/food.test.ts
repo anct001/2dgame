@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CONFIG, JOBS, RESOURCES } from "../src/sim/content";
 import {
+  EDIBLES,
   diet_joy,
   food_daily,
   meals_in_store,
@@ -111,5 +112,17 @@ describe("foraging target", () => {
     expect(stocked(s, job)).toBe(false);
     s.world.famine = false;
     expect(stocked(s, { ...job, stock_target_days: undefined })).toBe(false);
+  });
+
+  it("nobody picks fresh food while the barns already hold plenty (the harvest would rot)", () => {
+    const s = new_game(1);
+    const job = JOBS.get("job.forager")!;
+    const day = alive(s).length * meals_per_villager_day();
+    for (const r of EDIBLES) s.stock[r.id] = 0;
+    s.stock["res.grain"] = ((CONFIG.famine.plenty_days - 1) * day) / 0.8;
+    expect(stocked(s, job)).toBe(false);
+    s.stock["res.grain"] = ((CONFIG.famine.plenty_days + 1) * day) / 0.8;
+    expect(stocked(s, job)).toBe(true);
+    expect(stocked(s, JOBS.get("job.beachcomber")!)).toBe(true);
   });
 });

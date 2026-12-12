@@ -286,6 +286,33 @@
   spoiled 22%, fish 12% of meals. But winter 1 is the squeeze: 2 seeds (8, 12) hit 0 stores, 3 deaths each on
   days 63–64 (pop grew faster than the stores). No design target for growth rate — not judged.
 
+- Big map + story layout (384×240, was 64×40): wreck on a western beach → sand → coastal plain → hills → mountain
+  ranges in the east. Height = `worldgen.base.profile` (piecewise west→east) + wobble/noise/detail scaled by
+  `map_scale` (√(area / reference 64×40)); ranges ×√k in count and ×k in length; lakes capped (`lake.max_tiles`×k);
+  regional rain (`moisture.rain`) so plains are grass with dry patches. Zones ~1 per `map.zone_tiles` on a jittered
+  grid; danger 0 within `map.safe_depth` of the sea (coastal, cleared, never re-infested), then 1→5 with depth.
+  Resource richness grows with depth (`worldgen.richness`: coast 0.35 → deep 1.6; shore habitats always 1).
+  Raids only reach tiles within `map.raid_reach` of a building. Gen ~1–2 s; spawn uses lazy weighted picks.
+- Shore food + ship stores: `terrain.seaweed` / `res.seaweed` (year-round, codex plant:seaweed), `job.beachcomber`
+  (forager's fallback), ≥ `seaweed_near_landing` seaweed tiles near the camp; start stock + 60 `res.preserved`
+  (ship rations), wood 15.
+- Villagers fend for themselves (`src/sim/emergency.ts`, `systems/acting.ts`): gather jobs fall down their
+  fallback chain when nothing is in reach or their stock target is met (woodcutter → forager → beachcomber);
+  stock targets are ignored while stores < famine `leave_days`; famine food = the most meals per hour among
+  `famine.food_jobs` that can work (forage > fish with a rod > seaweed > bare-handed hunting). A waiting site with
+  no builder, or tools wanted with no toolmaker, gets one stand-in (`villager.emergency_job`) from
+  `emergency.stand_in_from`; the player's job resumes when it is over.
+  Idle probe (no orders, 16 seeds × 240 days): before → all died (days 23–56 on the old map, 99–171 on the new
+  one); after → 16/16 alive, 0 deaths, worst seeds spend ~100 days in famine but never starve.
+- Render for the big map: camera (`src/render/camera.ts`: wheel zoom at cursor, drag/arrows/WASD pan, Home/C =
+  camp), only visible tiles drawn, cached 1-px-per-tile overview + zone tints (rebuilt per day/zone change),
+  dots batched per colour; villagers slide between tiles at display rate (`src/render/motion.ts`; sim stays 4
+  ticks/s). ~240 fps in the pane.
+- Pathfinding: A* for fixed targets, bounded Dijkstra (`gather_reach`×3) for nearest resource;
+  `resource_index.ts` lists resource tiles per work pass. Unit tests run on the reference map
+  (`tests/setup_small_map.ts`); `tests/big_map.test.ts` covers the game size (layout, danger gradient, seaweed,
+  idle colony survives two winters). 160 tests.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
@@ -308,7 +335,12 @@
   It loads the project skills from `.claude/skills/` via `.agents/skills.json` (one copy for both agents).
   Its `agentapi new-conversation` (in `~/.gemini/antigravity/bin`) only works while the Antigravity app runs.
 - Agent docs in English. Sim/render separated; content data-driven; seeded RNG; tick-based time.
-- Pathfinding = Dijkstra on codex move_cost, recomputed per step (no cached paths) so save/load stays deterministic.
+- Pathfinding = A* / bounded Dijkstra on codex move_cost, recomputed per step (no cached paths) so save/load stays
+  deterministic.
+- Map 384×240 (user choice). Codex counts per map (mountain `per_map`, groups) are read as per reference map
+  (64×40) and scaled by area in code — the codex itself is unchanged (deviation noted; ask before editing it).
+- Smooth movement is render-only interpolation (user choice); the sim tick rate is unchanged.
+- Emergencies are handled by villagers themselves (user choice): stand-in jobs, not new player orders.
 - Zone clearing is deterministic (no dice): enough soldiers => success; price = idle workers + health.
 - Raids: dice decide _whether_ a raid comes; the outcome is pure stats (defense vs strength).
 - Smith crafts only while armory < soldiers + spare, or for upgrades to the top weapon (no hoarding of spears).

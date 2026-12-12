@@ -15,7 +15,9 @@ import { CONFIG } from "./sim/content";
 import { deserialize, serialize } from "./sim/save";
 import { new_game, step } from "./sim/sim";
 import type { GameState } from "./sim/types";
-import { TILE, draw, tile_at, type ViewState } from "./render/map_view";
+import { draw, type ViewState } from "./render/map_view";
+import { attach_camera, center_on, clamp, new_camera, tile_at } from "./render/camera";
+import { before_step } from "./render/motion";
 import { villager_card, villager_near } from "./render/villager_card";
 import { SPEEDS, render_log, render_panel } from "./render/panel";
 import "./style.css";
@@ -66,9 +68,22 @@ const view: ViewState = {
   hover_ok: false,
 };
 
+const cam = new_camera(state.world.width, state.world.height);
+const cam_ctl = attach_camera(canvas, cam);
+
+/** The canvas fills its CSS box; the camera only shows part of a big map. */
 function resize(): void {
-  canvas.width = state.world.width * TILE;
-  canvas.height = state.world.height * TILE;
+  canvas.width = Math.max(1, canvas.clientWidth);
+  canvas.height = Math.max(1, canvas.clientHeight);
+  cam.map_w = state.world.width;
+  cam.map_h = state.world.height;
+  clamp(cam, canvas);
+}
+
+/** Look at the wreck camp (the start, and the first building of every game). */
+function center_on_camp(): void {
+  const camp = state.buildings[0];
+  if (camp) center_on(cam, canvas, camp.x, camp.y);
 }
 
 function load_or_new(): GameState {
@@ -94,6 +109,7 @@ function tick_frame(now: number): void {
   acc += dt * BASE_TICKS_PER_SEC * speed;
   let n = 0;
   while (acc >= 1 && n < MAX_TICKS_PER_FRAME) {
+    before_step(state);
     step(state);
     acc -= 1;
     n++;
@@ -101,7 +117,7 @@ function tick_frame(now: number): void {
       localStorage.setItem(SAVE_KEY, serialize(state));
   }
   if (n === MAX_TICKS_PER_FRAME) acc = 0;
-  draw(ctx, state, view);
+  draw(ctx, state, view, cam, acc);
   if (now - last_panel > PANEL_REFRESH_MS) {
     panel.innerHTML = render_panel(state, view, speed, message);
     log_el.innerHTML = render_log(state);
@@ -146,10 +162,13 @@ function handle_action(action: string, arg: string, delta: number): void {
     const saved = localStorage.getItem(SAVE_KEY);
     if (saved) state = deserialize(saved);
     flash(saved ? "Loaded." : "No save found.");
+    resize();
+    center_on_camp();
   } else if (action === "new" && confirm("Start a new game? Unsaved progress is lost.")) {
     state = new_game((Math.random() * 2 ** 32) >>> 0);
     view.selected_villager = view.selected_building = view.selected_zone = null;
     resize();
+    center_on_camp();
   }
   last_panel = 0;
 }
@@ -162,9 +181,10 @@ panel.addEventListener("pointerdown", (ev) => {
 });
 
 canvas.addEventListener("mousemove", (ev) => {
-  view.hover = tile_at(canvas, ev);
+  const hover = tile_at(canvas, cam, ev);
+  view.hover = hover;
   mouse = { x: ev.clientX, y: ev.clientY };
-  if (view.build_def) view.hover_ok = check_placement(state, view.build_def, ...view.hover).ok;
+  if (view.build_def) view.hover_ok = check_placement(state, view.build_def, ...hover).ok;
   update_tooltip();
 });
 canvas.addEventListener("mouseleave", () => {
@@ -178,7 +198,8 @@ canvas.addEventListener("contextmenu", (ev) => {
 });
 
 canvas.addEventListener("click", (ev) => {
-  const [x, y] = tile_at(canvas, ev);
+  if (cam_ctl.dragged()) return; // the end of a pan, not a pick
+  const [x, y] = tile_at(canvas, cam, ev);
   if (view.build_def) {
     const r = place_building(state, view.build_def, x, y);
     flash(r.ok ? "" : r.reason);
@@ -196,6 +217,7 @@ canvas.addEventListener("click", (ev) => {
 
 window.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") view.build_def = null;
+  else if (ev.key === "Home" || ev.key === "c") center_on_camp();
   else if (ev.key === " ") {
     ev.preventDefault();
     speed = speed === 0 ? 1 : 0;
@@ -203,5 +225,7 @@ window.addEventListener("keydown", (ev) => {
   last_panel = 0;
 });
 
+window.addEventListener("resize", resize);
 resize();
+center_on_camp();
 requestAnimationFrame(tick_frame);

@@ -32,7 +32,9 @@ main {
 }
 #map {
   display: block;
-  max-width: calc(100vw - 340px);
+  /* The map is bigger than the screen: the canvas fills the space and the camera pans over it. */
+  width: calc(100vw - 350px);
+  height: max(320px, calc(100vh - 236px));
   border: 1px solid var(--line);
   cursor: crosshair;
 }

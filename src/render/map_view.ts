@@ -1,26 +1,24 @@
-// Canvas renderer: reads GameState, draws dots. Never mutates the state.
-import { BUILDINGS, TERRAIN, def } from "../sim/content";
-import { alive, footprint, idx, walkable } from "../sim/queries";
+// Canvas renderer: reads GameState, draws dots through the camera. Never mutates the state.
+import { BUILDINGS, def } from "../sim/content";
+import { alive, footprint } from "../sim/queries";
 import { is_work_hour } from "../sim/time";
 import { is_tool } from "../sim/systems/tools";
-import { is_frontier } from "../sim/systems/military";
 import { border_contacts } from "../sim/systems/border";
 import type { GameState } from "../sim/types";
+import { TILE, type Camera } from "./camera";
+import { shown_pos } from "./motion";
+import { draw_terrain, type Visible } from "./terrain_layer";
 import {
   BORDER_COLOR,
   BUILDING_COLOR,
-  CLEARING_TINT,
-  SELECTED_ZONE_TINT,
-  DANGER_TINT,
   HERO_COLOR,
   JOB_COLOR,
   MONSTER_COLOR,
   NIGHT_TINT,
-  TERRAIN_COLOR,
   color_of,
 } from "./palette";
 
-export const TILE = 14;
+export { TILE };
 
 export interface ViewState {
   selected_villager: number | null;
@@ -31,85 +29,65 @@ export interface ViewState {
   hover_ok: boolean;
 }
 
-function draw_terrain(ctx: CanvasRenderingContext2D, s: GameState, view: ViewState): void {
-  const { width: w, height: h } = s.world;
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const i = idx(s, x, y);
-      const t = s.tiles.terrain[i] ?? "terrain.grass";
-      const d = def(TERRAIN, t);
-      const zone = s.zones[s.tiles.zone[i] ?? 0];
-      if (zone && zone.status !== "cleared") {
-        ctx.fillStyle = zone.status === "clearing" ? CLEARING_TINT : DANGER_TINT;
-        ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
-      }
-      if (zone && zone.id === view.selected_zone) {
-        ctx.fillStyle = SELECTED_ZONE_TINT;
-        ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
-      }
-      // Resource tiles shrink as they are harvested.
-      const full = d.amount ? Math.max(0.25, (s.tiles.resource[i] ?? 0) / d.amount) : 0.6;
-      ctx.fillStyle = color_of(TERRAIN_COLOR, t);
-      ctx.beginPath();
-      ctx.arc(
-        (x + 0.5) * TILE,
-        (y + 0.5) * TILE,
-        (d.resource ? 3 : 1.6) * full + 0.6,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fill();
-    }
+/** Changes only when zones or buildings do; the expensive overlays are rebuilt on change, not per frame. */
+function layout_key(s: GameState): string {
+  let cleared = 0;
+  for (const z of s.zones) if (z.status === "cleared") cleared++;
+  const last = s.buildings[s.buildings.length - 1];
+  return `${s.world.seed}|${cleared}|${s.buildings.length}|${last?.id}|${last?.status}`;
 }
 
-// Frontier status only changes when the sim advances, so recompute once per tick, not per frame.
-let frontier_tick = -1;
-let frontier_state: GameState | null = null;
+// Frontier zones (attackable: touch cleared land), found in one pass over the map.
+let frontier_key = "";
 const frontier = new Set<number>();
 function frontier_zones(s: GameState): Set<number> {
-  if (frontier_tick !== s.world.tick || frontier_state !== s) {
-    frontier.clear();
-    for (const z of s.zones) if (z.status !== "cleared" && is_frontier(s, z.id)) frontier.add(z.id);
-    frontier_tick = s.world.tick;
-    frontier_state = s;
+  const k = layout_key(s);
+  if (k === frontier_key) return frontier;
+  frontier.clear();
+  const { width: w, height: h } = s.world;
+  const zone = s.tiles.zone;
+  const cleared = (j: number) => s.zones[zone[j] ?? -1]?.status === "cleared";
+  for (let i = 0; i < zone.length; i++) {
+    const z = s.zones[zone[i] ?? -1];
+    if (!z || z.status === "cleared" || frontier.has(z.id)) continue;
+    const x = i % w;
+    if ((x > 0 && cleared(i - 1)) || (x < w - 1 && cleared(i + 1))) frontier.add(z.id);
+    else if ((i >= w && cleared(i - w)) || (i < (h - 1) * w && cleared(i + w))) frontier.add(z.id);
   }
+  frontier_key = k;
   return frontier;
 }
 
-// Border edges: [x1, y1, x2, y2] pixel segments, rebuilt once per tick (border changes rarely).
-let edges_tick = -1;
-let edges_state: GameState | null = null;
+// Border edges: [x1, y1, x2, y2] world-pixel segments between watched land and a raiding zone.
+let edges_key = "";
 let edges: number[] = [];
 function border_edges(s: GameState): number[] {
-  if (edges_tick === s.world.tick && edges_state === s) return edges;
+  const k = `${layout_key(s)}|${Math.floor(s.world.tick / 24)}`;
+  if (k === edges_key) return edges;
   const w = s.world.width;
-  const raiding = new Set(border_contacts(s).keys());
+  const zone = s.tiles.zone;
+  const contacts = border_contacts(s);
   const out: number[] = [];
-  for (let i = 0; i < s.tiles.zone.length; i++) {
-    if (s.zones[s.tiles.zone[i] ?? -1]?.status !== "cleared" || !walkable(s, i)) continue;
-    const x = i % w;
-    const y = (i - x) / w;
-    const side = (nx: number, ny: number) =>
-      nx >= 0 &&
-      ny >= 0 &&
-      nx < w &&
-      ny < s.world.height &&
-      raiding.has(s.tiles.zone[ny * w + nx] ?? -1);
-    if (side(x + 1, y)) out.push((x + 1) * TILE, y * TILE, (x + 1) * TILE, (y + 1) * TILE);
-    if (side(x - 1, y)) out.push(x * TILE, y * TILE, x * TILE, (y + 1) * TILE);
-    if (side(x, y + 1)) out.push(x * TILE, (y + 1) * TILE, (x + 1) * TILE, (y + 1) * TILE);
-    if (side(x, y - 1)) out.push(x * TILE, y * TILE, (x + 1) * TILE, y * TILE);
-  }
+  for (const [zid, tiles] of contacts)
+    for (const i of tiles) {
+      const x = i % w;
+      const y = (i - x) / w;
+      const raider = (j: number) => zone[j] === zid;
+      if (x < w - 1 && raider(i + 1))
+        out.push((x + 1) * TILE, y * TILE, (x + 1) * TILE, (y + 1) * TILE);
+      if (x > 0 && raider(i - 1)) out.push(x * TILE, y * TILE, x * TILE, (y + 1) * TILE);
+      if (raider(i + w)) out.push(x * TILE, (y + 1) * TILE, (x + 1) * TILE, (y + 1) * TILE);
+      if (raider(i - w)) out.push(x * TILE, y * TILE, (x + 1) * TILE, y * TILE);
+    }
   edges = out;
-  edges_tick = s.world.tick;
-  edges_state = s;
+  edges_key = k;
   return edges;
 }
 
-function draw_border(ctx: CanvasRenderingContext2D, s: GameState): void {
+function draw_border(ctx: CanvasRenderingContext2D, s: GameState, px: number): void {
   const e = border_edges(s);
   ctx.strokeStyle = BORDER_COLOR;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.5 * px;
   ctx.beginPath();
   for (let k = 0; k < e.length; k += 4) {
     ctx.moveTo(e[k] ?? 0, e[k + 1] ?? 0);
@@ -118,12 +96,12 @@ function draw_border(ctx: CanvasRenderingContext2D, s: GameState): void {
   ctx.stroke();
 }
 
-function draw_monsters(ctx: CanvasRenderingContext2D, s: GameState): void {
+function draw_monsters(ctx: CanvasRenderingContext2D, s: GameState, vis: Visible): void {
   const attackable = frontier_zones(s);
   ctx.font = "9px monospace";
   ctx.textAlign = "center";
   for (const z of s.zones) {
-    if (z.status === "cleared" || !z.monster_def_id) continue;
+    if (z.status === "cleared" || !z.monster_def_id || !on_screen(vis, z.cx, z.cy)) continue;
     const px = (z.cx + 0.5) * TILE;
     const py = (z.cy + 0.5) * TILE;
     ctx.fillStyle = MONSTER_COLOR;
@@ -181,16 +159,34 @@ function jitter(id: number): [number, number] {
   return [Math.cos(a) * 3, Math.sin(a) * 3];
 }
 
-function draw_villagers(ctx: CanvasRenderingContext2D, s: GameState, view: ViewState): void {
+interface Frame {
+  vis: Visible;
+  /** World pixels per screen pixel, at least 1: keeps marks readable when zoomed out. */
+  px: number;
+  /** How far through the current tick we are (0–1), for sliding villagers between tiles. */
+  alpha: number;
+}
+
+const on_screen = (vis: Visible, x: number, y: number, pad = 1): boolean =>
+  x >= vis.x0 - pad && x <= vis.x1 + pad && y >= vis.y0 - pad && y <= vis.y1 + pad;
+
+function draw_villagers(
+  ctx: CanvasRenderingContext2D,
+  s: GameState,
+  view: ViewState,
+  f: Frame,
+): void {
   const heroes = new Set(s.heroes.map((h) => h.villager_id));
   const armed = new Set(s.items.filter((it) => !is_tool(it)).map((it) => it.owner_villager_id));
   for (const v of alive(s)) {
+    if (!on_screen(f.vis, v.x, v.y)) continue;
     const [jx, jy] = jitter(v.id);
-    const px = (v.x + 0.5) * TILE + jx;
-    const py = (v.y + 0.5) * TILE + jy;
-    ctx.fillStyle = color_of(JOB_COLOR, v.job_id);
+    const [sx, sy] = shown_pos(s, v, f.alpha);
+    const px = (sx + 0.5) * TILE + jx;
+    const py = (sy + 0.5) * TILE + jy;
+    ctx.fillStyle = color_of(JOB_COLOR, v.emergency_job ?? v.job_id);
     ctx.beginPath();
-    ctx.arc(px, py, 3, 0, Math.PI * 2);
+    ctx.arc(px, py, 3 * Math.min(f.px, 3), 0, Math.PI * 2);
     ctx.fill();
     if (heroes.has(v.id)) {
       ctx.strokeStyle = HERO_COLOR;
@@ -221,26 +217,39 @@ function draw_preview(ctx: CanvasRenderingContext2D, view: ViewState): void {
     ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
 }
 
-export function draw(ctx: CanvasRenderingContext2D, s: GameState, view: ViewState): void {
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  draw_terrain(ctx, s, view);
-  draw_border(ctx, s);
-  draw_monsters(ctx, s);
-  draw_buildings(ctx, s, view);
-  draw_villagers(ctx, s, view);
-  if (!is_work_hour(s.world.tick)) {
-    ctx.fillStyle = NIGHT_TINT;
-    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  }
-  draw_preview(ctx, view);
+/** The tile range the camera shows, clamped to the map. */
+function visible(s: GameState, cam: Camera, cw: number, ch: number): Visible {
+  const { width: w, height: h } = s.world;
+  return {
+    x0: Math.max(0, Math.floor(cam.x / TILE)),
+    y0: Math.max(0, Math.floor(cam.y / TILE)),
+    x1: Math.min(w - 1, Math.floor((cam.x + cw / cam.zoom) / TILE)),
+    y1: Math.min(h - 1, Math.floor((cam.y + ch / cam.zoom) / TILE)),
+  };
 }
 
-export function tile_at(canvas: HTMLCanvasElement, ev: MouseEvent): [number, number] {
-  const r = canvas.getBoundingClientRect();
-  const sx = canvas.width / r.width;
-  return [
-    Math.floor(((ev.clientX - r.left) * sx) / TILE),
-    Math.floor(((ev.clientY - r.top) * sx) / TILE),
-  ];
+export function draw(
+  ctx: CanvasRenderingContext2D,
+  s: GameState,
+  view: ViewState,
+  cam: Camera,
+  alpha: number,
+): void {
+  const { width: cw, height: ch } = ctx.canvas;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, cw, ch);
+  const f: Frame = { vis: visible(s, cam, cw, ch), px: Math.max(1, 1 / cam.zoom), alpha };
+  ctx.setTransform(cam.zoom, 0, 0, cam.zoom, -cam.x * cam.zoom, -cam.y * cam.zoom);
+  draw_terrain(ctx, s, view.selected_zone, cam, f.vis);
+  draw_border(ctx, s, f.px);
+  draw_monsters(ctx, s, f.vis);
+  draw_buildings(ctx, s, view);
+  draw_villagers(ctx, s, view, f);
+  draw_preview(ctx, view);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (!is_work_hour(s.world.tick)) {
+    ctx.fillStyle = NIGHT_TINT;
+    ctx.fillRect(0, 0, cw, ch);
+  }
 }

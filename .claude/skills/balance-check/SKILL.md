@@ -48,7 +48,7 @@ the "expected" values. No target for the domain → Outliers section is NOT ASSE
   meet them.
 - **Measure, don't guess, when it matters:** the sim is headless and seeded. A throwaway probe
   (scratch Vitest file or script calling `src/sim` for N days over several seeds) beats reasoning.
-  Keep probes in the scratchpad; don't commit them unless asked.
+  Keep probes in a scratch folder outside the repo; don't commit them unless asked.
 
 ## 5. Report
 

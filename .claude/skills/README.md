@@ -16,3 +16,4 @@ procedure and point at this repo instead (`data/`, `codex/`, `docs/`, `src/sim/`
 | `/reverse-document <design\|architecture> <path>` | Doc for code that has none |
 
 Reports are written only after asking, and filenames follow the repo's `snake_case` rule.
+Antigravity loads the same folder through `.agents/skills.json`, so keep the skills tool-neutral.

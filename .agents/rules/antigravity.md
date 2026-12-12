@@ -10,6 +10,14 @@ Claude Code runs hooks that format, lint and verify. Antigravity does not, so:
 - Before saying a task is done, run `scripts/check.sh` (or `/check`) and report its output honestly.
 - Never read `node_modules/`, `dist/`, `assets/**` binaries or `package-lock.json`.
 
+## Shared skills
+
+`.agents/skills.json` loads the project skills from `.claude/skills/` (one copy for both agents):
+`balance-check`, `playtest-report`, `scope-check`, `quick-design`, `bug-report`, `perf-profile`,
+`reverse-document`. Edit them there, never a copy. Good fits for you: `playtest-report` and
+`bug-report` after `/playtest`, `scope-check`, `reverse-document`. `balance-check` may read and
+report; a fix that needs the multi-seed probe goes to Claude Code via `/handoff`.
+
 ## Codex (`codex/`) is read-only for you
 
 `codex/` mirrors the world codex artifact byte for byte, and syncing it needs the artifact tools that only

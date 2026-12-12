@@ -58,7 +58,7 @@ out of the repo unless asked.
 
 Ask before writing to `docs/reports/perf_[scope]_[YYYY-MM-DD].md`; keep NOT ASSESSED sections in
 the file. For M/L items ask: fix now / reduce scope (`/scope-check`) / defer / architecture
-decision (`engineering:architecture`).
+decision record.
 
 Rules: never optimise without measuring; every recommendation carries an estimated impact; keep the
 sim deterministic (same seed → same result) through any optimisation, and re-run `scripts/check.sh`.

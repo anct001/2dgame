@@ -278,6 +278,8 @@
   Draft codex entries are suggestions; used only when linked in `data/codex_links.json` (reported).
 - Antigravity (user's machine) shares the repo: `.agents/rules/antigravity.md` + workflows `/check`, `/playtest`,
   `/handoff`; it treats `codex/` as read-only and hands simulation/balance/codex work to Claude Code via STATE.md.
+  It loads the project skills from `.claude/skills/` via `.agents/skills.json` (one copy for both agents).
+  Its `agentapi new-conversation` (in `~/.gemini/antigravity/bin`) only works while the Antigravity app runs.
 - Agent docs in English. Sim/render separated; content data-driven; seeded RNG; tick-based time.
 - Pathfinding = Dijkstra on codex move_cost, recomputed per step (no cached paths) so save/load stays deterministic.
 - Zone clearing is deterministic (no dice): enough soldiers => success; price = idle workers + health.

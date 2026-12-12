@@ -95,7 +95,8 @@ export function choose_crop(
   };
   if (f.plan !== "auto") return ok(f.plan) ? f.plan : null;
   const in_season = FM.auto_order.filter(ok);
-  const fits = (id: string) => !room || def(CROPS, id).yield * f.fertility <= room(def(CROPS, id).output);
+  const fits = (id: string) =>
+    !room || def(CROPS, id).yield * f.fertility <= room(def(CROPS, id).output);
   const fitting = in_season.filter(fits);
   const options = fitting.length ? fitting : in_season;
   if (rush && options.length) {

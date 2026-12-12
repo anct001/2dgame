@@ -269,10 +269,13 @@
   that the room can take (`most_meals_per_day`; barley often beats wheat: same kept grain, 4 days sooner). Then:
   0 deaths, no seed ends winter 1 at 0 food, meals eaten +5%. Crops still rot in that case — by design. 143 tests.
 
-## Next
+- Foraging target (`job_def.stock_target_days`, forager 2): foragers (and everyone foraging as a fallback) stop
+  picking once berries cover 2 days of the village's eating; ignored in a famine. Berries left on the bushes
+  last into the seasons without regrowth. Probe 32 seeds × 180 days, off → 4 → 2 days: famine seeds 17 → 13 → 12,
+  lowest stores median 4 → 5 → 6 days, berries gathered 1391 → 1266 with more eaten (801 → 830), spoiled meals
+  −12% (39% → 36% of all food). 0 deaths in all three. 144 tests.
 
-- Food spoilage: 39% of all food spoils, 44% of berries (foragers gather far past what is eaten; berries spoil
-  33%/day). Candidate: foragers stop when berries cover ~3 days of eating. Measure with the food probe first.
+## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and

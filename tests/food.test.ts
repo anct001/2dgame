@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { CONFIG, RESOURCES } from "../src/sim/content";
+import { CONFIG, JOBS, RESOURCES } from "../src/sim/content";
 import {
   diet_joy,
   food_daily,
   meals_in_store,
+  meals_per_villager_day,
   spoil_rate,
   take_meals,
   unprotected,
 } from "../src/sim/food";
 import { deserialize, serialize } from "../src/sim/save";
+import { alive } from "../src/sim/queries";
 import { new_game } from "../src/sim/sim";
+import { stocked } from "../src/sim/systems/work";
 import type { GameState } from "../src/sim/types";
 
 const GRAIN = RESOURCES.get("res.grain")!;
@@ -90,5 +93,21 @@ describe("save v4", () => {
     expect(back.stock["res.berries"]).toBe(33);
     expect(back.stock["res.food"]).toBeUndefined();
     expect(back.world.monotony_days).toBe(0);
+  });
+});
+
+describe("foraging target", () => {
+  it("foragers stop once berries cover the target days of eating, but never in a famine", () => {
+    const s = new_game(1);
+    const job = { ...JOBS.get("job.forager")!, stock_target_days: 2 };
+    const two_days = 2 * alive(s).length * meals_per_villager_day();
+    s.stock["res.berries"] = two_days - 1;
+    expect(stocked(s, job)).toBe(false);
+    s.stock["res.berries"] = two_days;
+    expect(stocked(s, job)).toBe(true);
+    s.world.famine = true;
+    expect(stocked(s, job)).toBe(false);
+    s.world.famine = false;
+    expect(stocked(s, { ...job, stock_target_days: undefined })).toBe(false);
   });
 });

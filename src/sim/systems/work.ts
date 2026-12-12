@@ -19,6 +19,7 @@ import { has_tool_for, tool_of, use_tool } from "./tools";
 import { count } from "../tech_effects";
 import { squad_ids } from "./military";
 import { famine_seeker } from "../famine";
+import { meals_per_villager_day } from "../food";
 import { advance_upgrade } from "../housing_tiers";
 import { herd_has_work, herd_target, herd_work } from "../livestock";
 import { produce_block, produce_hour } from "./produce";
@@ -63,6 +64,14 @@ function gatherable(s: GameState, i: number, res: string | undefined, power: num
   );
 }
 
+/** The store already holds `stock_target_days` of eating in this job's resource (not in a famine). */
+export function stocked(s: GameState, job: JobDef): boolean {
+  const days = job.stock_target_days;
+  if (days === undefined || !job.resource || s.world.famine) return false;
+  const meals = days * alive(s).length * meals_per_villager_day();
+  return (s.stock[job.resource] ?? 0) * (def(RESOURCES, job.resource).nutrition ?? 1) >= meals;
+}
+
 function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   if (!is_work_hour(s.world.tick) || !job) {
     const home = s.buildings.find((b) => b.id === v.home_id);
@@ -72,6 +81,7 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   }
   const w = s.world.width;
   if (job.kind === "gather" && job.resource) {
+    if (stocked(s, job)) return null;
     const power = gather_power(s, v);
     const r = search(s, v.x, v.y, (i) => gatherable(s, i, job.resource, power));
     return r ? make_task(v, "gather", r.goal % w, Math.floor(r.goal / w), null) : null;

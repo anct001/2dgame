@@ -89,6 +89,11 @@ export interface JobDef {
   input_any?: ResMap;
   /** Stop once this much output is in store (miller: flour is inedible, so grind only what bakers use). */
   stock_target?: number;
+  /**
+   * Gather jobs: stop once the store holds this many days of the village's eating (berries spoil
+   * fast, so picking past it only rots them and strips the bushes). Ignored in a famine.
+   */
+  stock_target_days?: number;
   outputs?: ResMap;
   /** Job done instead while this job's workplace is missing or full (farmers forage). */
   /** Gather only with a tool of this job equipped (codex: fishing needs a rod or net). */

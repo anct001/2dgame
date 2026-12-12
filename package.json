@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint --quiet .",
     "test": "vitest run --reporter=dot",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "probe": "node scripts/probe.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

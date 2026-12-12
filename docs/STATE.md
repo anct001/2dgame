@@ -323,6 +323,13 @@
   Fix: `famine.plenty_days` (30) — no fresh gathering (stock_target_days jobs) while the stores already feed
   everyone that long. Rerun: vegetables eaten 306 → 2018/seed, turnip harvests 5 → 9.6, smoked food 2 → 18,
   spoiled 29% → 17%, 0 deaths, 0 famine seeds, winter-1 end median 369 meals. Idle colony: 16/16 alive at day 180.
+- Spare-beds probe on the big map (32 seeds × 180 days, fuller player + 2 spare beds): 0 deaths (was 6 on the
+  64×40 map), 0 famine seeds (was 14), pop median 37 (24–52, was 34), Village day 13–41 (median 23, was 28),
+  winter-1 end median 380 meals (none at 0; was 212 with 2 at 0), lowest stores median 18 days (was 5), spoiled
+  16% (was 22%), vegetables 53% of meals eaten.
+- Parallel probe runner: `npm run probe -- scripts/probes/idle.ts --seeds 1-32 --days 240 [--jobs N] [--out f]`
+  plays seeds in worker threads (Vite `runnerImport` loads the TS sim); a probe exports `run(seed, {days})`.
+  16 idle seeds × 180 days: ~37 s vs ~150 s sequential, same rows (deterministic).
 
 ## Next
 

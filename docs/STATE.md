@@ -276,6 +276,8 @@
 
 - `codex/data/codex.json` (world codex) is the authority for world content; the game reads it at load.
   Draft codex entries are suggestions; used only when linked in `data/codex_links.json` (reported).
+- Antigravity (user's machine) shares the repo: `.agents/rules/antigravity.md` + workflows `/check`, `/playtest`,
+  `/handoff`; it treats `codex/` as read-only and hands simulation/balance/codex work to Claude Code via STATE.md.
 - Agent docs in English. Sim/render separated; content data-driven; seeded RNG; tick-based time.
 - Pathfinding = Dijkstra on codex move_cost, recomputed per step (no cached paths) so save/load stays deterministic.
 - Zone clearing is deterministic (no dice): enough soldiers => success; price = idle workers + health.

@@ -77,10 +77,35 @@ export function free_room(s: GameState, res: string, except: Field): number {
   return room;
 }
 
+const FIELD_LABOR_DAYS = Object.values(FM.labor_days).reduce((a, b) => a + b, 0);
+
+/**
+ * When no crop fits the stores: the one that brings in the most meals per field-day, counting
+ * only what the room can take (the rest rots in the field).
+ */
+function most_meals_per_day(
+  ids: string[],
+  f: Field,
+  day: number,
+  room: (res: string) => number,
+): string | null {
+  const score = (id: string) => {
+    const c = def(CROPS, id);
+    const kept = Math.max(0, Math.min(c.yield * f.fertility, room(c.output)));
+    const days = (days_to_ripe(c, day + 2) ?? Infinity) + FIELD_LABOR_DAYS;
+    return (kept * (def(RESOURCES, c.output).nutrition ?? 1)) / days;
+  };
+  return ids.reduce<string | null>(
+    (best, id) => (best && score(best) >= score(id) ? best : id),
+    null,
+  );
+}
+
 /**
  * Crop to sow on this field now (sowing season, and ripe before winter), or null to wait.
  * `room(res)`: storage left for a crop's output; auto fields prefer crops whose expected harvest
- * fits it (a wheat crop bigger than the granary rots in the field), else fall back to any option.
+ * fits it (a wheat crop bigger than the granary rots in the field); when none fits, the crop that
+ * brings in the most meals per field-day.
  */
 export function choose_crop(
   f: Field,
@@ -98,7 +123,8 @@ export function choose_crop(
   const fits = (id: string) =>
     !room || def(CROPS, id).yield * f.fertility <= room(def(CROPS, id).output);
   const fitting = in_season.filter(fits);
-  const options = fitting.length ? fitting : in_season;
+  if (room && !fitting.length) return most_meals_per_day(in_season, f, day, room);
+  const options = fitting;
   if (rush && options.length) {
     const quickest = (id: string) => days_to_ripe(def(CROPS, id), day + 2) ?? Infinity;
     return [...options].sort((a, b) => quickest(a) - quickest(b))[0] ?? null;

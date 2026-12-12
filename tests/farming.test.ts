@@ -59,7 +59,11 @@ describe("crop choice", () => {
     const room = (r: number) => (res: string) => (res === "res.grain" ? r : 1000);
     expect(choose_crop(f, 0, false, room(1000))).toBe("crop.wheat");
     expect(choose_crop(f, 0, false, room(300))).toBe("crop.turnip"); // wheat ~450 grain
-    expect(choose_crop(f, 0, false, () => 0)).toBe("crop.wheat"); // nothing fits: usual choice
+    // Nothing fits: the most meals per field-day that the room can take.
+    const rooms = (grain: number, veg: number) => (res: string) =>
+      res === "res.grain" ? grain : res === "res.vegetables" ? veg : 0;
+    expect(choose_crop(f, 0, false, rooms(200, 130))).toBe("crop.turnip");
+    expect(choose_crop(f, 0, false, rooms(200, 20))).toBe("crop.barley"); // same 200 grain, sooner
     f.plan = "crop.wheat";
     expect(choose_crop(f, 0, false, room(0))).toBe("crop.wheat");
   });

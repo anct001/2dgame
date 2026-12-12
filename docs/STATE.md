@@ -313,6 +313,12 @@
   (`tests/setup_small_map.ts`); `tests/big_map.test.ts` covers the game size (layout, danger gradient, seaweed,
   idle colony survives two winters). 160 tests.
 
+- Fuller-player probe on the 384×240 map (16 seeds × 180 days, 2 spare beds; same script as the 64×40 run):
+  0 deaths (was 6 on 2 seeds), 0 famine seeds (was 14), lowest stores median 18 days (was 5), winter-1 end median
+  488 meals (was 212, none at 0), Village day 14–41 (median 24), pop median 34. But farming barely pays now:
+  vegetables eaten 306/seed (was 1508), turnip harvests 5 (was 8.4), smoked food made 2 (was 9.9); berries
+  (2541) and seaweed (388) carry the diet, spoiled 29% (was 22%). Cause not yet found — next to investigate.
+
 ## Next
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;

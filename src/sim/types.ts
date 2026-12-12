@@ -244,6 +244,8 @@ export interface Zone {
   squad: number[];
   cx: number;
   cy: number;
+  /** Coastal plain near the landing: never had monsters and never gets them back. */
+  coastal?: boolean;
 }
 
 export type BuildingStatus = "planned" | "constructing" | "active" | "damaged" | "ruined";
@@ -323,6 +325,8 @@ export interface Villager {
   death_tick: number | null;
   sex: "f" | "m";
   job_id: string | null;
+  /** Stand-in job taken up in an emergency (emergency.ts); the player's `job_id` resumes after. */
+  emergency_job?: string;
   home_id: number | null;
   workplace_id: number | null;
   x: number;

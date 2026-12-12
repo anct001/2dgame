@@ -2,6 +2,7 @@
 import { BUILDINGS, JOBS, def } from "../content";
 import { alive, is_working_building } from "../queries";
 import type { Building, GameState } from "../types";
+import { assigned_job } from "./acting";
 
 function occupancy(s: GameState, key: "home_id" | "workplace_id"): Map<number, number> {
   const m = new Map<number, number>();
@@ -35,7 +36,8 @@ export function housing_system(s: GameState): void {
       }
     }
 
-    const job = v.job_id ? def(JOBS, v.job_id) : null;
+    const id = assigned_job(v);
+    const job = id ? def(JOBS, id) : null;
     const wp = valid(s, v.workplace_id);
     if (!job?.workplace || (wp && wp.def_id !== job.workplace)) {
       if (v.workplace_id !== null) jobs.set(v.workplace_id, (jobs.get(v.workplace_id) ?? 1) - 1);

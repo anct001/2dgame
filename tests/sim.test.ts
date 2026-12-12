@@ -6,16 +6,13 @@ import { alive, capacity, idx } from "../src/sim/queries";
 import { next_float } from "../src/sim/rng";
 import { deserialize, serialize } from "../src/sim/save";
 import { new_game, run, step } from "../src/sim/sim";
-import type { GameState } from "../src/sim/types";
+import { nearest_spot } from "./place_near";
 
 const DAY = CONFIG.time.ticks_per_day;
 
 /** First free buildable spot in the start zone for a building of `size`. */
-function find_spot(s: GameState, def_id: string): [number, number] {
-  for (let y = 0; y < s.world.height; y++)
-    for (let x = 0; x < s.world.width; x++) if (check_placement(s, def_id, x, y).ok) return [x, y];
-  throw new Error(`no spot for ${def_id}`);
-}
+// Nearest to the camp: builders walk there, and the far corners of a big map are days away.
+const find_spot = nearest_spot;
 
 describe("content", () => {
   it("has no broken cross-references", () => {

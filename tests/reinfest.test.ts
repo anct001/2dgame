@@ -12,10 +12,10 @@ import type { GameState, Zone } from "../src/sim/types";
 const DAY = CONFIG.time.ticks_per_day;
 const R = CONFIG.reinfest;
 
-/** Zone 1, cleared at tick 0, with the clock past the grace period. */
+/** The first monster zone, cleared at tick 0, with the clock past the grace period. */
 function quiet_zone(s: GameState): Zone {
-  const z = s.zones[1];
-  if (!z) throw new Error("no zone 1");
+  const z = s.zones.find((x) => !x.coastal);
+  if (!z) throw new Error("no monster zone");
   [z.status, z.cleared_tick] = ["cleared", 0];
   s.world.tick = (R.grace_days + 1) * DAY;
   return z;
@@ -62,5 +62,19 @@ describe("reinfestation", () => {
     const home = s.zones[0];
     if (!home) throw new Error();
     expect(can_reinfest(s, home, new Set())).toBe(false);
+  });
+});
+
+describe("coastal plain", () => {
+  it("is monster-free from the start and never re-infested", () => {
+    const s = new_game(111);
+    const coast = s.zones.filter((z) => z.coastal);
+    expect(coast.length).toBeGreaterThan(0);
+    for (const z of coast) {
+      expect(z.danger).toBe(0);
+      expect(z.status).toBe("cleared");
+    }
+    s.world.tick = (R.grace_days + 1) * DAY;
+    for (const z of coast) expect(can_reinfest(s, z, settled_zones(s))).toBe(false);
   });
 });

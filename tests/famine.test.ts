@@ -17,6 +17,13 @@ function stores(s: GameState, days: number): void {
   s.stock["res.berries"] = days * meals_per_villager_day() * alive(s).length;
 }
 
+/** Pick every berry bush bare, so foraging (the most meals per hour) can't work. */
+function strip_berries(s: GameState): void {
+  s.tiles.terrain.forEach((t, i) => {
+    if (TERRAIN.get(t)?.resource === "res.berries") s.tiles.resource[i] = 0;
+  });
+}
+
 describe("famine instinct", () => {
   it("starts below enter_days and ends only at leave_days (no daily flip-flop)", () => {
     const s = new_game(3);
@@ -44,7 +51,7 @@ describe("famine instinct", () => {
     // Woodcutters act as they would anyway (winter needs firewood), even if that is foraging without an axe.
     const woodcutter_normally = acting_job(c!, s)?.id;
     s.world.famine = true;
-    expect(acting_job(a!, s)?.id).toBe(CONFIG.famine.hunt_job); // game nearby, no rod
+    expect(acting_job(a!, s)?.id).toBe("job.forager"); // berries nearby: the most meals per hour
     expect(acting_job(b!, s)?.id).toBe("job.soldier");
     expect(acting_job(c!, s)?.id).toBe(woodcutter_normally);
     s.world.famine = false;
@@ -66,7 +73,14 @@ describe("famine instinct", () => {
 
 function give(s: GameState, def_id: string, owner: number | null = null): void {
   const durability = 240;
-  s.items.push({ id: s.world.next_id++, def_id, quality: 1, owner_villager_id: owner, made_tick: 0, durability });
+  s.items.push({
+    id: s.world.next_id++,
+    def_id,
+    quality: 1,
+    owner_villager_id: owner,
+    made_tick: 0,
+    durability,
+  });
 }
 
 describe("famine fishing", () => {
@@ -75,6 +89,7 @@ describe("famine fishing", () => {
     const [a] = alive(s);
     for (const v of alive(s)) v.job_id = null;
     a!.job_id = "job.scholar";
+    strip_berries(s);
     give(s, "item.fishing_rod");
     s.world.famine = true;
     tools_system(s);
@@ -86,22 +101,23 @@ describe("famine fishing", () => {
     expect(acting_job(a!, s)?.id).not.toBe(CONFIG.famine.fish_job);
   });
 
-  it("a real fisher gets the only rod first; a miner keeps the pick and hunts", () => {
+  it("a real fisher gets the only rod first; the rest comb the shore (seaweed beats bare-handed hunting)", () => {
     const s = new_game(3);
     const [a, b, c] = alive(s);
     for (const v of alive(s)) v.job_id = null;
     a!.job_id = "job.builder";
     b!.job_id = "job.fisher";
     c!.job_id = "job.miner";
+    strip_berries(s);
     give(s, "item.fishing_rod");
     give(s, "item.stone_pick", c!.id);
     s.world.famine = true;
     tools_system(s);
     expect(tool_of(s, b!.id)?.def_id).toBe("item.fishing_rod");
     expect(tool_of(s, a!.id)).toBeUndefined();
-    expect(acting_job(a!, s)?.id).toBe(CONFIG.famine.hunt_job); // game nearby, no rod
+    expect(acting_job(a!, s)?.id).toBe("job.beachcomber"); // no rod: seaweed beats hunting
     expect(tool_of(s, c!.id)?.def_id).toBe("item.stone_pick");
-    expect(acting_job(c!, s)?.id).toBe(CONFIG.famine.hunt_job);
+    expect(acting_job(c!, s)?.id).toBe("job.beachcomber");
   });
 });
 
@@ -118,4 +134,3 @@ describe("hunting", () => {
     expect(acting_job(a!, s)?.id).toBe(CONFIG.famine.fallback_job);
   });
 });
-

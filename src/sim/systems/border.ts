@@ -17,13 +17,30 @@ const B = CONFIG.border;
 const can_raid = (z: Zone | undefined): z is Zone =>
   !!z && z.status === "discovered" && z.monster_def_id !== null;
 
-/** Monster zone id -> territory tiles (walkable, cleared) that touch it. */
+/**
+ * Tiles within `map.raid_reach` (Chebyshev) of a building: monsters raid what they can see, not empty
+ * cleared land, so a camp on the coast far from the monster zones is left alone.
+ */
+export function watched_tiles(s: GameState): Uint8Array {
+  const { width: w, height: h } = s.world;
+  const r = CONFIG.map.raid_reach;
+  const out = new Uint8Array(w * h);
+  for (const b of s.buildings) {
+    const size = def(BUILDINGS, b.def_id).size;
+    for (let y = Math.max(0, b.y - r); y < Math.min(h, b.y + size + r); y++)
+      out.fill(1, y * w + Math.max(0, b.x - r), y * w + Math.min(w, b.x + size + r));
+  }
+  return out;
+}
+
+/** Monster zone id -> territory tiles (walkable, cleared, near a building) that touch it. */
 export function border_contacts(s: GameState): Map<number, number[]> {
   const { width: w, height: h } = s.world;
   const zone = s.tiles.zone;
   const out = new Map<number, number[]>();
+  const watched = watched_tiles(s);
   for (let i = 0; i < zone.length; i++) {
-    if (s.zones[zone[i] ?? -1]?.status !== "cleared" || !walkable(s, i)) continue;
+    if (!watched[i] || s.zones[zone[i] ?? -1]?.status !== "cleared" || !walkable(s, i)) continue;
     const x = i % w;
     const y = (i - x) / w;
     const neighbors = [

@@ -1,11 +1,20 @@
 {
   "max_attempts": 12,
+  "reference_map": [64, 40],
   "base": {
-    "west": 0.24,
-    "east": 0.7,
+    "profile": [
+      [0, 0.12],
+      [0.06, 0.36],
+      [0.35, 0.47],
+      [0.7, 0.6],
+      [1, 0.72]
+    ],
     "coast_wobble": 0.08,
+    "wobble_cell": 6,
     "noise": 0.1,
-    "noise_cell": 7
+    "noise_cell": 7,
+    "detail": 0.04,
+    "detail_cell": 5
   },
   "ridge": {
     "length": [12, 26],
@@ -16,6 +25,7 @@
   "smooth_passes": 2,
   "lake": {
     "min_tiles": 3,
+    "max_tiles": 60,
     "min_depth": 0.02,
     "deep_depth": 0.05
   },
@@ -29,7 +39,9 @@
     "sea": 0.2,
     "sea_reach": 4,
     "height": 0.4,
-    "noise": 0.15
+    "noise": 0.15,
+    "rain": 0.3,
+    "rain_cell": 9
   },
   "coverage": {
     "common": 0.35,
@@ -42,5 +54,11 @@
   "caves_per_range": 5,
   "cave_spacing": 4,
   "landing_reach": 20,
-  "min_reachable_land": 0.85
+  "min_reachable_land": 0.85,
+  "richness": {
+    "coast": 0.35,
+    "deep": 1.6,
+    "shore_on": ["sand", "sea_shallow", "fresh_shallow"]
+  },
+  "seaweed_near_landing": 24
 }

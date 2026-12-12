@@ -8,6 +8,14 @@
     "food_group": "fruit"
   },
   {
+    "id": "res.seaweed",
+    "name": "Seaweed",
+    "edible": true,
+    "nutrition": 0.5,
+    "spoil_per_day": 0.5,
+    "food_group": "vegetable"
+  },
+  {
     "id": "res.grain",
     "name": "Grain",
     "edible": true,

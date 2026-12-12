@@ -10,6 +10,7 @@
     "job_slots": { "job.toolmaker": 1 },
     "storage": {
       "res.berries": 60,
+      "res.seaweed": 60,
       "res.grain": 150,
       "res.vegetables": 100,
       "res.legumes": 60,
@@ -19,7 +20,8 @@
       "res.stone": 60,
       "res.herbs": 20,
       "res.wreck_debris": 100,
-      "res.ore": 30
+      "res.ore": 30,
+      "res.preserved": 60
     },
     "resident_bonus": {
       "need.shelter": 60
@@ -76,6 +78,7 @@
     "build_days": 2,
     "storage": {
       "res.berries": 80,
+      "res.seaweed": 60,
       "res.grain": 180,
       "res.vegetables": 120,
       "res.legumes": 80,
@@ -119,12 +122,14 @@
     "unlock_tech": "tech.stonework",
     "storage": {
       "res.berries": 150,
+      "res.seaweed": 80,
       "res.vegetables": 150,
       "res.fish": 60,
       "res.meat": 60
     },
     "spoil_mult": {
       "res.berries": 0.25,
+      "res.seaweed": 0.25,
       "res.vegetables": 0.25,
       "res.fish": 0.25,
       "res.meat": 0.25

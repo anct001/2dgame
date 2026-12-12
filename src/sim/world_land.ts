@@ -1,7 +1,16 @@
 // World generation steps 3–4 (codex "Độ ẩm", "Loại địa hình"): moisture from water distance and height,
 // then the base terrain by elevation band, moisture and position (gentle shore → sand, steep → cliff).
 import { entity } from "./codex";
-import { BANDS, PEAK, WG, band_of, neighbours, value_noise, type Grid } from "./world_height";
+import {
+  BANDS,
+  PEAK,
+  WG,
+  band_of,
+  map_scale,
+  neighbours,
+  value_noise,
+  type Grid,
+} from "./world_height";
 import { FRESH, SEA } from "./world_water";
 import type { World } from "./types";
 
@@ -33,6 +42,9 @@ function moisture(world: World, g: Grid): void {
   const fresh = dist_to(g, (i) => FRESH.has(g.terrain[i] ?? ""));
   const sea = dist_to(g, (i) => SEA.has(g.terrain[i] ?? ""));
   const noise = value_noise(world, g.w, g.h, 5);
+  // Regional rain: wide wetter and drier stretches, so a big plain is mostly grass with dry patches
+  // instead of drying out everywhere beyond a stream's few tiles.
+  const rain = value_noise(world, g.w, g.h, M.rain_cell * map_scale(g.w, g.h));
   const low_top = BANDS.low?.[1] ?? 0.55;
   for (let i = 0; i < g.elev.length; i++) {
     const m =
@@ -40,7 +52,8 @@ function moisture(world: World, g: Grid): void {
       M.fresh * Math.exp(-(fresh[i] ?? 99) / M.fresh_reach) +
       M.sea * Math.exp(-(sea[i] ?? 99) / M.sea_reach) -
       M.height * Math.max(0, (g.elev[i] ?? 0) - low_top) +
-      ((noise[i] ?? 0.5) - 0.5) * 2 * M.noise;
+      ((noise[i] ?? 0.5) - 0.5) * 2 * M.noise +
+      (rain[i] ?? 0) * M.rain;
     g.moist[i] = Math.max(0, Math.min(1, m));
   }
 }

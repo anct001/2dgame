@@ -26,6 +26,7 @@ function add_building(s: GameState, def_id: string) {
 describe("food types", () => {
   it("counts meals by nutrition and eats the most perishable food first", () => {
     const s = new_game(121);
+    s.stock["res.preserved"] = 0;
     s.stock["res.berries"] = 10;
     s.stock["res.grain"] = 10;
     expect(meals_in_store(s)).toBeCloseTo(10 * BERRIES.nutrition! + 10 * GRAIN.nutrition!);
@@ -69,6 +70,7 @@ describe("food types", () => {
 describe("diet", () => {
   it("a long stretch of one food group costs joy", () => {
     const s = new_game(125);
+    s.stock["res.preserved"] = 0;
     s.stock["res.berries"] = 50;
     s.stock["res.grain"] = 0;
     for (let d = 0; d < CONFIG.food.monotony_days; d++) food_daily(s);

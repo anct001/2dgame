@@ -6,7 +6,7 @@ import { dist_to } from "./world_land";
 import { FRESH, SEA } from "./world_water";
 
 const CAMP_SIZE = 2;
-const FOOD = new Set(["terrain.bush", "terrain.fish"]);
+const FOOD = new Set(["terrain.bush", "terrain.fish", "terrain.seaweed"]);
 
 function within(g: Grid, cx: number, cy: number, r: number, ok: (t: string) => boolean): number {
   let n = 0;
@@ -48,7 +48,7 @@ export function find_landing(g: Grid): [number, number] {
           ) /
             min) *
           20;
-      score -= Math.abs(y - g.h / 2) * 0.2; // ties go to the middle of the coast
+      score -= (Math.abs(y - g.h / 2) / (g.h / 2)) * 40; // the middle of the coast: room on all sides
       if (score > best_score) [best, best_score] = [[x, y], score];
     }
   return best;

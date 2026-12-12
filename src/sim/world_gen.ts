@@ -1,8 +1,8 @@
 // New-game generation: coastline map, zones, wreck camp, founders.
-import { place_fish, place_wreck } from "./world_coast";
+import { place_fish, place_seaweed, place_wreck } from "./world_coast";
 import { gen_map } from "./world_map";
 import { BUILDINGS, CONFIG, MONSTERS, NAMES, NEEDS, TERRAIN, TRAITS, def } from "./content";
-import { chance, next_int, pick } from "./rng";
+import { chance, next_float, next_int, pick } from "./rng";
 import { footprint, idx, log_event, new_id } from "./queries";
 import { new_progress } from "./tech_effects";
 import { TICKS_PER_YEAR } from "./time";
@@ -10,14 +10,14 @@ import type { GameState, MonsterDef, Villager, Zone } from "./types";
 
 export const SAVE_VERSION = 9;
 
-/** Codex world: copy the generated map in; returns the landing spot for the camp. */
-function gen_terrain(s: GameState): [number, number] {
+/** Codex world: copy the generated map in; returns the landing spot and each tile's distance to the sea. */
+function gen_terrain(s: GameState): { camp: [number, number]; depth: number[] } {
   const { grid, camp } = gen_map(s.world, s.world.width, s.world.height);
   grid.terrain.forEach((t, i) => {
     s.tiles.terrain[i] = t;
     s.tiles.resource[i] = def(TERRAIN, t).amount ?? 0;
   });
-  return camp;
+  return { camp, depth: grid.depth };
 }
 
 /** Monster tier for a danger level: two danger steps per monster, strongest caps the scale. */
@@ -26,41 +26,59 @@ export function monster_for(danger: number): MonsterDef | undefined {
   return monsters[Math.min(monsters.length - 1, Math.floor((danger - 1) / 2))];
 }
 
-function gen_zones(s: GameState, camp_x: number, camp_y: number): void {
+function new_zone(id: number, danger: number, cx: number, cy: number): Zone {
+  const m = danger > 0 ? monster_for(danger) : undefined;
+  return {
+    id,
+    danger,
+    monster_def_id: m?.id ?? null,
+    monster_strength: danger * CONFIG.military.soldiers_per_danger,
+    status: danger > 0 ? "discovered" : "cleared",
+    cleared_tick: danger > 0 ? null : 0,
+    clear_progress: 0,
+    squad: [],
+    cx,
+    cy,
+    ...(danger > 0 ? {} : { coastal: true }),
+  };
+}
+
+/**
+ * Zones on a jittered grid (about `zone_tiles` each). Danger grows with distance from the sea: the
+ * coastal plain (`safe_depth` of the deepest land) is monster-free, the far interior is the worst.
+ */
+function zone_centres(s: GameState, depth: number[]): [number, number][] {
   const { width: w, height: h } = s.world;
-  const { start_zone_radius: r0, zone_count } = CONFIG.map;
-  const zones: Zone[] = [
-    {
-      id: 0,
-      danger: 0,
-      monster_def_id: null,
-      monster_strength: 0,
-      status: "cleared",
-      cleared_tick: 0,
-      clear_progress: 0,
-      squad: [],
-      cx: camp_x,
-      cy: camp_y,
-    },
-  ];
-  for (let z = 1; z < zone_count; z++) {
-    const cx = next_int(s.world, Math.min(w - 1, camp_x + 4), w - 2);
-    const cy = next_int(s.world, 1, h - 2);
-    const dist = Math.hypot(cx - camp_x, cy - camp_y);
-    const danger = Math.min(5, 1 + Math.floor(dist / 12));
-    const m = monster_for(danger);
-    zones.push({
-      id: z,
-      danger,
-      monster_def_id: m?.id ?? null,
-      monster_strength: danger * CONFIG.military.soldiers_per_danger,
-      status: "discovered",
-      cleared_tick: null,
-      clear_progress: 0,
-      squad: [],
-      cx,
-      cy,
-    });
+  const want = Math.max(CONFIG.map.zone_count - 1, Math.round((w * h) / CONFIG.map.zone_tiles));
+  const cols = Math.max(1, Math.round(Math.sqrt((want * w) / h)));
+  const rows = Math.max(1, Math.round(want / cols));
+  const out: [number, number][] = [];
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      for (let tries = 0; tries < 12; tries++) {
+        const x = Math.min(w - 1, Math.floor(((c + next_float(s.world)) * w) / cols));
+        const y = Math.min(h - 1, Math.floor(((r + next_float(s.world)) * h) / rows));
+        if ((depth[y * w + x] ?? 0) > 0) {
+          out.push([x, y]);
+          break;
+        }
+      }
+    }
+  return out;
+}
+
+function gen_zones(s: GameState, camp_x: number, camp_y: number, depth: number[]): void {
+  const { width: w, height: h } = s.world;
+  const { start_zone_radius: r0, safe_depth } = CONFIG.map;
+  let max = 1;
+  for (const d of depth) if (d < Infinity && d > max) max = d;
+  const zones: Zone[] = [new_zone(0, 0, camp_x, camp_y)];
+  for (const [cx, cy] of zone_centres(s, depth)) {
+    if (Math.hypot(cx - camp_x, cy - camp_y) <= r0) continue; // inside the start zone
+    const dn = (depth[cy * w + cx] ?? 0) / max;
+    const danger =
+      dn <= safe_depth ? 0 : Math.min(5, 1 + Math.floor(((dn - safe_depth) / (1 - safe_depth)) * 5));
+    zones.push(new_zone(zones.length, danger, cx, cy));
   }
   s.zones = zones;
   for (let y = 0; y < h; y++)
@@ -71,12 +89,24 @@ function gen_zones(s: GameState, camp_x: number, camp_y: number): void {
       }
       let best = 1;
       let best_d = Infinity;
-      for (const z of zones.slice(1)) {
-        const d = Math.hypot(x - z.cx, y - z.cy);
-        if (d < best_d) [best, best_d] = [z.id, d];
+      for (let z = 1; z < zones.length; z++) {
+        const zz = zones[z] as Zone;
+        const d = (x - zz.cx) ** 2 + (y - zz.cy) ** 2;
+        if (d < best_d) [best, best_d] = [z, d];
       }
       s.tiles.zone[idx(s, x, y)] = best;
     }
+  drop_empty_zones(s);
+}
+
+/** A zone whose tiles all went to a neighbour is dropped; the rest are renumbered in order. */
+function drop_empty_zones(s: GameState): void {
+  const used = new Set(s.tiles.zone);
+  const keep = s.zones.filter((z) => used.has(z.id));
+  const renum = new Map(keep.map((z, k) => [z.id, k]));
+  keep.forEach((z, k) => (z.id = k));
+  s.zones = keep;
+  s.tiles.zone = s.tiles.zone.map((z) => renum.get(z) ?? 0);
 }
 
 /** Clear a patch of land around the camp so the first buildings have room. */
@@ -177,9 +207,9 @@ export function new_game(seed: number): GameState {
     log: [],
     progress: new_progress(),
   };
-  const [cx, cy] = gen_terrain(s);
+  const { camp: [cx, cy], depth } = gen_terrain(s);
   clear_around(s, cx, cy, 4);
-  gen_zones(s, cx, cy);
+  gen_zones(s, cx, cy, depth);
   ensure_start_resources(s, cx, cy);
 
   const camp = {
@@ -198,6 +228,7 @@ export function new_game(seed: number): GameState {
 
   place_wreck(s, cx, cy);
   place_fish(s, cx, cy);
+  place_seaweed(s, cx, cy);
   for (const [r, amount] of Object.entries(CONFIG.start_stock)) s.stock[r] = amount;
   for (const job of CONFIG.founders.jobs.slice(0, CONFIG.founders.count))
     s.villagers.push(make_villager(s, cx, cy, job));

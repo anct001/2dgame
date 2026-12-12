@@ -53,16 +53,15 @@ function habitat_ok(g: Grid, h: Habitat | undefined, i: number): boolean {
   return !h?.slope || (s >= h.slope[0] && s <= h.slope[1]);
 }
 
-/** Grow one group from a random seed: blobs for patches/forests/groves, a wandering line for veins. */
+/** Grow one group from `seed`: blobs for patches/forests/groves, a wandering line for veins. */
 function grow(
   world: World,
   g: Grid,
-  spots: number[],
+  seed: number,
   size: number,
   ok: (i: number) => boolean,
   vein: boolean,
 ): number[] {
-  const seed = spots[next_int(world, 0, spots.length - 1)] as number;
   const group = [seed];
   const taken = new Set(group);
   const frontier = neighbours(g, seed, false).filter(ok);
@@ -95,6 +94,54 @@ function group_count(
     : n;
 }
 
+/**
+ * Resource density by distance from the sea (ours, not codex): the coastal plain is poor, the deep
+ * interior rich. Shore life (sand, shallows, streams) is not scaled — it belongs where it is.
+ */
+const R = WG.richness;
+const SHORE = new Set(R.shore_on);
+function richness(g: Grid, h: Habitat | undefined): (i: number) => number {
+  if (h?.on?.some((o) => SHORE.has(o))) return () => 1;
+  let max = 1;
+  for (const d of g.depth) if (d > max && d < Infinity) max = d;
+  return (i) => R.coast + (R.deep - R.coast) * Math.min(1, (g.depth[i] ?? 0) / max);
+}
+
+/**
+ * Candidate tiles for group seeds. Picks are lazy: a tile taken since is dropped when drawn, and a
+ * tile is kept with probability weight / max weight, so placing stays linear in the map size.
+ */
+class Spots {
+  private max: number;
+  constructor(
+    private list: number[],
+    private ok: (i: number) => boolean,
+    private weight: (i: number) => number,
+  ) {
+    this.max = list.reduce((m, i) => Math.max(m, weight(i)), 0) || 1;
+  }
+  get size(): number {
+    return this.list.length;
+  }
+  total(): number {
+    return this.list.reduce((a, i) => a + this.weight(i), 0);
+  }
+  /** A random usable tile passing `also`, or null once none is left (or after too many misses). */
+  draw(world: World, also: (i: number) => boolean = () => true): number | null {
+    for (let tries = 0; tries < 200 && this.list.length; tries++) {
+      const k = next_int(world, 0, this.list.length - 1);
+      const i = this.list[k] as number;
+      if (!this.ok(i)) {
+        this.list[k] = this.list[this.list.length - 1] as number;
+        this.list.pop();
+        continue;
+      }
+      if (next_float(world) * this.max < this.weight(i) && also(i)) return i;
+    }
+    return null;
+  }
+}
+
 function place(
   world: World,
   g: Grid,
@@ -106,33 +153,39 @@ function place(
 ): void {
   const near = near_ok(g, rule.near);
   const ok = (i: number) => habitat_ok(g, h, i) && near(i);
-  let spots = g.terrain.map((_, i) => i).filter(ok);
-  let n = group_count(world, rule, spots.length, scale);
+  const weight = richness(g, h);
+  const spots = new Spots(
+    g.terrain.map((_, i) => i).filter(ok),
+    ok,
+    weight,
+  );
+  let n = group_count(world, rule, spots.total(), scale);
   if (rule.per_map)
     n = next_int(world, rule.per_map[0], Math.min(rule.per_map[1], WG.caves_per_range * ranges));
   const [lo = 1, hi = 1] = rule.group ?? [];
   const point = rule.pattern === "point";
-  for (let k = 0; k < n && spots.length; k++) {
+  const points: number[] = [];
+  const spaced = (i: number) =>
+    points.every(
+      (t) =>
+        Math.hypot((t % g.w) - (i % g.w), Math.floor(t / g.w) - Math.floor(i / g.w)) >=
+        WG.cave_spacing,
+    );
+  for (let k = 0; k < n && spots.size; k++) {
+    const seed = spots.draw(world, point ? spaced : undefined);
+    if (seed === null) break;
+    if (point) points.push(seed);
     const tiles = point
-      ? [spots[next_int(world, 0, spots.length - 1)] as number]
+      ? [seed]
       : grow(
           world,
           g,
-          spots,
+          seed,
           next_int(world, lo, hi),
           ok,
           rule.pattern === "vein" || rule.pattern === "seam",
         );
     for (const i of tiles) g.terrain[i] = id;
-    if (point)
-      spots = spots.filter((i) =>
-        tiles.every(
-          (t) =>
-            Math.hypot((t % g.w) - (i % g.w), Math.floor(t / g.w) - Math.floor(i / g.w)) >=
-            WG.cave_spacing,
-        ),
-      );
-    else spots = spots.filter(ok);
   }
   const out = rule.outside;
   if (!out) return;
@@ -143,17 +196,19 @@ function place(
   };
   const onear = near_ok(g, out.near);
   const ook = (i: number) => habitat_ok(g, oh, i) && !near(i) && onear(i);
-  const ospots = g.terrain.map((_, i) => i).filter(ook);
+  const ospots = new Spots(g.terrain.map((_, i) => i).filter(ook), ook, richness(g, oh));
   const on = group_count(
     world,
     { rarity: out.rarity ?? "rare", group: out.group ?? [1, 2] },
-    ospots.length,
+    ospots.total(),
     scale,
   );
   const [olo = 1, ohi = 2] = out.group ?? [];
-  for (let k = 0; k < on && ospots.length; k++)
-    for (const i of grow(world, g, ospots, next_int(world, olo, ohi), ook, false))
-      g.terrain[i] = id;
+  for (let k = 0; k < on && ospots.size; k++) {
+    const seed = ospots.draw(world);
+    if (seed === null) break;
+    for (const i of grow(world, g, seed, next_int(world, olo, ohi), ook, false)) g.terrain[i] = id;
+  }
 }
 
 export function gen_spawn(world: World, g: Grid): void {

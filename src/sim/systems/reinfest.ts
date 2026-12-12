@@ -19,7 +19,7 @@ export function settled_zones(s: GameState): Set<number> {
 
 /** Cleared, unsettled and past the grace period: monsters may come back today. */
 export function can_reinfest(s: GameState, z: Zone, settled: Set<number>): boolean {
-  if (z.id === 0 || z.status !== "cleared" || settled.has(z.id) || z.cleared_tick === null)
+  if (z.id === 0 || z.coastal || z.status !== "cleared" || settled.has(z.id) || z.cleared_tick === null)
     return false;
   return s.world.tick - z.cleared_tick >= R.grace_days * CONFIG.time.ticks_per_day;
 }

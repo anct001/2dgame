@@ -48,7 +48,8 @@
     ["terrain.deer", "creature:deer"],
     ["terrain.rabbit", "creature:rabbit"],
     ["terrain.fowl", "creature:wildfowl"],
-    ["terrain.crab", "creature:crab"]
+    ["terrain.crab", "creature:crab"],
+    ["terrain.seaweed", "plant:seaweed"]
   ],
   "terrain": {
     "terrain.bush": "plant:berry_bush",
@@ -62,7 +63,8 @@
     "terrain.deer": "creature:deer",
     "terrain.rabbit": "creature:rabbit",
     "terrain.fowl": "creature:wildfowl",
-    "terrain.crab": "creature:crab"
+    "terrain.crab": "creature:crab",
+    "terrain.seaweed": "plant:seaweed"
   },
   "jobs": {
     "job.forager": "plant:berry_bush",
@@ -71,16 +73,21 @@
     "job.quarrier": "mineral:boulder",
     "job.miner": "mineral:ore_vein",
     "job.salvager": "object:shipwreck",
-    "job.fisher": "creature:fish_school"
+    "job.fisher": "creature:fish_school",
+    "job.beachcomber": "plant:seaweed"
   },
   "resources": {
     "res.berries": "item:berries",
     "res.herbs": "item:herb",
     "res.fish": "item:fish",
-    "res.meat": "item:meat"
+    "res.meat": "item:meat",
+    "res.seaweed": "item:seaweed"
   },
   "rabbit_crops": "i20",
-  "water": { "fresh_growth": "i15", "drought_dry": "i08" },
+  "water": {
+    "fresh_growth": "i15",
+    "drought_dry": "i08"
+  },
   "events": {
     "event.storm": "climate:storm",
     "event.drought": "climate:drought"

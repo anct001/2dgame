@@ -18,6 +18,7 @@ export const TERRAIN_COLOR: Record<string, string> = {
   "terrain.driftwood": "#a8814a",
   "terrain.wreck": "#6b4a2e",
   "terrain.fish": "#2f6f9a",
+  "terrain.seaweed": "#3f8f6a",
   "terrain.deer": "#c08a52",
   "terrain.rabbit": "#d8c8a8",
   "terrain.fowl": "#c9a04a",
@@ -32,6 +33,7 @@ export const TERRAIN_COLOR: Record<string, string> = {
 
 export const JOB_COLOR: Record<string, string> = {
   "job.forager": "#ff6b8a",
+  "job.beachcomber": "#5fd6a8",
   "job.woodcutter": "#7dd36f",
   "job.quarrier": "#c8ccd4",
   "job.herbalist": "#c79bff",
@@ -83,6 +85,7 @@ export const RESOURCE_COLOR: Record<string, string> = {
   "res.legumes": "#c9a46b",
   "res.coal": "#555b66",
   "res.fish": JOB_COLOR["job.fisher"] ?? "#fff",
+  "res.seaweed": JOB_COLOR["job.beachcomber"] ?? "#fff",
   "res.meat": JOB_COLOR["job.hunter"] ?? "#fff",
   "res.eggs": "#f3ead2",
   "res.flour": "#f5f0e6",

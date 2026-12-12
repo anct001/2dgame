@@ -1,5 +1,5 @@
 // Task assignment and execution: gather, build, produce, farm, craft, research, rest.
-import { BUILDINGS, CONFIG, ITEMS, JOBS, RESOURCES, TERRAIN, def } from "../content";
+import { BUILDINGS, CONFIG, RESOURCES, TERRAIN, def } from "../content";
 import { search, step_toward } from "../pathfind";
 import {
   add_stock,
@@ -9,20 +9,21 @@ import {
   is_working_building,
   log_event,
   skill_mult,
-  zone_cleared,
 } from "../queries";
 import { calendar, is_work_hour } from "../time";
 import type { GameState, JobDef, Task, Villager } from "../types";
-import { farm_work, field_task } from "../farming";
+import { farm_work } from "../farming";
 import { do_craft, next_craft } from "./armory";
-import { has_tool_for, tool_of, use_tool } from "./tools";
+import { use_tool } from "./tools";
 import { count } from "../tech_effects";
 import { squad_ids } from "./military";
-import { famine_seeker } from "../famine";
-import { meals_per_villager_day } from "../food";
+import { close_resource_index, open_resource_index } from "../resource_index";
 import { advance_upgrade } from "../housing_tiers";
-import { herd_has_work, herd_target, herd_work } from "../livestock";
+import { herd_target, herd_work } from "../livestock";
 import { produce_block, produce_hour } from "./produce";
+import { acting_job, gather_power, gatherable, stocked } from "./acting";
+
+export { acting_job, stocked };
 
 function gain_xp(v: Villager, job_id: string): void {
   const sk = (v.skills[job_id] ??= { level: 0, xp: 0 });
@@ -45,33 +46,6 @@ function make_task(v: Villager, kind: Task["kind"], x: number, y: number, b: num
   };
 }
 
-/** Strength a villager brings against hardness: their tool's power, or bare hands. */
-function gather_power(s: GameState, v: Villager): number {
-  const it = tool_of(s, v.id);
-  const p = it ? def(ITEMS, it.def_id).tool_power : undefined;
-  return Math.max(CONFIG.tools.hand_power, p ?? 0);
-}
-
-/** Tile `i` holds `res`, is in a cleared zone and is soft enough for `power`. */
-function gatherable(s: GameState, i: number, res: string | undefined, power: number): boolean {
-  const t = TERRAIN.get(s.tiles.terrain[i] as string);
-  return (
-    !!t &&
-    t.resource === res &&
-    (s.tiles.resource[i] ?? 0) >= 1 &&
-    (t.hardness ?? 0) <= power &&
-    zone_cleared(s, i)
-  );
-}
-
-/** The store already holds `stock_target_days` of eating in this job's resource (not in a famine). */
-export function stocked(s: GameState, job: JobDef): boolean {
-  const days = job.stock_target_days;
-  if (days === undefined || !job.resource || s.world.famine) return false;
-  const meals = days * alive(s).length * meals_per_villager_day();
-  return (s.stock[job.resource] ?? 0) * (def(RESOURCES, job.resource).nutrition ?? 1) >= meals;
-}
-
 function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   if (!is_work_hour(s.world.tick) || !job) {
     const home = s.buildings.find((b) => b.id === v.home_id);
@@ -83,7 +57,13 @@ function plan_task(s: GameState, v: Villager, job: JobDef | null): Task | null {
   if (job.kind === "gather" && job.resource) {
     if (stocked(s, job)) return null;
     const power = gather_power(s, v);
-    const r = search(s, v.x, v.y, (i) => gatherable(s, i, job.resource, power));
+    const r = search(
+      s,
+      v.x,
+      v.y,
+      (i) => gatherable(s, i, job.resource, power),
+      CONFIG.gather_reach * 3, // detours and rough ground: can_gather only checks the straight distance
+    );
     return r ? make_task(v, "gather", r.goal % w, Math.floor(r.goal / w), null) : null;
   }
   if (job.kind === "build") {
@@ -207,48 +187,16 @@ function work_target(s: GameState, task: Task): [number, number] {
   return tiles[0] ?? [b.x, b.y];
 }
 
-/** Mid-piece: materials are already paid, so the craftsman must not wander off to the fallback job. */
-const forging = (s: GameState, v: Villager): boolean =>
-  s.tasks.some((t) => t.villager_id === v.id && t.kind === "craft" && t.item_def_id !== null);
-
-/** A gather job can work: it has the tool it needs and some reachable-zone tile still holds its resource. */
-function can_gather(s: GameState, v: Villager, job: JobDef): boolean {
-  if (job.requires_tool && !has_tool_for(s, v, job.id)) return false;
-  const power = gather_power(s, v);
-  for (let i = 0; i < s.tiles.terrain.length; i++)
-    if (gatherable(s, i, job.resource, power)) return true;
-  return false;
-}
-
-/**
- * The job a villager actually does now: a gather job with nothing left to gather (or no tool it
- * requires) falls back, so does a craftsman with a fallback and nothing to make, a workplace job without a workplace falls back, and so
- * does a farmer whose field needs no hands at the moment (crop growing, already tended).
- */
-export function acting_job(v: Villager, s: GameState): JobDef | null {
-  if (!v.job_id) return null;
-  const job = def(JOBS, v.job_id);
-  // Famine: survival first (fish if a rod is to hand, else hunt, else forage), but a smith mid-piece
-  // finishes it (the materials are already spent).
-  if (famine_seeker(s, job.id) && !forging(s, v)) {
-    const F = CONFIG.famine;
-    const food = [F.fish_job, F.hunt_job].map((id) => def(JOBS, id)).find((j) => can_gather(s, v, j));
-    return food ?? def(JOBS, F.fallback_job);
-  }
-  if (job.kind === "gather" && job.fallback)
-    return can_gather(s, v, job) ? job : def(JOBS, job.fallback);
-  if (!job.workplace || !job.fallback) return job;
-  const back = def(JOBS, job.fallback);
-  if (v.workplace_id === null) return back;
-  const wp = s.buildings.find((b) => b.id === v.workplace_id);
-  if (job.kind === "craft") return wp && (forging(s, v) || next_craft(s, wp.def_id)) ? job : back;
-  if (job.kind === "herd") return wp && herd_has_work(s, wp) ? job : back;
-  if (job.kind === "produce") return produce_block(s, job) ? back : job;
-  if (job.kind !== "farm") return job;
-  return wp && field_task(s, wp) !== null ? job : back;
-}
-
 export function work_system(s: GameState): void {
+  open_resource_index(s);
+  try {
+    work_pass(s);
+  } finally {
+    close_resource_index();
+  }
+}
+
+function work_pass(s: GameState): void {
   const by_villager = new Map(s.tasks.map((t) => [t.villager_id, t]));
   const next: Task[] = [];
   const away = squad_ids(s);

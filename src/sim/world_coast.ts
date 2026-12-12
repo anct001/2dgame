@@ -2,6 +2,7 @@
 import { CONFIG, TERRAIN, def } from "./content";
 import { next_int } from "./rng";
 import type { GameState } from "./types";
+import { WG, map_scale } from "./world_height";
 
 const WRECK = "terrain.wreck";
 const FISH = "terrain.fish";
@@ -29,7 +30,8 @@ export function place_wreck(s: GameState, cx: number, cy: number): void {
 const FISH_ON = new Set(["terrain.sea_shallow", "terrain.fresh_shallow"]);
 
 export function place_fish(s: GameState, cx: number, cy: number): void {
-  const [lo = 4, hi = 8] = CONFIG.fish.schools;
+  const k = map_scale(s.world.width, s.world.height);
+  const [lo = 4, hi = 8] = CONFIG.fish.schools.map((n) => Math.round(n * k));
   const spots: number[] = [];
   s.tiles.terrain.forEach((t, i) => FISH_ON.has(t) && s.tiles.zone[i] !== undefined && spots.push(i));
   if (!spots.length) return;
@@ -38,4 +40,20 @@ export function place_fish(s: GameState, cx: number, cy: number): void {
   set_tile(s, spots.shift() as number, FISH);
   for (let k = 1; k < n && spots.length; k++)
     set_tile(s, spots.splice(next_int(s.world, 0, spots.length - 1), 1)[0] as number, FISH);
+}
+
+/**
+ * The shore always feeds the castaways: at least `seaweed_near_landing` seaweed tiles in the shallows
+ * nearest the camp (codex seaweed: shallow sea by the sand, regrows all year).
+ */
+export function place_seaweed(s: GameState, cx: number, cy: number): void {
+  const want = WG.seaweed_near_landing;
+  const near = (i: number) => dist(s, i, cx, cy);
+  const have = s.tiles.terrain.filter(
+    (t, i) => t === "terrain.seaweed" && near(i) <= WG.landing_reach,
+  ).length;
+  const spots: number[] = [];
+  s.tiles.terrain.forEach((t, i) => t === "terrain.sea_shallow" && near(i) <= WG.landing_reach && spots.push(i));
+  spots.sort((a, b) => near(a) - near(b) || a - b);
+  for (const i of spots.slice(0, Math.max(0, want - have))) set_tile(s, i, "terrain.seaweed");
 }

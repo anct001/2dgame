@@ -72,6 +72,17 @@
     "depleted_to": null
   },
   {
+    "id": "terrain.seaweed",
+    "move_cost": 3,
+    "walkable": true,
+    "buildable": false,
+    "resource": "res.seaweed",
+    "amount": 6,
+    "regen_per_day": 1,
+    "regen_seasons": ["spring", "summer", "autumn", "winter"],
+    "depleted_to": null
+  },
+  {
     "id": "terrain.sand",
     "walkable": true,
     "buildable": true

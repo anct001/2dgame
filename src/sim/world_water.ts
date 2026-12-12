@@ -10,6 +10,7 @@ import {
   SEA_LEVEL,
   WG,
   band_of,
+  map_scale,
   neighbours,
   type Grid,
 } from "./world_height";
@@ -79,7 +80,10 @@ function make_lakes(g: Grid, filled: number[]): void {
           group.push(n);
         }
     if (group.length < WG.lake.min_tiles) continue;
-    for (const t of group) {
+    // A wide basin (between two ranges) is a valley with a lake at its bottom, not one inland sea.
+    const max = WG.lake.max_tiles * map_scale(g.w, g.h);
+    if (group.length > max) group.sort((a, b) => (g.elev[a] ?? 0) - (g.elev[b] ?? 0) || a - b);
+    for (const t of group.slice(0, max)) {
       g.lake[t] = true;
       const deep = (filled[t] ?? 0) - (g.elev[t] ?? 0) > WG.lake.deep_depth;
       g.terrain[t] = deep ? "terrain.fresh_deep" : "terrain.fresh_shallow";
@@ -118,12 +122,14 @@ function pick_springs(world: World, g: Grid): void {
       ring(i, near)
     )
       spots.push(i);
-  const want = next_int(world, WG.springs[0] ?? 2, WG.springs[1] ?? 4);
+  const k = map_scale(g.w, g.h);
+  const want = next_int(world, Math.round((WG.springs[0] ?? 2) * k), Math.round((WG.springs[1] ?? 4) * k));
+  const spacing = WG.spring_spacing * Math.sqrt(k);
   const dist = (a: number, b: number) =>
     Math.hypot((a % g.w) - (b % g.w), Math.floor(a / g.w) - Math.floor(b / g.w));
   while (g.springs.length < want && spots.length) {
     const s = spots.splice(next_int(world, 0, spots.length - 1), 1)[0] as number;
-    if (g.springs.every((o) => dist(o, s) >= WG.spring_spacing)) g.springs.push(s);
+    if (g.springs.every((o) => dist(o, s) >= spacing)) g.springs.push(s);
   }
 }
 

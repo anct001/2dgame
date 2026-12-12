@@ -1,9 +1,12 @@
 {
   "map": {
-    "width": 64,
-    "height": 40,
+    "width": 384,
+    "height": 240,
     "start_zone_radius": 20,
     "zone_count": 12,
+    "zone_tiles": 1600,
+    "safe_depth": 0.2,
+    "raid_reach": 15,
     "start_zone_min_tiles": {
       "terrain.bush": 20,
       "terrain.forest": 20,
@@ -41,7 +44,8 @@
   "start_stock": {
     "res.berries": 10,
     "res.grain": 120,
-    "res.wood": 6,
+    "res.wood": 15,
+    "res.preserved": 60,
     "res.wreck_debris": 0
   },
   "wreck": { "pieces": [4, 8] },
@@ -88,6 +92,7 @@
     "max_level": 5
   },
   "gather_task_ticks": 10,
+  "gather_reach": 60,
   "log_cap": 200,
   "military": {
     "soldiers_per_danger": 2,
@@ -178,16 +183,31 @@
     "feed": "res.grain",
     "winter_feed_per_hen": 0.2
   },
+  "emergency": {
+    "toolmaker_at": "building.wreck_camp",
+    "stand_in_from": [
+      "job.forager",
+      "job.beachcomber",
+      "job.salvager",
+      "job.herbalist",
+      "job.quarrier",
+      "job.miner",
+      "job.hunter",
+      "job.woodcutter"
+    ]
+  },
   "famine": {
     "enter_days": 5,
     "leave_days": 10,
     "fallback_job": "job.forager",
+    "food_jobs": ["job.forager", "job.fisher", "job.hunter", "job.beachcomber"],
     "fish_job": "job.fisher",
     "hunt_job": "job.hunter",
     "reserve_rods_per_school": 1,
     "exempt_jobs": [
       "job.farmer",
       "job.forager",
+      "job.beachcomber",
       "job.fisher",
       "job.hunter",
       "job.herder",

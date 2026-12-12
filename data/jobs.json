@@ -5,6 +5,15 @@
     "kind": "gather",
     "resource": "res.berries",
     "rate": 1.5,
+    "stock_target_days": 2,
+    "fallback": "job.beachcomber"
+  },
+  {
+    "id": "job.beachcomber",
+    "name": "Beachcomber",
+    "kind": "gather",
+    "resource": "res.seaweed",
+    "rate": 0.6667,
     "stock_target_days": 2
   },
   {

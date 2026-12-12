@@ -1,5 +1,7 @@
-// World generation step 1 (codex "Độ cao"): elevation from a west→east rise plus mountain ranges.
-// Mountains only grow along ridges, fall off through hills to the plain, and small clusters are removed.
+// World generation step 1 (codex "Độ cao"): elevation from a west→east profile plus mountain ranges.
+// Sea in the west, a beach, a wide coastal plain, hills, then mountain ranges in the east. Mountains only
+// grow along ridges, fall off through hills to the plain, and small clusters are removed.
+// Tile-sized numbers in worldgen.json are for the reference map; `map_scale` stretches them to the real one.
 import codex from "../../codex/data/codex.json";
 import worldgen from "../../data/worldgen.json";
 import { entity } from "./codex";
@@ -20,6 +22,26 @@ export function band_of(e: number): string {
   return e >= 1 ? "peak" : "sea_deep";
 }
 
+/**
+ * How much bigger than the reference map (linear): lengths and counts of map features scale with it,
+ * so a big map gets longer ranges and more rivers instead of the same few features spread thin.
+ */
+export function map_scale(w: number, h: number): number {
+  const [rw = 64, rh = 40] = WG.reference_map;
+  return Math.max(1, Math.sqrt((w * h) / (rw * rh)));
+}
+
+/** Base height at a fraction of the way from the west edge (sea) to the east edge (worldgen profile). */
+function profile(xf: number): number {
+  const P = WG.base.profile as [number, number][];
+  for (let k = 1; k < P.length; k++) {
+    const [x0, e0] = P[k - 1] as [number, number];
+    const [x1, e1] = P[k] as [number, number];
+    if (xf <= x1) return e0 + ((e1 - e0) * (xf - x0)) / (x1 - x0 || 1);
+  }
+  return P[P.length - 1]?.[1] ?? 0.5;
+}
+
 /** Working map shared by the generation steps; copied into GameState.tiles at the end. */
 export interface Grid {
   w: number;
@@ -33,6 +55,8 @@ export interface Grid {
   lake: boolean[];
   springs: number[];
   ranges: number;
+  /** Tiles from the sea (land only, 0 for water); filled after the water step. */
+  depth: number[];
 }
 
 export function neighbours(g: Grid, i: number, diag = true): number[] {
@@ -84,20 +108,31 @@ function seg_dist(x: number, y: number, ax: number, ay: number, bx: number, by: 
 
 function add_ridges(world: World, g: Grid): void {
   const [lo = 1, hi = 3] = entity("terrain:mountain")?.spawn?.[0]?.per_map ?? [];
-  g.ranges = next_int(world, lo, hi);
+  const k = map_scale(g.w, g.h);
+  // Codex counts ranges per (reference-sized) map. A bigger map gets more of them, but they also get
+  // longer (× k), so the count grows only with √k to keep mountains to a band in the east.
+  const more = Math.sqrt(k);
+  g.ranges = next_int(world, Math.round(lo * more), Math.round(hi * more));
   for (let r = 0; r < g.ranges; r++) {
     const ax = between(world, [WG.ridge.east_from * g.w, g.w - 3]);
     const ay = between(world, [2, g.h - 3]);
     const angle = Math.PI / 2 + (next_float(world) - 0.5) * 1.2; // ranges run roughly along the coast
-    const len = between(world, WG.ridge.length);
+    const len = between(world, WG.ridge.length) * k;
     const bx = ax + Math.cos(angle) * len;
     const by = ay + Math.sin(angle) * len;
-    const width = between(world, WG.ridge.width);
+    const width = between(world, WG.ridge.width) * Math.sqrt(k);
     const amp = between(world, WG.ridge.amp);
-    for (let i = 0; i < g.elev.length; i++) {
-      const d = seg_dist(i % g.w, Math.floor(i / g.w), ax, ay, bx, by);
-      if (d < width) g.elev[i] = (g.elev[i] ?? 0) + amp * (1 - d / width) ** 1.2;
-    }
+    // Only the ridge's bounding box can be within `width` of it.
+    const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - width));
+    const x1 = Math.min(g.w - 1, Math.ceil(Math.max(ax, bx) + width));
+    const y0 = Math.max(0, Math.floor(Math.min(ay, by) - width));
+    const y1 = Math.min(g.h - 1, Math.ceil(Math.max(ay, by) + width));
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const d = seg_dist(x, y, ax, ay, bx, by);
+        const i = y * g.w + x;
+        if (d < width) g.elev[i] = (g.elev[i] ?? 0) + amp * (1 - d / width) ** 1.2;
+      }
   }
 }
 
@@ -139,8 +174,11 @@ function drop_small_mountains(g: Grid): void {
 
 export function gen_elevation(world: World, w: number, h: number): Grid {
   const n = w * h;
-  const wobble = value_noise(world, 1, h, 6);
-  const noise = value_noise(world, w, h, WG.base.noise_cell);
+  const k = map_scale(w, h);
+  const B = WG.base;
+  const wobble = value_noise(world, 1, h, B.wobble_cell * k);
+  const noise = value_noise(world, w, h, B.noise_cell * k);
+  const detail = value_noise(world, w, h, B.detail_cell);
   const g: Grid = {
     w,
     h,
@@ -152,16 +190,16 @@ export function gen_elevation(world: World, w: number, h: number): Grid {
     lake: new Array<boolean>(n).fill(false),
     springs: [],
     ranges: 0,
+    depth: [],
   };
-  const B = WG.base;
   for (let i = 0; i < n; i++) {
     const x = i % w;
     const y = Math.floor(i / w);
-    const rise = B.west + (B.east - B.west) * (x / (w - 1));
     g.elev[i] =
-      rise +
+      profile(x / (w - 1)) +
       ((wobble[y] ?? 0.5) - 0.5) * 2 * B.coast_wobble +
-      ((noise[i] ?? 0.5) - 0.5) * 2 * B.noise;
+      ((noise[i] ?? 0.5) - 0.5) * 2 * B.noise +
+      ((detail[i] ?? 0.5) - 0.5) * 2 * B.detail;
   }
   add_ridges(world, g);
   smooth(g);

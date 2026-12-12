@@ -259,7 +259,19 @@
   berries and vegetables rot faster and are eaten first); smoked food stays small because fresh fish is eaten
   first. 4 deaths on 1 seed (raids, the scripted player pulled soldiers to staff workshops). 141 tests.
 
+- Food balance (`/balance-check food`; probe 32 seeds × 180 days, player: 1 fenced farm, 3 farmers, repairs, guards,
+  no granary/fishing): 82% of wheat crops rotted in the field — a crop is ~460 grain, the grain stores had ~290
+  room when it ripened. (`harvest.*` counters skip rotted crops, so they hid it.) `hungry_days` was not the cause
+  (8 → 4 or 2 changed nothing). Fix: auto fields sow only a crop whose expected harvest fits the free storage
+  (`free_room` in `farming.ts`, minus what other growing fields will bring in); fixed plans unchanged. Result:
+  famine seeds 28 → 17, lowest stores median 1 → 4 days, deaths 10 (2 seeds) → 8 (1 seed). 143 tests.
+
 ## Next
+
+- Farming auto plan, open: when no crop fits the stores (e.g. vegetables full after a turnip harvest) it still
+  falls back to wheat, which then rots (79 of 90 wheat crops in the probe). Better fallback: the crop that brings
+  in the most meals per field-day given the room (incl. harvest skill/tool bonus, ~1.1×). Also measured: 37% of
+  all food spoils, 44% of berries (foragers gather far past what is eaten; berries spoil 33%/day).
 
 - Food/farming plan `docs/design/food_farming_tech.md` approved with the recommended answers: diet variety yes;
   both research tracks (learn-by-doing techniques + knowledge points); tool durability yes; livestock, fishing and

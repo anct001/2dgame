@@ -63,15 +63,41 @@ function hungry(s: GameState): boolean {
   return meals_in_store(s) < FM.hungry_days * alive(s).length * meals_per_villager_day();
 }
 
-/** Crop to sow on this field now (sowing season, and ripe before winter), or null to wait. */
-export function choose_crop(f: Field, day: number, rush = false): string | null {
+/**
+ * Storage room for `res` not already promised to other fields growing a crop of it. A ripe crop
+ * only comes in while there is room, so auto fields avoid sowing more than the stores can take.
+ */
+export function free_room(s: GameState, res: string, except: Field): number {
+  let room = capacity(s, res) - (s.stock[res] ?? 0);
+  for (const b of s.buildings) {
+    const o = b.field;
+    if (!o || o === except || !o.crop_id || def(CROPS, o.crop_id).output !== res) continue;
+    room -= o.stage === "ripe" ? o.ripe_amount : def(CROPS, o.crop_id).yield * o.fertility;
+  }
+  return room;
+}
+
+/**
+ * Crop to sow on this field now (sowing season, and ripe before winter), or null to wait.
+ * `room(res)`: storage left for a crop's output; auto fields prefer crops whose expected harvest
+ * fits it (a wheat crop bigger than the granary rots in the field), else fall back to any option.
+ */
+export function choose_crop(
+  f: Field,
+  day: number,
+  rush = false,
+  room?: (res: string) => number,
+): string | null {
   const season = season_of(day);
   const ok = (id: string) => {
     const c = CROPS.get(id);
     return !!c && c.sow_seasons.includes(season) && days_to_ripe(c, day + 2) !== null;
   };
   if (f.plan !== "auto") return ok(f.plan) ? f.plan : null;
-  const options = FM.auto_order.filter(ok);
+  const in_season = FM.auto_order.filter(ok);
+  const fits = (id: string) => !room || def(CROPS, id).yield * f.fertility <= room(def(CROPS, id).output);
+  const fitting = in_season.filter(fits);
+  const options = fitting.length ? fitting : in_season;
   if (rush && options.length) {
     const quickest = (id: string) => days_to_ripe(def(CROPS, id), day + 2) ?? Infinity;
     return [...options].sort((a, b) => quickest(a) - quickest(b))[0] ?? null;
@@ -136,7 +162,7 @@ export function farm_work(s: GameState, b: Building, v: Villager, mult: number, 
   if (task === "plow" && f.work >= labor("plow")) Object.assign(f, { stage: "plowed", work: 0 });
   if (task === "tend" && f.work >= FM.tend_hours) Object.assign(f, { tended_day: day, work: 0 });
   if (task === "sow" && f.work >= labor("sow")) {
-    const crop = choose_crop(f, day, hungry(s));
+    const crop = choose_crop(f, day, hungry(s), (res) => free_room(s, res, f));
     if (crop)
       Object.assign(f, { stage: "growing", crop_id: crop, growth: 0, yield_mult: 1, work: 0 });
   }

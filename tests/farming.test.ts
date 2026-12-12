@@ -7,6 +7,7 @@ import {
   choose_crop,
   days_to_ripe,
   farming_daily,
+  free_room,
   new_field,
 } from "../src/sim/farming";
 import { alive } from "../src/sim/queries";
@@ -51,6 +52,25 @@ describe("crop choice", () => {
     expect(choose_crop(f, 0, true)).toBe("crop.turnip");
     f.plan = "crop.wheat";
     expect(choose_crop(f, 22)).toBeNull();
+  });
+
+  it("auto skips a crop whose harvest would not fit the stores; a fixed plan does not", () => {
+    const f = new_field();
+    const room = (r: number) => (res: string) => (res === "res.grain" ? r : 1000);
+    expect(choose_crop(f, 0, false, room(1000))).toBe("crop.wheat");
+    expect(choose_crop(f, 0, false, room(300))).toBe("crop.turnip"); // wheat ~450 grain
+    expect(choose_crop(f, 0, false, () => 0)).toBe("crop.wheat"); // nothing fits: usual choice
+    f.plan = "crop.wheat";
+    expect(choose_crop(f, 0, false, room(0))).toBe("crop.wheat");
+  });
+
+  it("free room counts what other growing fields will bring in", () => {
+    const s = new_game(1);
+    const [a, b] = [active_field(s), active_field(s)];
+    const before = free_room(s, "res.grain", a.field!);
+    Object.assign(b.field!, { stage: "growing", crop_id: "crop.wheat", fertility: 1 });
+    expect(free_room(s, "res.grain", a.field!)).toBe(before - crop("crop.wheat").yield);
+    expect(free_room(s, "res.grain", b.field!)).toBe(before);
   });
 
   it("winter stops every crop, hardy ones too (codex: winter growth 0)", () => {

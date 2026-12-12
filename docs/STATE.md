@@ -341,6 +341,15 @@
   keeps the overview with dots/outlines. TILE 14 → 16, max zoom 4, start view ≈ 60 tiles across (min zoom 0.8).
   ~240 fps in the pane at the start view. Dev page `scripts/art_preview.html` (seed/days/zoom/dx/dy/hour) plays
   the fuller probe player and draws the camp. `tests/art.test.ts` (determinism, non-empty sprites, sky).
+- Winter look + chimney smoke (render-only, `src/render/weather.ts`, `art/winter.ts`): snow cover settles over
+  winter days 0–2 (⅓ → ⅔ → full) and melts over spring days 0–2; ground chunks repaint per level (snow drifts
+  with blue hollows, thinner on sand, darker in mountain shadow; lakes freeze, the sea doesn't). From ⅔ cover
+  sprites switch to winter: snowy pines (same shape), bare broadleaf trees, snow-capped rocks/bushes/tents/
+  wreck, snowy roofs with icicles, snowy fields; meadow flowers vanish. Snow falls on ~65% of winter days
+  (screen flakes fixed to the world, with a faint shadow so they show over snow). Smoke puffs rise from active
+  chimneys (house, stone house, smithy, bakery, smokehouse; more puffs in winter) and campfires, drawn above
+  everything. Chunks now paint in 16-row slices within the 6 ms frame budget (snowy chunk ~33 ms in all, so no
+  hitch when the snow level changes). Cabins inset 1 px so the outline frames the roof.
 
 ## Next
 
@@ -354,7 +363,7 @@
 - Forests never regrow (fine within 120 days).
 - Expeditions (send heroes beyond the frontier); hero death/legacy once generations exist.
 - Tooltips / villager list; mobile layout.
-- Art next: seasons (snow/autumn ground), chimney smoke, animated water, wreck camp detail, monster species
+- Art next: autumn/spring ground tints, animated water, wreck camp detail, monster species
   sprites (wolf pack / boar / troll), hand-drawn PNG pipeline if the user commissions art.
 
 ## Decisions

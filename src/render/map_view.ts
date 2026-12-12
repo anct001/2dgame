@@ -11,6 +11,10 @@ import { shown_pos } from "./motion";
 import { draw_ground } from "./ground_layer";
 import { draw_light } from "./light_layer";
 import { draw_scene } from "./scene_layer";
+import { draw_snowfall, smoke_puffs, snow_level, snowfall } from "./weather";
+
+/** Snow cover from which trees, roofs and rocks switch to their snowy sprites. */
+const WINTER_SPRITES = 0.6;
 import { DETAIL_ZOOM, draw_overview, draw_tint, type Visible } from "./terrain_layer";
 import {
   BORDER_COLOR,
@@ -249,18 +253,28 @@ function draw_near(
   oy: number,
 ): void {
   draw_overview(ctx, s, view.selected_zone); // shows through until the ground chunks are painted
+  const snow = snow_level(s);
+  const now = performance.now();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  draw_ground(ctx, s, cam, ox, oy);
+  draw_ground(ctx, s, cam, ox, oy, snow);
   ctx.setTransform(cam.zoom, 0, 0, cam.zoom, ox, oy);
   draw_scene(ctx, s, cam, {
     vis: f.vis,
     alpha: f.alpha,
-    now: performance.now(),
+    now,
     selected_villager: view.selected_villager,
     selected_building: view.selected_building,
+    winter: snow >= WINTER_SPRITES,
+    puffs: smoke_puffs(s),
   });
   draw_tint(ctx, s, view.selected_zone);
   draw_border(ctx, s, f.px);
+  const fall = snowfall(s);
+  if (fall > 0) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    draw_snowfall(ctx, fall, now, cam.zoom, ox, oy);
+    ctx.setTransform(cam.zoom, 0, 0, cam.zoom, ox, oy);
+  }
 }
 
 export function draw(

@@ -21,6 +21,7 @@ import {
   SEA_SHALLOW,
   SOIL,
 } from "./ramps";
+import { ICE, SNOW, snow_px } from "./winter";
 
 export const CHUNK = 16;
 export const T = 16;
@@ -97,7 +98,7 @@ function material_at(t: Terrain, px: number, py: number): Material {
 function water_px(m: Material, gx: number, gy: number, near_land: number): RGB {
   // Surf foams on the sea shore; lakes and streams just catch the light along the bank.
   if (near_land === 1)
-    return m.ramp === SEA_SHALLOW || m.ramp === SEA_DEEP
+    return is_sea(m)
       ? shade(FOAM, hash2(gx, gy, 31) * 0.6 + 0.4)
       : shade(m.ramp, 0.99);
   // Soft swell plus thin, broken wave crests drifting across the water.
@@ -165,12 +166,42 @@ function land_px(t: Terrain, m: Material, gx: number, gy: number, wx: number, wy
   return shade(m.ramp, v);
 }
 
-/** Paints chunk (cx, cy) into `out` (RGBA, CHUNK·T pixels square). Deterministic. */
-export function paint_chunk(t: Terrain, cx: number, cy: number, out: Uint8ClampedArray): void {
+const SNOW_ON: Partial<Record<Kind, number>> = { grass: 1, dry: 1, forest: 0.9, flat: 1, rock: 1, sand: 0.55, mountain: 1 };
+const is_sea = (m: Material) => m.ramp === SEA_SHALLOW || m.ramp === SEA_DEEP;
+
+/** Winter over a painted pixel: snow on land (thinner on sand, darker in mountain shadow), ice on lakes. */
+function wintry(t: Terrain, m: Material, gx: number, gy: number, wx: number, wy: number, snow: number, c: RGB): RGB {
+  if (m.kind === "water") {
+    if (snow < 1 || is_sea(m)) return c;
+    const crack = hash2(gx + gy, 0, 61) < 0.02 && noise2(gx, gy, 11, 62) > 0.55;
+    return shade(ICE, crack ? 0.05 : 0.35 + noise2(gx, gy, 13, 63) * 0.5);
+  }
+  const k = SNOW_ON[m.kind];
+  if (!k) return c;
+  const blade = hash2(gx, gy, 5) < 0.05 || hash2(gx, gy + 1, 5) < 0.05;
+  const px = snow_px(gx, gy, snow * k, blade && m.kind !== "sand");
+  if (!px) return c;
+  const shadowed = wy % T < 6 && HIGH(material_at(t, wx, wy - T).kind);
+  return shadowed ? shade(SNOW, 0.25) : px;
+}
+
+/**
+ * Paints pixel rows [y_from, y_to) of chunk (cx, cy) into `out` (RGBA, CHUNK·T pixels square);
+ * `snow` 0..1. Deterministic, so a chunk may be painted in slices over several frames.
+ */
+export function paint_chunk(
+  t: Terrain,
+  cx: number,
+  cy: number,
+  out: Uint8ClampedArray,
+  snow = 0,
+  y_from = 0,
+  y_to = CHUNK * T,
+): void {
   const size = CHUNK * T;
   const ox = cx * size;
   const oy = cy * size;
-  for (let y = 0; y < size; y++)
+  for (let y = y_from; y < y_to; y++)
     for (let x = 0; x < size; x++) {
       const gx = ox + x;
       const gy = oy + y;
@@ -190,6 +221,7 @@ export function paint_chunk(t: Terrain, cx: number, cy: number, out: Uint8Clampe
           if (wet(3, 0) || wet(-3, 0) || wet(0, 3) || wet(0, -3)) c = shade(SAND, 0.1);
         }
       }
+      if (snow > 0) c = wintry(t, m, gx, gy, wx, wy, snow, c);
       const o = (y * size + x) * 4;
       out[o] = c[0];
       out[o + 1] = c[1];

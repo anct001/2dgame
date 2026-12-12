@@ -4,7 +4,7 @@ import type { Building } from "../sim/types";
 import { crop_art } from "./art/atlas";
 import { TILE } from "./camera";
 
-const SOIL = {
+const SUMMER = {
   fallow: "#6e5a3a",
   worked: "#5e4028",
   furrow: "#3f2918",
@@ -20,7 +20,10 @@ function crop_stage(growth: number, ripe: boolean): number {
   return growth < 0.33 ? 0 : growth < 0.66 ? 1 : 2;
 }
 
-export function draw_field(ctx: CanvasRenderingContext2D, b: Building, size: number): void {
+const WINTER = { ...SUMMER, fallow: "#dfe7f0", worked: "#cfd9e6", furrow: "#a3b3c8", crest: "#f1f5f9", weed: "#b9c6d4" };
+
+export function draw_field(ctx: CanvasRenderingContext2D, b: Building, size: number, winter: boolean): void {
+  const SOIL = winter ? WINTER : SUMMER;
   const f = b.field;
   if (!f) return;
   const x0 = b.x * TILE;

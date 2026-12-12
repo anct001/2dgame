@@ -82,8 +82,8 @@ export function watchtower(): Sprite {
   return s;
 }
 
-export function windmill(frame: number): Sprite {
-  const s = cabin("building.hut", 1);
+export function windmill(frame: number, snow = false): Sprite {
+  const s = cabin("building.hut", 1, snow);
   const out = sprite(T, 30, 0, 29);
   for (let y = 0; y < s.h; y++)
     for (let x = 0; x < T; x++) {

@@ -7,6 +7,9 @@ import { alpha_at, hex, type Sprite } from "../src/render/art/pixels";
 import { boulder } from "../src/render/art/things";
 import { bush, leafy, pine } from "../src/render/art/trees";
 import { sky_at } from "../src/render/light_layer";
+import { snow_level } from "../src/render/weather";
+import { SNOW, bare, snow_cover } from "../src/render/art/winter";
+import { CONFIG } from "../src/sim/content";
 import { new_game } from "../src/sim/sim";
 
 function opaque(s: Sprite): number {
@@ -59,5 +62,49 @@ describe("pixel art", () => {
     expect(sky_at(12)[3]).toBe(0);
     expect(sky_at(0)[3]).toBeGreaterThan(0.4);
     expect(sky_at(19)[3]).toBeGreaterThan(0);
+  });
+
+  it("snow settles over the first days of winter and melts early in spring", () => {
+    const s = new_game(1);
+    const at = (season: number, day: number): number => {
+      s.world.tick = (season * CONFIG.time.days_per_season + day) * CONFIG.time.ticks_per_day;
+      return snow_level(s);
+    };
+    expect(at(1, 5)).toBe(0); // summer
+    expect(at(3, 0)).toBeCloseTo(1 / 3);
+    expect(at(3, 6)).toBe(1);
+    expect(at(4, 0)).toBeCloseTo(2 / 3); // next spring
+    expect(at(4, 3)).toBe(0);
+  });
+
+  it("winter sprites keep their summer shape and gain snow on top", () => {
+    const whites = (sp: Sprite): number => {
+      let n = 0;
+      for (let i = 0; i < sp.data.length; i += 4)
+        if (sp.data[i + 3] && sp.data[i]! >= SNOW[2]![0] && sp.data[i + 2]! >= SNOW[2]![2]) n++;
+      return n;
+    };
+    const mask = (sp: Sprite) => sp.data.filter((_, i) => i % 4 === 3);
+    expect(mask(pine(2, true))).toEqual(mask(pine(2)));
+    expect(whites(pine(2, true))).toBeGreaterThan(whites(pine(2)));
+    const roof = cabin("building.house", 2, true);
+    expect([roof.w, roof.h]).toEqual([cabin("building.house", 2).w, cabin("building.house", 2).h]);
+    expect(whites(roof)).toBeGreaterThan(40);
+    expect(whites(snow_cover(boulder(1), 2))).toBeGreaterThan(5);
+    expect(opaque(bare(3))).toBeGreaterThan(30);
+  });
+
+  it("snowy ground differs from summer ground and paints the same in slices", () => {
+    const s = new_game(1);
+    const t = { terrain: s.tiles.terrain, w: s.world.width, h: s.world.height };
+    const size = CHUNK * T;
+    const summer = new Uint8ClampedArray(size * size * 4);
+    const whole = new Uint8ClampedArray(size * size * 4);
+    const sliced = new Uint8ClampedArray(size * size * 4);
+    paint_chunk(t, 1, 1, summer, 0);
+    paint_chunk(t, 1, 1, whole, 1);
+    for (let y = 0; y < size; y += 16) paint_chunk(t, 1, 1, sliced, 1, y, y + 16);
+    expect(sliced).toEqual(whole);
+    expect(whole).not.toEqual(summer);
   });
 });

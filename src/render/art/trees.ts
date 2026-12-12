@@ -1,6 +1,7 @@
 // Plants: pines, round-crowned trees (green, yellow, autumn orange), berry bushes, seaweed, flowers.
 // Each call with the same seed gives the same sprite; the renderer keeps a few variants per kind.
-import { blob, lit, outline, put, rng, shade, sprite, type RGB, type Sprite } from "./pixels";
+import { blob, hash2, lit, outline, put, rng, shade, sprite, type RGB, type Sprite } from "./pixels";
+import { SNOW } from "./winter";
 import {
   BERRY,
   FLOWERS,
@@ -18,7 +19,7 @@ function trunk(s: Sprite, x: number, top: number, bottom: number, w = 2): void {
 }
 
 /** A tiered conifer, 18 wide: drooping tiers, lit on the left; tall ones poke over their neighbours. */
-export function pine(seed: number): Sprite {
+export function pine(seed: number, snow = false): Sprite {
   const r = rng(seed);
   const W = 18;
   const cx = W / 2;
@@ -39,7 +40,9 @@ export function pine(seed: number): Sprite {
         // Ragged lower rim: branch tips hang a pixel lower here and there.
         if (f > 0.9 && r() < 0.3) continue;
         const t2 = lit(nx, f * 1.6 - 0.6) + r() * 0.22 - (f > 0.82 ? 0.28 : 0);
-        put(s, x, y, shade(PINE, t2));
+        // Snow rests on the upper face of each tier (hash, not r(), so the shape matches summer's).
+        const white = snow && f < 0.45 && hash2(x, y, seed + 7) < 0.95 - f * 1.6 - (nx > 0.3 ? 0.35 : 0);
+        put(s, x, y, white ? shade(SNOW, t2 + 0.35) : shade(PINE, t2));
       }
     }
   }

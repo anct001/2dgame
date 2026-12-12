@@ -9,6 +9,7 @@ import { cabin } from "./cabin";
 import { monster, villager, type Look } from "./people";
 import * as P from "./trees";
 import * as G from "./things";
+import * as W from "./winter";
 import { flipped } from "./pixels";
 
 export interface Art {
@@ -43,34 +44,43 @@ export function art(key: string, make: () => Sprite, shadow = true): Art {
 const PINES = 6;
 const LEAFY = 6;
 
-/** The sprite for whatever stands on tile (x, y), or null for bare ground. `full` is 0..1 of its stock. */
-export function tile_art(terrain: string, x: number, y: number, full: number): Art | null {
+/** The summer sprite, or in winter the same sprite with snow settled on top. */
+const snowy = (key: string, make: () => Sprite, winter: boolean): Art =>
+  winter ? art(`${key}w`, () => W.snow_cover(make(), 2)) : art(key, make);
+
+/**
+ * The sprite for whatever stands on tile (x, y), or null for bare ground. `full` is 0..1 of its
+ * stock; `winter` swaps in snowy sprites and bare broadleaf trees.
+ */
+export function tile_art(terrain: string, x: number, y: number, full: number, winter = false): Art | null {
   const h = hash2(x, y, 77);
   const v = Math.floor(h * 1000);
   switch (terrain) {
     case "terrain.forest": {
+      const i = v % PINES;
+      if (h < 0.45) return art(`pine${i}${winter ? "w" : ""}`, () => P.pine(i, winter));
+      if (winter) return art(`bare${v % LEAFY}`, () => W.bare(v % LEAFY));
       // Broad patches of autumn colour among the evergreens, as a wood looks in the fall.
       const autumn = noise2(x, y, 7, 3);
-      if (h < 0.45) return art(`pine${v % PINES}`, () => P.pine(v % PINES));
       const colour = autumn > 0.68 ? 3 : autumn > 0.55 ? 2 : 0;
       return art(`leafy${colour}_${v % LEAFY}`, () => P.leafy(v % LEAFY + colour * 31, colour));
     }
     case "terrain.bush": {
       const n = Math.ceil(Math.max(0, Math.min(1, full)) * 5);
-      return art(`bush${v % 3}_${n}`, () => P.bush(v % 3, n));
+      return snowy(`bush${v % 3}_${n}`, () => P.bush(v % 3, n), winter);
     }
     case "terrain.seaweed":
       return art(`weed${v % 3}`, () => P.seaweed(v % 3), false);
     case "terrain.meadow":
-      return art(`flowers${v % 3}`, () => P.flowers(v % 3), false);
+      return winter ? null : art(`flowers${v % 3}`, () => P.flowers(v % 3), false);
     case "terrain.rock":
-      return art(`rock${v % 4}`, () => G.boulder(v % 4));
+      return snowy(`rock${v % 4}`, () => G.boulder(v % 4), winter);
     case "terrain.ore":
-      return art(`ore${v % 3}`, () => G.boulder(v % 3 + 9, true));
+      return snowy(`ore${v % 3}`, () => G.boulder(v % 3 + 9, true), winter);
     case "terrain.driftwood":
-      return art(`drift${v % 3}`, () => G.driftwood(v % 3));
+      return snowy(`drift${v % 3}`, () => G.driftwood(v % 3), winter);
     case "terrain.wreck":
-      return art(`debris${v % 3}`, () => G.debris(v % 3));
+      return snowy(`debris${v % 3}`, () => G.debris(v % 3), winter);
     case "terrain.deer":
       return art(`deer${v % 2}`, () => G.deer(v % 2));
     case "terrain.rabbit":
@@ -82,34 +92,29 @@ export function tile_art(terrain: string, x: number, y: number, full: number): A
     case "terrain.fish":
       return art("fish", G.fish, false);
     case "terrain.cave":
-      return art("cave", G.cave);
+      return snowy("cave", G.cave, winter);
     default:
       return null;
   }
 }
 
-/** A building's sprite (standing on its footprint's bottom row). */
-export function building_art(def_id: string, frame: number): Art | null {
-  switch (def_id) {
-    case "building.farm":
-      return null; // fields are drawn flat, crop by crop
-    case "building.wreck_camp":
-      return art(def_id, B.wreck_camp);
-    case "building.tent":
-      return art(def_id, B.tent);
-    case "building.campfire":
-      return art(def_id, B.campfire);
-    case "building.root_cellar":
-      return art(def_id, B.root_cellar);
-    case "building.watchtower":
-      return art(def_id, B.watchtower);
-    case "building.charcoal_kiln":
-      return art(def_id, B.kiln);
-    case "building.mill":
-      return art(`${def_id}${frame % 2}`, () => B.windmill(frame % 2));
-    default:
-      return art(def_id, () => cabin(def_id, def(BUILDINGS, def_id).size));
-  }
+const SPECIAL: Record<string, () => Sprite> = {
+  "building.wreck_camp": B.wreck_camp,
+  "building.tent": B.tent,
+  "building.campfire": B.campfire,
+  "building.root_cellar": B.root_cellar,
+  "building.watchtower": B.watchtower,
+  "building.charcoal_kiln": B.kiln,
+};
+
+/** A building's sprite (standing on its footprint's bottom row), snowed on in winter. */
+export function building_art(def_id: string, frame: number, winter = false): Art | null {
+  if (def_id === "building.farm") return null; // fields are drawn flat, crop by crop
+  const special = SPECIAL[def_id];
+  if (special) return snowy(def_id, special, winter);
+  const w = winter ? "w" : "";
+  if (def_id === "building.mill") return art(`${def_id}${frame % 2}${w}`, () => B.windmill(frame % 2, winter));
+  return art(`${def_id}${w}`, () => cabin(def_id, def(BUILDINGS, def_id).size, winter));
 }
 
 export const flame_art = (frame: number): Art => art(`flame${frame % 3}`, () => B.flame(frame % 3), false);

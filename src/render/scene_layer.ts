@@ -11,6 +11,8 @@ import { TILE, type Camera } from "./camera";
 import { shown_pos } from "./motion";
 import { JOB_COLOR, MONSTER_COLOR, color_of } from "./palette";
 import { draw_field } from "./field_view";
+import { draw_smoke } from "./weather";
+import { chimney_at } from "./art/cabin";
 import type { Visible } from "./terrain_layer";
 
 /** Rows below the view still drawn: tall sprites standing there reach up into it. */
@@ -23,15 +25,21 @@ export interface SceneFrame {
   now: number;
   selected_villager: number | null;
   selected_building: number | null;
+  /** Snowy sprites (winter, once the snow has settled). */
+  winter: boolean;
+  /** Smoke puffs per chimney. */
+  puffs: number;
 }
 
+/** Smoke sources this frame: x, y (world px), seed, puffs. */
+const smoke: number[] = [];
 const AMOUNT = new Map([...TERRAIN.values()].map((d) => [d.id, d.amount ?? 0]));
 const terrain_ids = new Map<string, number>();
 let owner: GameState | null = null;
 let t_sig = new Int32Array(0);
 let t_art: (Art | null)[] = [];
 
-function tile_sprite(s: GameState, i: number, x: number, y: number): Art | null {
+function tile_sprite(s: GameState, i: number, x: number, y: number, winter: boolean): Art | null {
   if (owner !== s) {
     owner = s;
     t_sig = new Int32Array(s.tiles.terrain.length).fill(-1);
@@ -42,18 +50,18 @@ function tile_sprite(s: GameState, i: number, x: number, y: number): Art | null 
   if (id === undefined) terrain_ids.set(t, (id = terrain_ids.size + 1));
   const amount = AMOUNT.get(t) ?? 0;
   const full = amount ? Math.max(0, Math.min(1, (s.tiles.resource[i] ?? 0) / amount)) : 1;
-  const sig = id * 8 + Math.ceil(full * 5);
+  const sig = (id * 8 + Math.ceil(full * 5)) * 2 + (winter ? 1 : 0);
   if (t_sig[i] !== sig) {
     t_sig[i] = sig;
-    t_art[i] = tile_art(t, x, y, full);
+    t_art[i] = tile_art(t, x, y, full, winter);
   }
   return t_art[i] ?? null;
 }
 
-function draw_tile_row(ctx: CanvasRenderingContext2D, s: GameState, y: number, x0: number, x1: number) {
+function draw_tile_row(ctx: CanvasRenderingContext2D, s: GameState, y: number, x0: number, x1: number, winter: boolean) {
   const w = s.world.width;
   for (let x = x0; x <= x1; x++) {
-    const a = tile_sprite(s, y * w + x, x, y);
+    const a = tile_sprite(s, y * w + x, x, y, winter);
     if (!a) continue;
     const jx = Math.round((hash2(x, y, 5) - 0.5) * 4);
     const jy = Math.round((hash2(x, y, 6) - 0.5) * 3);
@@ -63,7 +71,7 @@ function draw_tile_row(ctx: CanvasRenderingContext2D, s: GameState, y: number, x
 
 function draw_building(ctx: CanvasRenderingContext2D, b: Building, f: SceneFrame): void {
   const size = def(BUILDINGS, b.def_id).size;
-  const a = building_art(b.def_id, Math.floor(f.now / 260));
+  const a = building_art(b.def_id, Math.floor(f.now / 260), f.winter);
   const x = b.x * TILE;
   const bottom = (b.y + size) * TILE;
   if (a) {
@@ -74,7 +82,10 @@ function draw_building(ctx: CanvasRenderingContext2D, b: Building, f: SceneFrame
     if (b.def_id === "building.campfire" && b.status === "active") {
       const fl = flame_art(Math.floor(f.now / 110));
       ctx.drawImage(fl.c, x + TILE / 2 - fl.s.ax, bottom - 5 - fl.s.ay);
+      smoke.push(x + TILE / 2, bottom - 15, b.id, 3);
     }
+    const ch = b.status === "active" ? chimney_at(b.def_id, size) : null;
+    if (ch) smoke.push(x + (size * TILE - a.s.w) / 2 + ch[0], top + ch[1], b.id, f.puffs);
     if (b.status === "damaged" || b.status === "ruined") {
       ctx.fillStyle = MONSTER_COLOR;
       ctx.fillRect(x + size * TILE - 5, top + 3, 3, 3);
@@ -206,12 +217,16 @@ export function draw_scene(ctx: CanvasRenderingContext2D, s: GameState, cam: Cam
   armed.clear();
   for (const it of s.items) if (!is_tool(it) && it.owner_villager_id !== null) armed.add(it.owner_villager_id);
   ctx.imageSmoothingEnabled = cam.zoom < 1;
-  for (const b of s.buildings) if (b.field) draw_field(ctx, b, def(BUILDINGS, b.def_id).size);
+  for (const b of s.buildings) if (b.field) draw_field(ctx, b, def(BUILDINGS, b.def_id).size, f.winter);
+  smoke.length = 0;
   bucket(s, f, y_end);
   for (let y = vis.y0; y <= y_end; y++) {
-    draw_tile_row(ctx, s, y, x0, x1);
+    draw_tile_row(ctx, s, y, x0, x1, f.winter);
     for (const b of b_rows[y] ?? []) draw_building(ctx, b, f);
     for (const p of v_rows[y] ?? []) draw_villager(ctx, p, f);
     draw_monster_row(ctx, s, y, f);
   }
+  // Smoke last: it drifts over roofs and treetops.
+  for (let k = 0; k < smoke.length; k += 4)
+    draw_smoke(ctx, smoke[k] ?? 0, smoke[k + 1] ?? 0, f.now, smoke[k + 2] ?? 0, smoke[k + 3] ?? 0);
 }
